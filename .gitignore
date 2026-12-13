@@ -1,0 +1,23 @@
+# Dependencies & Build
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Raw condo gym reference photos/videos (kept locally, excluded from Pages deploys)
+*.HEIC
+*.heic
+*.MP4
+*.mp4
+reference-photos/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
