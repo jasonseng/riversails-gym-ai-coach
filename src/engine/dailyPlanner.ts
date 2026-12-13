@@ -1,14 +1,18 @@
 import {
+  LIFE_FITNESS_STACK_KG,
   roundToAvailableWeight,
+  STATION_MAP,
   stepAvailableWeight,
 } from '../data/equipmentInventory';
 import { EXERCISE_MAP, MUSCLE_LABELS } from '../data/exercises';
 import type {
+  Exercise,
   LoggedSet,
   MuscleGroup,
   MuscleRecoveryStatus,
   PlannedExercise,
   SplitType,
+  StationId,
 } from '../types/gym';
 
 export interface SplitDefinition {
@@ -667,4 +671,408 @@ export function generateSampleHistoryLogs(): LoggedSet[] {
     });
   }
   return logs;
+}
+
+/**
+ * Translates any target weight (kg) into exact physical Riversails loading instructions
+ * (plate pairs per side for Smith/Barbell, printed lb pin on Life Fitness Optima, rack location for DBs).
+ */
+export function formatRiversailsLoadingCue(
+  weightKg: number,
+  stationId: StationId,
+  isPerHand?: boolean
+): string {
+  if (weightKg <= 0) return 'Bodyweight (0 kg added)';
+
+  if (stationId === 'bh-smith-machine' || stationId === 'ext-barbell-rack') {
+    const barKg = stationId === 'bh-smith-machine' ? 15 : 20;
+    const perSide = Math.max(0, (weightKg - barKg) / 2);
+    if (perSide === 0) return `Empty ${barKg} kg bar (no plates)`;
+    const plateDenoms = stationId === 'bh-smith-machine' ? [20, 10, 5, 2.5] : [20, 15, 10, 5, 2.5, 1.25];
+    let rem = Math.round(perSide * 100) / 100;
+    const plates: number[] = [];
+    for (const p of plateDenoms) {
+      while (rem >= p - 0.01) {
+        plates.push(p);
+        rem = Math.round((rem - p) * 100) / 100;
+      }
+    }
+    const plateStr = plates.length > 0 ? plates.map((p) => `${p}`).join(' + ') + ' kg' : `${perSide} kg`;
+    return `${barKg} kg bar + ${perSide} kg/side (${plateStr} each side)`;
+  }
+
+  if (
+    stationId === 'life-fitness-multipress' ||
+    stationId === 'life-fitness-lat-row' ||
+    stationId === 'life-fitness-leg-ext-curl'
+  ) {
+    let bestIdx = 0;
+    let bestDiff = Infinity;
+    LIFE_FITNESS_STACK_KG.forEach((kg, idx) => {
+      const diff = Math.abs(kg - weightKg);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = idx;
+      }
+    });
+    const lbs = (bestIdx + 1) * 15;
+    return `Life Fitness stack pin at ${lbs} lb (~${LIFE_FITNESS_STACK_KG[bestIdx]} kg)`;
+  }
+
+  if (stationId === 'dumbbells-benches') {
+    const rackHint =
+      weightKg <= 10
+        ? 'Aspire 1–10 kg vertical tower'
+        : weightKg >= 30
+        ? 'Aspire 30 kg floor pair beside 3-tier rack'
+        : 'Gymost 3-tier heavy rack';
+    return `${weightKg} kg${isPerHand ? ' per hand' : ''} (${rackHint})`;
+  }
+
+  if (stationId === 'bh-dual-cable') {
+    return `BH Dual-Cable stack set to ~${weightKg} kg effective${isPerHand ? ' per side' : ''} (2:1 pulley ratio)`;
+  }
+
+  return `${weightKg} kg on ${STATION_MAP[stationId]?.shortName ?? stationId}`;
+}
+
+export interface PreWorkoutBrief {
+  headline: string;
+  sessionObjective: string;
+  readinessSummary: string;
+  synergistWatchouts: string[];
+  warmupProtocol: string[];
+  rpeAndWeightStrategy: string[];
+  priorityHighlights: Array<{
+    exerciseName: string;
+    targetLine: string;
+    loadingCue: string;
+    why: string;
+  }>;
+}
+
+/**
+ * Generates a detailed, Riversails-specific Pre-Workout Coaching Brief for the start of today's session.
+ */
+export function buildPreWorkoutCoachingBrief(
+  split: SplitType,
+  plannedExercises: PlannedExercise[],
+  recoveryList: MuscleRecoveryStatus[],
+  priorLogs: LoggedSet[]
+): PreWorkoutBrief {
+  const def = SPLIT_DEFINITIONS[split];
+  const recoveryMap = new Map(recoveryList.map((r) => [r.muscle, r]));
+
+  const primaryStatuses = def.targetMuscles
+    .map((m) => recoveryMap.get(m))
+    .filter((x): x is MuscleRecoveryStatus => Boolean(x));
+
+  const avgPrimaryRecovery =
+    primaryStatuses.length > 0
+      ? Math.round(
+          primaryStatuses.reduce((sum, s) => sum + s.recoveryPercent, 0) / primaryStatuses.length
+        )
+      : 100;
+
+  const fatiguedMuscles = recoveryList
+    .filter((r) => r.recoveryPercent < 75)
+    .sort((a, b) => a.recoveryPercent - b.recoveryPercent);
+
+  const sessionObjective =
+    avgPrimaryRecovery >= 88
+      ? 'Progressive Overload Window — Prime Strength & Hypertrophy'
+      : avgPrimaryRecovery >= 70
+      ? 'Controlled Hypertrophy & Clean Tempo Execution'
+      : 'Fatigue-Managed Technique & Volume Maintenance';
+
+  const headline =
+    avgPrimaryRecovery >= 88
+      ? `${def.shortLabel} muscles are ${avgPrimaryRecovery}% fresh — push for crisp overload today.`
+      : `${def.shortLabel} readiness is ${avgPrimaryRecovery}% — prioritize strict 3s eccentrics over ego loading.`;
+
+  const readinessSummary =
+    priorLogs.length === 0
+      ? `First calibration session for ${def.shortLabel}. Start conservatively on Set 1 of every exercise to find your true RPE 7.5–8 working load, then let the per-set weight guide dial in Sets 2–4 automatically.`
+      : avgPrimaryRecovery >= 88
+      ? `All primary ${def.shortLabel.toLowerCase()} movers are fully recovered over the last 72h. Focus your peak neural drive on Exercises 1–2, then lock in smooth metabolic tension on cables and isolations.`
+      : `Some target muscles still carry residual 72h fatigue (${avgPrimaryRecovery}% average readiness). Keep early working sets at RPE 7.5–8 (2–3 reps in reserve) and extend compound rests to 2–2.5 minutes.`;
+
+  const synergistWatchouts = fatiguedMuscles.slice(0, 3).map((m) => {
+    const hrs = m.hoursSinceTrained !== null ? `${m.hoursSinceTrained}h ago` : 'recently';
+    return `${m.label} at ${m.recoveryPercent}% recovery (${m.recentSets72h} sets ${hrs}) — avoid unnecessary momentum or bracing strain.`;
+  });
+
+  const warmupBySplit: Record<SplitType, string[]> = {
+    push: [
+      '3 min brisk walk on Gymost Treadmill (3% incline, 5.2 km/h) to raise core temperature.',
+      '2×12 light external rotations + scapular wall/cable slides on BH Cable Level 09 (2.5–5 kg) to warm rotator cuffs.',
+      '2 progressive Warm-Up Ramp sets on Exercise #1 (50% × 8, 75% × 4) before loading Working Set 1.',
+    ],
+    pull: [
+      '3 min easy rhythm on HSR Ultra Foldable Rower (or Gymost Elliptical) to warm lats, elbows, and mid-back.',
+      '2×10 scapular depressions on the BH Pull-Up bar + 1×15 ultra-light Cable Face Pulls (5 kg) to wake rear delts.',
+      '2 progressive Warm-Up Ramp sets on Life Fitness Lat Pulldown (50% × 8, 75% × 4) feeling full overhead stretch.',
+    ],
+    legs: [
+      '4 min easy 85 RPM spin on Gymost Upright/Recumbent Bike + 2 min hamstring/hip-flexor openers on Impulse IT7004 Stretch Trainer.',
+      '10 bodyweight squats with 2-second bottom pause + 10 glute bridges on a floor mat to dial in knee/hip tracking.',
+      '2 progressive Warm-Up Ramp sets on Smith Squat (50% × 8, 75% × 4) checking foot placement 15 cm ahead of rail.',
+    ],
+    upper: [
+      '3 min Gymost Elliptical (using moving arms) to warm shoulders, elbows, and thoracic spine.',
+      '1×12 light Cable External Rotations + 1×12 Cable Face Pulls (5 kg) on BH Dual-Cable station.',
+      '2 progressive Warm-Up Ramp sets on Exercise #1 before pushing working loads.',
+    ],
+    lower: [
+      '4 min Gymost Upright Bike + 2 min posterior chain decompression on Impulse IT7004 Stretch Trainer.',
+      '10 bodyweight hip hinges + 8/side walking lunges to activate glutes and core bracing.',
+      '2 progressive Warm-Up Ramp sets on Smith RDL checking neutral spine and hamstring tension.',
+    ],
+    full_body: [
+      '4 min HSR Ultra Rower or Gymost Elliptical to warm upper and lower joints simultaneously.',
+      '10 bodyweight squats + 10 shoulder dislocates/arm circles + 10 hip hinges.',
+      'Use 2 quick Warm-Up Ramp sets on your first lower and first upper compound lift.',
+    ],
+  };
+
+  const rpeAndWeightStrategy = [
+    'Set 1 (Calibration Set): Target RPE 7.5–8 (2–3 reps left in reserve). Use our exact plate/pin guide below each exercise.',
+    'Sets 2–3 (Core Volume): If Set 1 felt ≤ RPE 7, tap the live "Bump Up" suggestion (+1 real Riversails increment). If ≥ RPE 9.5, step down 1 increment.',
+    'Final Working Set: Push cleanly to RPE 8.5–9 (1–2 reps in reserve) with identical tempo — never sacrifice form to chase a number.',
+    'Rest Discipline: Take 120–150s on heavy Smith/DB compounds so rep quality stays high; keep cables/isolations tight at 60–75s.',
+  ];
+
+  const priorityHighlights = plannedExercises.slice(0, 3).map((plan) => {
+    const ex = EXERCISE_MAP[plan.exerciseId];
+    return {
+      exerciseName: ex?.name ?? plan.exerciseId,
+      targetLine: `${plan.sets} × ${plan.repRange[0]}–${plan.repRange[1]} @ ${plan.targetWeightKg} kg`,
+      loadingCue: ex
+        ? formatRiversailsLoadingCue(plan.targetWeightKg, ex.stationId, ex.isPerHand)
+        : `${plan.targetWeightKg} kg`,
+      why: plan.progressionNote,
+    };
+  });
+
+  return {
+    headline,
+    sessionObjective,
+    readinessSummary,
+    synergistWatchouts,
+    warmupProtocol: warmupBySplit[split],
+    rpeAndWeightStrategy,
+    priorityHighlights,
+  };
+}
+
+export interface PerSetTargetChip {
+  setNumber: number;
+  targetWeightKg: number;
+  repRange: [number, number];
+  targetRpe: string;
+  role: string;
+  completed: boolean;
+  loggedSummary?: string;
+}
+
+export interface LiveNextSetGuidance {
+  nextSetNumber: number;
+  recommendedWeightKg: number;
+  recommendedReps: number;
+  targetRpe: string;
+  actionType: 'calibrate' | 'step-up' | 'hold' | 'step-down' | 'complete';
+  badgeLabel: string;
+  loadingCue: string;
+  headline: string;
+  detail: string;
+  setChips: PerSetTargetChip[];
+}
+
+/**
+ * Provides dynamic per-set weight selection guidance for every set (Set 1 calibration -> live Sets 2–4 adjustments)
+ * rounded strictly to available Riversails Condo Gym increments.
+ */
+export function computeSetWeightGuidance(
+  exercise: Exercise,
+  plan: PlannedExercise,
+  loggedSets: LoggedSet[]
+): LiveNextSetGuidance {
+  const nextSetNumber = loggedSets.length + 1;
+  const [minRep, maxRep] = plan.repRange;
+  const targetRpeForSet = (n: number, total: number) => {
+    if (n === 1) return '7.5–8';
+    if (n >= total) return '8.5–9';
+    return '8–8.5';
+  };
+
+  const setChips: PerSetTargetChip[] = Array.from({ length: plan.sets }, (_, i) => {
+    const num = i + 1;
+    const logged = loggedSets[i];
+    const role = num === 1 ? 'Gauge' : num === plan.sets ? 'Top Effort' : 'Build';
+    return {
+      setNumber: num,
+      targetWeightKg: logged ? logged.actualWeightKg : plan.targetWeightKg,
+      repRange: plan.repRange,
+      targetRpe: targetRpeForSet(num, plan.sets),
+      role,
+      completed: Boolean(logged),
+      loggedSummary: logged ? `${logged.actualWeightKg}kg × ${logged.actualReps} @${logged.rpe}` : undefined,
+    };
+  });
+
+  const baseLoading = formatRiversailsLoadingCue(
+    plan.targetWeightKg,
+    exercise.stationId,
+    exercise.isPerHand
+  );
+
+  // Completed all prescribed sets
+  if (loggedSets.length >= plan.sets) {
+    const avgRpe =
+      loggedSets.reduce((s, x) => s + x.rpe, 0) / Math.max(1, loggedSets.length);
+    return {
+      nextSetNumber,
+      recommendedWeightKg: loggedSets[loggedSets.length - 1]?.actualWeightKg ?? plan.targetWeightKg,
+      recommendedReps: minRep,
+      targetRpe: 'Done',
+      actionType: 'complete',
+      badgeLabel: 'All Sets Complete',
+      loadingCue: baseLoading,
+      headline: `Completed ${loggedSets.length}/${plan.sets} sets (avg RPE ${avgRpe.toFixed(1)})`,
+      detail:
+        avgRpe <= 8.5
+          ? 'Strong execution! Move smoothly to the next station — double progression will track this automatically.'
+          : 'High effort logged — take an extra 60s before starting your next exercise.',
+      setChips,
+    };
+  }
+
+  // Before Set 1: Calibration & Starting Weight Selection Guide
+  if (loggedSets.length === 0) {
+    const stepUp = stepAvailableWeight(plan.targetWeightKg, exercise.stationId, 1);
+    const stepDown = stepAvailableWeight(plan.targetWeightKg, exercise.stationId, -1);
+
+    if (exercise.isBodyweight || exercise.isCardio) {
+      return {
+        nextSetNumber: 1,
+        recommendedWeightKg: plan.targetWeightKg,
+        recommendedReps: minRep,
+        targetRpe: '7.5–8',
+        actionType: 'calibrate',
+        badgeLabel: 'Set 1 Setup Guide',
+        loadingCue: baseLoading,
+        headline: exercise.isCardio
+          ? `Start at Level/Incline ${plan.targetWeightKg} for ${minRep}–${maxRep} min`
+          : `Start Set 1 cleanly at ${plan.targetWeightKg > 0 ? `BW + ${plan.targetWeightKg} kg` : 'Bodyweight'}`,
+        detail: exercise.isCardio
+          ? 'Keep steady nasal/conversational Zone-2 effort without hanging on handrails.'
+          : 'Own a crisp 3-second eccentric and full range of motion; log your real reps & RPE so Set 2 adapts.',
+        setChips,
+      };
+    }
+
+    return {
+      nextSetNumber: 1,
+      recommendedWeightKg: plan.targetWeightKg,
+      recommendedReps: minRep,
+      targetRpe: '7.5–8',
+      actionType: 'calibrate',
+      badgeLabel: 'Set 1 Weight Selection',
+      loadingCue: baseLoading,
+      headline: `Load ${plan.targetWeightKg} kg${exercise.isPerHand ? '/hand' : ''} — aim for ${minRep}–${maxRep} reps @ RPE 7.5–8`,
+      detail: `Leave 2–3 reps in reserve on Set 1. If it feels too light (≤ RPE 7), we'll bump to ${stepUp} kg on Set 2; if too heavy (≥ RPE 9.5 or under ${minRep} reps), we'll drop to ${stepDown} kg.`,
+      setChips,
+    };
+  }
+
+  // Dynamic Live Guidance for Sets 2, 3, 4 based on the IMMEDIATELY PREVIOUS logged set!
+  const prev = loggedSets[loggedSets.length - 1];
+  const nextTargetRpe = targetRpeForSet(nextSetNumber, plan.sets);
+  const stepUp = stepAvailableWeight(prev.actualWeightKg, exercise.stationId, 1);
+  const stepDown = stepAvailableWeight(prev.actualWeightKg, exercise.stationId, -1);
+
+  // Case 1: Previous set was too light (RPE <= 7.0 AND hit at least top-1 reps) -> Step UP!
+  if (
+    !exercise.isBodyweight &&
+    !exercise.isCardio &&
+    prev.rpe <= 7.0 &&
+    prev.actualReps >= maxRep - 1 &&
+    stepUp > prev.actualWeightKg
+  ) {
+    const upCue = formatRiversailsLoadingCue(stepUp, exercise.stationId, exercise.isPerHand);
+    return {
+      nextSetNumber,
+      recommendedWeightKg: stepUp,
+      recommendedReps: minRep,
+      targetRpe: nextTargetRpe,
+      actionType: 'step-up',
+      badgeLabel: `Set ${nextSetNumber}: Bump Up ↑`,
+      loadingCue: upCue,
+      headline: `Set ${prev.setNumber} was light (RPE ${prev.rpe}) → Step UP to ${stepUp} kg`,
+      detail: `You had 3+ reps left in the tank at ${prev.actualWeightKg} kg × ${prev.actualReps}. Move up 1 real Riversails increment to ${stepUp} kg and aim for ${minRep}–${maxRep} crisp reps @ RPE ${nextTargetRpe}.`,
+      setChips: setChips.map((c) =>
+        c.setNumber >= nextSetNumber ? { ...c, targetWeightKg: stepUp } : c
+      ),
+    };
+  }
+
+  // Case 2: Previous set was too heavy (RPE >= 9.5 OR missed minimum reps) -> Step DOWN!
+  if (
+    !exercise.isBodyweight &&
+    !exercise.isCardio &&
+    (prev.rpe >= 9.5 || prev.actualReps < minRep) &&
+    stepDown < prev.actualWeightKg
+  ) {
+    const downCue = formatRiversailsLoadingCue(stepDown, exercise.stationId, exercise.isPerHand);
+    return {
+      nextSetNumber,
+      recommendedWeightKg: stepDown,
+      recommendedReps: Math.min(maxRep, minRep + 1),
+      targetRpe: nextTargetRpe,
+      actionType: 'step-down',
+      badgeLabel: `Set ${nextSetNumber}: Trim Load ↓`,
+      loadingCue: downCue,
+      headline: `High fatigue on Set ${prev.setNumber} (${prev.actualReps} reps @ RPE ${prev.rpe}) → Drop to ${stepDown} kg`,
+      detail: `Stepping down 1 Riversails increment to ${stepDown} kg protects joint alignment and puts you right back into the ${minRep}–${maxRep} hypertrophy sweet spot.`,
+      setChips: setChips.map((c) =>
+        c.setNumber >= nextSetNumber ? { ...c, targetWeightKg: stepDown } : c
+      ),
+    };
+  }
+
+  // Case 3: Previous set was RPE 9.0 early (not final set yet) -> Hold with extra rest cue
+  if (prev.rpe >= 9.0 && nextSetNumber < plan.sets) {
+    const holdCue = formatRiversailsLoadingCue(prev.actualWeightKg, exercise.stationId, exercise.isPerHand);
+    return {
+      nextSetNumber,
+      recommendedWeightKg: prev.actualWeightKg,
+      recommendedReps: Math.max(minRep, prev.actualReps - 1),
+      targetRpe: nextTargetRpe,
+      actionType: 'hold',
+      badgeLabel: `Set ${nextSetNumber}: Hold + Extra Rest`,
+      loadingCue: holdCue,
+      headline: `Hold ${prev.actualWeightKg} kg — take +30s rest before Set ${nextSetNumber}`,
+      detail: `Set ${prev.setNumber} hit RPE ${prev.rpe}. Keep ${prev.actualWeightKg} kg if you can still hit at least ${minRep} clean reps; otherwise trim 1 step to ${stepDown} kg.`,
+      setChips,
+    };
+  }
+
+  // Case 4: Sweet spot (RPE 7.5–8.5) -> Hold weight & match/beat reps!
+  const holdCue = formatRiversailsLoadingCue(prev.actualWeightKg, exercise.stationId, exercise.isPerHand);
+  const nextRepGoal = Math.min(maxRep, prev.actualReps);
+  return {
+    nextSetNumber,
+    recommendedWeightKg: prev.actualWeightKg,
+    recommendedReps: nextRepGoal,
+    targetRpe: nextTargetRpe,
+    actionType: 'hold',
+    badgeLabel: `Set ${nextSetNumber}: Locked In ✓`,
+    loadingCue: holdCue,
+    headline: `Sweet spot! Hold ${prev.actualWeightKg} kg for ${nextRepGoal} reps @ RPE ${nextTargetRpe}`,
+    detail:
+      nextSetNumber === plan.sets
+        ? `Final working set: keep identical ${prev.actualWeightKg} kg load, control the eccentric, and push cleanly to RPE 8.5–9 (1–2 reps in reserve).`
+        : `Set ${prev.setNumber} landed right in the optimal hypertrophy zone (RPE ${prev.rpe}). Keep ${prev.actualWeightKg} kg and match ${nextRepGoal} crisp reps.`,
+    setChips,
+  };
 }

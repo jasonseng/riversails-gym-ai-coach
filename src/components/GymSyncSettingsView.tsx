@@ -147,9 +147,18 @@ export const GymSyncSettingsView: React.FC<GymSyncSettingsViewProps> = ({
 
         {/* Gemini API Key */}
         <div>
-          <label className="text-xs font-bold text-slate-300">
-            Gemini API Key (<code className="text-cyan-300">VITE_GEMINI_API_KEY</code>)
-          </label>
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-bold text-slate-300">
+              Gemini API Key (<code className="text-cyan-300">VITE_GEMINI_API_KEY</code>)
+            </label>
+            <span
+              className={`text-[10px] font-bold ${
+                settings.geminiApiKey.trim() ? 'text-emerald-400' : 'text-slate-500'
+              }`}
+            >
+              {settings.geminiApiKey.trim() ? '✓ Saved locally' : 'Not set'}
+            </span>
+          </div>
           <input
             type="password"
             value={settings.geminiApiKey}
@@ -159,15 +168,24 @@ export const GymSyncSettingsView: React.FC<GymSyncSettingsViewProps> = ({
           />
           <div className="mt-1 flex items-center justify-between text-[10px] text-slate-500">
             <span>Model: {settings.geminiModel}</span>
-            <span>Stored locally in browser only</span>
+            <span>Stored privately on this device only</span>
           </div>
         </div>
 
         {/* Google Apps Script URL */}
         <div>
-          <label className="text-xs font-bold text-slate-300">
-            Google Apps Script Web App URL (<code className="text-emerald-300">Riversails_Workout_Log</code>)
-          </label>
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-bold text-slate-300">
+              Google Apps Script Web App URL (<code className="text-emerald-300">Riversails_Workout_Log</code>)
+            </label>
+            <span
+              className={`text-[10px] font-bold ${
+                settings.sheetsWebAppUrl.trim() ? 'text-emerald-400' : 'text-amber-400'
+              }`}
+            >
+              {settings.sheetsWebAppUrl.trim() ? '✓ URL Saved' : 'Paste /exec URL'}
+            </span>
+          </div>
           <input
             type="url"
             value={settings.sheetsWebAppUrl}

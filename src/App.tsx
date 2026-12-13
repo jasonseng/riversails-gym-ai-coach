@@ -18,6 +18,7 @@ import { EncyclopediaView } from './components/EncyclopediaView';
 import { ExerciseDetailDrawer } from './components/ExerciseDetailDrawer';
 import { GymSyncSettingsView } from './components/GymSyncSettingsView';
 import { PostWorkoutReviewModal } from './components/PostWorkoutReviewModal';
+import { PreWorkoutBriefCard } from './components/PreWorkoutBriefCard';
 import { RestTimerBar } from './components/RestTimerBar';
 import { ScheduleProgressView } from './components/ScheduleProgressView';
 import { WorkoutExerciseCard } from './components/WorkoutExerciseCard';
@@ -25,6 +26,7 @@ import { STATION_MAP } from './data/equipmentInventory';
 import { EXERCISE_MAP, getAvailableExercises } from './data/exercises';
 import {
   buildDailyWorkoutPlan,
+  buildPreWorkoutCoachingBrief,
   calculateMuscleRecovery72h,
   computeDoubleProgressionTarget,
   generateSampleHistoryLogs,
@@ -193,6 +195,11 @@ export function App() {
   const totalPrescribedSets = useMemo(
     () => plannedExercises.reduce((sum, p) => sum + p.sets, 0),
     [plannedExercises]
+  );
+
+  const preWorkoutBrief = useMemo(
+    () => buildPreWorkoutCoachingBrief(draft.split, plannedExercises, recoveryList, priorLogs),
+    [draft.split, plannedExercises, recoveryList, priorLogs]
   );
 
   const pendingSyncCount = useMemo(
@@ -453,6 +460,22 @@ export function App() {
                 </div>
               </div>
             </section>
+
+            {/* Start-of-Workout Coaching Brief (Warm-Up, Readiness, RPE & Loading Plan) */}
+            <PreWorkoutBriefCard
+              split={draft.split}
+              brief={preWorkoutBrief}
+              todaysSetCount={todaysSets.length}
+              plannedForAi={plannedExercises.map((p) => ({
+                name: EXERCISE_MAP[p.exerciseId]?.name ?? p.exerciseId,
+                weightKg: p.targetWeightKg,
+                repRange: p.repRange,
+                note: p.progressionNote,
+              }))}
+              recentLogs={priorLogs}
+              geminiApiKey={settings.geminiApiKey}
+              geminiModel={settings.geminiModel}
+            />
 
             {/* Exercise Cards */}
             <div className="space-y-3.5">

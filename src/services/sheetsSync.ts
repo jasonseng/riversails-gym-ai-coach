@@ -124,6 +124,12 @@ export async function syncToGoogleSheets(
 export const GOOGLE_APPS_SCRIPT_TEMPLATE = `// Paste into Extensions -> Apps Script inside your "Riversails_Workout_Log" Google Sheet
 // Deploy -> New deployment -> Web app -> Execute as: Me -> Who has access: Anyone
 
+function doGet() {
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'ok', app: 'Riversails_Workout_Log' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
 function doPost(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var data = JSON.parse(e.postData.contents);

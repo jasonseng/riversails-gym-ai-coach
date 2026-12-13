@@ -10,11 +10,12 @@ import {
   Minus,
   Plus,
   RotateCcw,
+  Scale,
   Trash2,
 } from 'lucide-react';
 import { STATION_MAP, stepAvailableWeight } from '../data/equipmentInventory';
 import { MUSCLE_LABELS } from '../data/exercises';
-import { computeWarmupRamp } from '../engine/dailyPlanner';
+import { computeSetWeightGuidance, computeWarmupRamp } from '../engine/dailyPlanner';
 import type { Exercise, LoggedSet, PlannedExercise } from '../types/gym';
 import { ExerciseVisual } from './ExerciseVisual';
 
@@ -59,20 +60,27 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
     index < 2 && !exercise.isBodyweight && !exercise.isCardio
       ? computeWarmupRamp(plan.targetWeightKg, exercise.stationId)
       : [];
+  const setGuidance = computeSetWeightGuidance(exercise, plan, loggedSetsForExercise);
 
-  const lastLogged = loggedSetsForExercise[loggedSetsForExercise.length - 1];
-  const [weightKg, setWeightKg] = useState<number>(lastLogged?.actualWeightKg ?? plan.targetWeightKg);
-  const [reps, setReps] = useState<number>(lastLogged?.actualReps ?? plan.repRange[0]);
-  const [rpe, setRpe] = useState<number>(lastLogged?.rpe ?? 8);
+  const [weightKg, setWeightKg] = useState<number>(setGuidance.recommendedWeightKg);
+  const [reps, setReps] = useState<number>(setGuidance.recommendedReps);
+  const [rpe, setRpe] = useState<number>(
+    loggedSetsForExercise[loggedSetsForExercise.length - 1]?.rpe ?? 8
+  );
   const [notes, setNotes] = useState<string>('');
   const [showNotes, setShowNotes] = useState<boolean>(false);
   const [showSteps, setShowSteps] = useState<boolean>(false);
 
-  // Sync pre-filled inputs when exercise or plan target changes (e.g., after swap)
+  // Auto-sync pre-filled logger to the live per-set coach recommendation after every set or swap
   useEffect(() => {
-    setWeightKg(lastLogged?.actualWeightKg ?? plan.targetWeightKg);
-    setReps(lastLogged?.actualReps ?? plan.repRange[0]);
-  }, [exercise.id, plan.targetWeightKg, plan.repRange[0], lastLogged?.actualWeightKg, lastLogged?.actualReps]);
+    setWeightKg(setGuidance.recommendedWeightKg);
+    setReps(setGuidance.recommendedReps);
+  }, [
+    exercise.id,
+    loggedSetsForExercise.length,
+    setGuidance.recommendedWeightKg,
+    setGuidance.recommendedReps,
+  ]);
 
   const handleConfirmSet = () => {
     onLogSet({
@@ -286,8 +294,82 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
         </div>
       )}
 
-      {/* One-Handed Gym Set Logger */}
+      {/* One-Handed Gym Set Logger + Dynamic Per-Set Weight Coach */}
       <div className="border-t border-slate-800/90 bg-[#0d131c] p-3.5">
+        {/* Visual Set-by-Set Plan Chips (S1 -> S4) */}
+        <div className="mb-2.5 flex gap-1.5 overflow-x-auto pb-0.5">
+          {setGuidance.setChips.map((chip) => {
+            const isCurrent = chip.setNumber === nextSetNum && !allSetsDone;
+            return (
+              <div
+                key={chip.setNumber}
+                className={`shrink-0 rounded-xl border px-2.5 py-1.5 text-[10px] ${
+                  chip.completed
+                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                    : isCurrent
+                    ? 'border-cyan-400/60 bg-cyan-500/15 text-white'
+                    : 'border-slate-800 bg-slate-950/70 text-slate-400'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1.5 font-extrabold">
+                  <span>S{chip.setNumber}</span>
+                  <span className="opacity-80">{chip.completed ? '✓' : chip.role}</span>
+                </div>
+                <div className="mt-0.5 font-mono text-[10px] font-bold">
+                  {chip.completed
+                    ? chip.loggedSummary
+                    : `${chip.targetWeightKg}kg · RPE ${chip.targetRpe}`}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Live Per-Set Weight Selection Guide */}
+        <div
+          className={`mb-3 rounded-2xl border p-2.5 text-xs ${
+            setGuidance.actionType === 'step-up'
+              ? 'border-emerald-500/40 bg-emerald-950/25'
+              : setGuidance.actionType === 'step-down'
+              ? 'border-amber-500/40 bg-amber-950/25'
+              : setGuidance.actionType === 'complete'
+              ? 'border-emerald-500/35 bg-emerald-950/20'
+              : 'border-cyan-500/30 bg-cyan-950/20'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider ${
+                setGuidance.actionType === 'step-up' || setGuidance.actionType === 'complete'
+                  ? 'text-emerald-300'
+                  : setGuidance.actionType === 'step-down'
+                  ? 'text-amber-300'
+                  : 'text-cyan-300'
+              }`}
+            >
+              <Scale className="h-3 w-3" /> {setGuidance.badgeLabel}
+            </span>
+            {weightKg !== setGuidance.recommendedWeightKg &&
+              setGuidance.actionType !== 'complete' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWeightKg(setGuidance.recommendedWeightKg);
+                    setReps(setGuidance.recommendedReps);
+                  }}
+                  className="rounded-lg bg-emerald-500 px-2 py-0.5 text-[10px] font-extrabold text-slate-950"
+                >
+                  Apply {setGuidance.recommendedWeightKg} kg
+                </button>
+              )}
+          </div>
+          <div className="mt-1 text-xs font-bold text-white">{setGuidance.headline}</div>
+          <div className="mt-0.5 text-[11px] font-semibold text-cyan-200/95">
+            Setup Load: {setGuidance.loadingCue}
+          </div>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-300">{setGuidance.detail}</p>
+        </div>
+
         <div className="mb-2 flex items-center justify-between text-[11px]">
           <span className="font-bold uppercase tracking-wider text-slate-400">
             Log Set {nextSetNum} {nextSetNum > plan.sets ? '(Bonus Set)' : `of ${plan.sets}`}

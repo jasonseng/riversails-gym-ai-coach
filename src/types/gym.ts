@@ -166,6 +166,15 @@ export interface WorkoutSessionRecord {
   totalVolumeKg: number;
 }
 
+export interface ExerciseReviewBreakdown {
+  exerciseName: string;
+  setsCompleted: number;
+  topSetSummary: string;
+  avgRpe: number;
+  weightVerdict: 'Spot On' | 'Too Light — Bump Up' | 'Too Heavy — Trim Slightly' | 'Solid Build';
+  analysis: string;
+}
+
 export interface AICoachingFeedback {
   id: string;
   sessionId: string;
@@ -173,13 +182,21 @@ export interface AICoachingFeedback {
   split: SplitType;
   source: 'gemini' | 'offline-coach';
   modelUsed: string;
+  sessionGrade?: string;
+  stimulusToFatigue?: string;
+  totalVolumeKg?: number;
+  totalSets?: number;
+  avgRpe?: number;
   volumeAndPrSummary: string;
   performanceAndFatigueCritique: string;
+  exerciseBreakdown?: ExerciseReviewBreakdown[];
+  recoveryAndMobilityAdvice?: string;
   improvementAndNextTargets: string;
   nextTargets: Array<{
     exerciseName: string;
     nextWeightKg: number;
     nextRepTarget: string;
+    loadingCue?: string;
     cue: string;
   }>;
   synced: boolean;
