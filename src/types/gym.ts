@@ -21,6 +21,14 @@ export type MuscleGroup =
 
 export type SplitType = 'push' | 'pull' | 'legs' | 'upper' | 'lower' | 'full_body';
 
+export type SessionDurationMinutes = 20 | 35 | 50 | 65;
+
+export type ReadinessFeel = 'fresh' | 'normal' | 'tired';
+
+export type SetSafetyFlag = 'clean' | 'form_breakdown' | 'pain' | 'failed';
+
+export type StationAvailabilityState = 'unknown' | 'free' | 'busy';
+
 export type StationId =
   | 'life-fitness-multipress'
   | 'life-fitness-lat-row'
@@ -126,23 +134,34 @@ export interface Exercise {
 
 export interface LoggedSet {
   id: string;
+  revision?: number;
+  deleted?: boolean;
   timestamp: string;
   sessionId: string;
+  slotId?: string;
   split: SplitType;
   exerciseId: string;
   exerciseName: string;
   stationName: string;
   setNumber: number;
+  prescribedWeightKg?: number;
   targetWeightKg: number;
   actualWeightKg: number;
   targetReps: number;
   actualReps: number;
   rpe: number;
+  safetyFlag?: SetSafetyFlag;
+  isCardio?: boolean;
+  isBodyweight?: boolean;
+  isPerHand?: boolean;
   notes: string;
   synced: boolean;
+  syncedRevision?: number;
+  syncedDestination?: string;
 }
 
 export interface PlannedExercise {
+  slotId: string;
   exerciseId: string;
   targetWeightKg: number;
   sets: number;
@@ -152,47 +171,70 @@ export interface PlannedExercise {
   progressionNote: string;
   swappedFromId?: string;
   aiSwapReason?: string;
+  requiresCalibration?: boolean;
+  largeJumpWarning?: string;
 }
+
+export type SessionLifecycleState = 'planned' | 'active' | 'completed';
 
 export interface WorkoutSessionRecord {
   id: string;
   dateIso: string;
   split: SplitType;
   gymScope: GymScope;
+  status: SessionLifecycleState;
   exercises: PlannedExercise[];
   sets: LoggedSet[];
   completedAt?: string;
   durationMinutes?: number;
   totalVolumeKg: number;
+  totalCardioMinutes?: number;
+  reviewId?: string;
 }
 
 export interface ExerciseReviewBreakdown {
+  exerciseId?: string;
   exerciseName: string;
   setsCompleted: number;
+  prescribedSets?: number;
   topSetSummary: string;
   avgRpe: number;
-  weightVerdict: 'Spot On' | 'Too Light — Bump Up' | 'Too Heavy — Trim Slightly' | 'Solid Build';
+  weightVerdict:
+    | 'Spot On'
+    | 'Ready to Progress ↑'
+    | 'Trim / Hold Safely'
+    | 'Solid Build'
+    | 'Partial / Incomplete'
+    | 'Safety Hold (Pain/Form)';
   analysis: string;
 }
 
 export interface AICoachingFeedback {
   id: string;
+  revision?: number;
   sessionId: string;
   createdAt: string;
   split: SplitType;
   source: 'gemini' | 'offline-coach';
   modelUsed: string;
+  fallbackReason?: string;
   sessionGrade?: string;
+  completionRatePct?: number;
   stimulusToFatigue?: string;
   totalVolumeKg?: number;
+  totalCardioMinutes?: number;
   totalSets?: number;
+  prescribedSets?: number;
   avgRpe?: number;
+  keyTakeaway?: string;
   volumeAndPrSummary: string;
   performanceAndFatigueCritique: string;
   exerciseBreakdown?: ExerciseReviewBreakdown[];
   recoveryAndMobilityAdvice?: string;
+  nextRecommendedSplit?: string;
   improvementAndNextTargets: string;
   nextTargets: Array<{
+    exerciseId?: string;
     exerciseName: string;
     nextWeightKg: number;
     nextRepTarget: string;
@@ -200,6 +242,15 @@ export interface AICoachingFeedback {
     cue: string;
   }>;
   synced: boolean;
+  syncedRevision?: number;
+  syncedDestination?: string;
+}
+
+export interface UserTrainingProfile {
+  goal: 'hypertrophy' | 'strength' | 'recomp';
+  experience: 'beginner' | 'intermediate' | 'advanced';
+  daysPerWeek: 2 | 3 | 4 | 5;
+  sessionDurationMinutes: SessionDurationMinutes;
 }
 
 export interface AppSettings {
@@ -209,14 +260,17 @@ export interface AppSettings {
   sheetsWebAppUrl: string;
   defaultSplitCycle: SplitType[];
   restSoundEnabled: boolean;
+  wakeLockEnabled: boolean;
   bodyweightKg: number;
+  profile: UserTrainingProfile;
 }
 
 export interface MuscleRecoveryStatus {
   muscle: MuscleGroup;
   label: string;
-  fatiguePercent: number; // 0 = completely fresh, 100 = maxed out
-  recoveryPercent: number; // 100 - fatiguePercent
+  fatiguePercent: number;
+  recoveryPercent: number;
   hoursSinceTrained: number | null;
   recentSets72h: number;
+  hardSets7d: number;
 }

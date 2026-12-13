@@ -7,6 +7,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { WEEKLY_SCHEDULE_PLAN } from '../engine/dailyPlanner';
+import { computeSetVolumeKg } from '../services/storage';
 import type {
   AICoachingFeedback,
   LoggedSet,
@@ -31,11 +32,12 @@ export const ScheduleProgressView: React.FC<ScheduleProgressViewProps> = ({
   onStartSplit,
   onViewFeedback,
 }) => {
+  const activeLogs = logs.filter((l) => !l.deleted);
   const todayIdx = (new Date().getDay() + 6) % 7; // Mon=0 ... Sun=6
   const totalVolumeAllTime = Math.round(
-    logs.reduce((sum, s) => sum + Math.max(1, s.actualWeightKg) * s.actualReps, 0)
+    activeLogs.reduce((sum, s) => sum + computeSetVolumeKg(s), 0)
   );
-  const uniqueSessions = new Set(logs.map((l) => l.sessionId)).size;
+  const uniqueSessions = new Set(activeLogs.map((l) => l.sessionId)).size;
 
   return (
     <div className="space-y-4 pb-6">
@@ -47,10 +49,10 @@ export const ScheduleProgressView: React.FC<ScheduleProgressViewProps> = ({
         </div>
         <div className="rounded-2xl border border-slate-800 bg-[#121923] p-3 text-center">
           <div className="text-[10px] font-bold uppercase text-slate-400">Logged Sets</div>
-          <div className="mt-0.5 text-xl font-extrabold text-emerald-400">{logs.length}</div>
+          <div className="mt-0.5 text-xl font-extrabold text-emerald-400">{activeLogs.length}</div>
         </div>
         <div className="rounded-2xl border border-slate-800 bg-[#121923] p-3 text-center">
-          <div className="text-[10px] font-bold uppercase text-slate-400">Volume (kg)</div>
+          <div className="text-[10px] font-bold uppercase text-slate-400">Lifting (kg)</div>
           <div className="mt-0.5 text-xl font-extrabold text-cyan-300">
             {totalVolumeAllTime > 9999
               ? `${(totalVolumeAllTime / 1000).toFixed(1)}k`
@@ -59,15 +61,15 @@ export const ScheduleProgressView: React.FC<ScheduleProgressViewProps> = ({
         </div>
       </div>
 
-      {/* 72-Hour Muscle Recovery Map */}
+      {/* 72-Hour Estimated Readiness & 7-Day Hard Sets */}
       <section className="rounded-3xl border border-slate-800 bg-[#121923] p-4">
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
-              <Activity className="h-4 w-4" /> Rolling 72-Hour Recovery Map
+              <Activity className="h-4 w-4" /> Rolling 72h Estimated Readiness
             </div>
             <p className="mt-0.5 text-[11px] text-slate-400">
-              Weighted by primary/secondary volume, RPE & hours elapsed
+              Weighted by reps, relative load, RPE &amp; elapsed hours + 7-day hard sets
             </p>
           </div>
         </div>
@@ -77,7 +79,7 @@ export const ScheduleProgressView: React.FC<ScheduleProgressViewProps> = ({
             const barColor =
               item.recoveryPercent >= 80
                 ? 'bg-emerald-500'
-                : item.recoveryPercent >= 50
+                : item.recoveryPercent >= 55
                 ? 'bg-amber-400'
                 : 'bg-rose-500';
             return (
@@ -91,12 +93,12 @@ export const ScheduleProgressView: React.FC<ScheduleProgressViewProps> = ({
                     className={`font-mono text-[11px] font-extrabold ${
                       item.recoveryPercent >= 80
                         ? 'text-emerald-300'
-                        : item.recoveryPercent >= 50
+                        : item.recoveryPercent >= 55
                         ? 'text-amber-300'
                         : 'text-rose-400'
                     }`}
                   >
-                    {item.recoveryPercent}%
+                    ~{item.recoveryPercent}%
                   </span>
                 </div>
                 <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
@@ -106,7 +108,7 @@ export const ScheduleProgressView: React.FC<ScheduleProgressViewProps> = ({
                   />
                 </div>
                 <div className="mt-1 flex justify-between text-[10px] text-slate-500">
-                  <span>{item.recentSets72h} sets / 72h</span>
+                  <span>{item.hardSets7d} hard/7d</span>
                   <span>
                     {item.hoursSinceTrained === null ? 'Fresh' : `${item.hoursSinceTrained}h ago`}
                   </span>
@@ -156,7 +158,7 @@ export const ScheduleProgressView: React.FC<ScheduleProgressViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onStartSplit(day.split as SplitType)}
-                    className="flex shrink-0 items-center gap-1 rounded-xl bg-slate-800 px-2.5 py-2 text-[11px] font-bold text-emerald-300 hover:bg-slate-700"
+                    className="flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl bg-slate-800 px-3 text-[11px] font-bold text-emerald-300 hover:bg-slate-700"
                   >
                     <Play className="h-3 w-3" /> Load
                   </button>
@@ -175,15 +177,14 @@ export const ScheduleProgressView: React.FC<ScheduleProgressViewProps> = ({
       <section className="rounded-3xl border border-slate-800 bg-[#121923] p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
-            <Sparkles className="h-4 w-4" /> AI Coaching Reviews ({feedbackHistory.length})
+            <Sparkles className="h-4 w-4" /> Coaching Reviews ({feedbackHistory.length})
           </div>
           <TrendingUp className="h-4 w-4 text-slate-500" />
         </div>
 
         {feedbackHistory.length === 0 ? (
           <p className="mt-2.5 rounded-2xl border border-slate-800/80 bg-slate-950/60 p-4 text-center text-xs text-slate-400">
-            Finish your first workout and tap &ldquo;Finish Workout &amp; Get AI Feedback&rdquo; to
-            see saved performance reviews &amp; next-session weight targets here.
+            Finish a workout to see your saved coaching reviews &amp; next-session loading targets here.
           </p>
         ) : (
           <div className="mt-3 space-y-2.5">
@@ -196,13 +197,15 @@ export const ScheduleProgressView: React.FC<ScheduleProgressViewProps> = ({
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-extrabold uppercase text-emerald-300">
-                    {fb.split} Session
+                    {fb.split} Session {fb.sessionGrade ? `· ${fb.sessionGrade}` : ''}
                   </span>
                   <span className="text-[10px] text-slate-400">
                     {new Date(fb.createdAt).toLocaleDateString()} · {fb.synced ? 'Synced' : 'Local'}
                   </span>
                 </div>
-                <p className="mt-1 line-clamp-2 text-xs text-slate-300">{fb.volumeAndPrSummary}</p>
+                <p className="mt-1 line-clamp-2 text-xs text-slate-300">
+                  {fb.keyTakeaway || fb.volumeAndPrSummary}
+                </p>
               </button>
             ))}
           </div>

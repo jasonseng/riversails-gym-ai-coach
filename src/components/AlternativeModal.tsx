@@ -1,22 +1,28 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeftRight,
   Bot,
   CheckCircle2,
   Dumbbell,
   Loader2,
   Scale,
+  SkipForward,
   Sparkles,
   X,
 } from 'lucide-react';
-import { roundToAvailableWeight, STATION_MAP } from '../data/equipmentInventory';
+import {
+  RIVERSAILS_DUMBBELL_KG,
+  roundToAvailableWeight,
+  STATION_MAP,
+} from '../data/equipmentInventory';
 import { EXERCISE_MAP, getAvailableExercises, MUSCLE_LABELS } from '../data/exercises';
 import { recalculateForOccupiedWeight } from '../engine/dailyPlanner';
 import {
   getLiveConstraintSwap,
   type LiveSwapRecommendation,
 } from '../services/geminiCoach';
-import type { Exercise } from '../types/gym';
+import type { Exercise, StationAvailabilityState, StationId } from '../types/gym';
 
 interface AlternativeModalProps {
   open: boolean;
@@ -27,22 +33,35 @@ interface AlternativeModalProps {
   geminiApiKey: string;
   geminiModel: string;
   onClose: () => void;
+  onSkipExercise?: () => void;
   onApplySwap: (swap: {
     toExerciseId: string;
     customWeightKg?: number;
     customRepRange?: [number, number];
     customTempo?: string;
     reason: string;
+    requiresCalibration?: boolean;
   }) => void;
 }
 
+const RIVERSAILS_FLOOR_STATIONS: Array<{ id: StationId; label: string }> = [
+  { id: 'bh-smith-machine', label: 'Smith Machine' },
+  { id: 'bh-dual-cable', label: 'Dual Cables' },
+  { id: 'life-fitness-multipress', label: 'Life Fitness Press' },
+  { id: 'life-fitness-lat-row', label: 'Lat / Row' },
+  { id: 'life-fitness-leg-ext-curl', label: 'Leg Ext / Curl' },
+  { id: 'dumbbells-benches', label: 'Dumbbells' },
+  { id: 'bh-rack-bodyweight', label: 'Pull-Up / Dip Rack' },
+];
+
 const QUICK_CONSTRAINTS = [
+  'Only dual cables free',
   'Smith machine is occupied; only cables & dumbbells free',
-  '18 kg and 20 kg dumbbells are taken; only 14–16 kg DBs free',
-  'Dual-Cable station is occupied; Life Fitness & benches free',
-  'Life Fitness machine is taken; Smith & dumbbells available',
+  '18 kg and 20 kg dumbbells taken; only 14–16 kg DBs free',
   'Shoulder feels tight today — need joint-friendly swap',
 ];
+
+const COMMON_DB_CHIPS = RIVERSAILS_DUMBBELL_KG.filter((w) => w >= 8 && w <= 30);
 
 export const AlternativeModal: React.FC<AlternativeModalProps> = ({
   open,
@@ -53,10 +72,17 @@ export const AlternativeModal: React.FC<AlternativeModalProps> = ({
   geminiApiKey,
   geminiModel,
   onClose,
+  onSkipExercise,
   onApplySwap,
 }) => {
   const [tab, setTab] = useState<'offline' | 'ai'>('offline');
   const [constraintText, setConstraintText] = useState('');
+  const [stationAvailability, setStationAvailability] = useState<
+    Partial<Record<StationId, StationAvailabilityState>>
+  >(() => ({
+    [exercise.stationId]: 'busy',
+  }));
+  const [selectedFreeDbs, setSelectedFreeDbs] = useState<number[]>([]);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiRec, setAiRec] = useState<LiveSwapRecommendation | null>(null);
   const [selectedAvailableKg, setSelectedAvailableKg] = useState<number>(currentWeightKg);
@@ -87,7 +113,6 @@ export const AlternativeModal: React.FC<AlternativeModalProps> = ({
       });
     }
 
-    // Pad up to 4 biomechanically similar exercises if fewer than 3 explicit alternatives
     if (list.length < 4) {
       for (const ex of availCatalog) {
         if (list.length >= 4) break;
@@ -115,17 +140,32 @@ export const AlternativeModal: React.FC<AlternativeModalProps> = ({
     return Array.from(byStation.entries());
   }, [exercise, currentWeightKg, externalGymMode]);
 
-  // Weight-occupied recalculation preview
   const weightAdjustPreview = useMemo(() => {
     return recalculateForOccupiedWeight(currentWeightKg, selectedAvailableKg, currentRepRange);
   }, [currentWeightKg, selectedAvailableKg, currentRepRange]);
 
   if (!open) return null;
 
-  const handleAskAi = async (customPrompt?: string) => {
+  const cycleStationState = (sid: StationId) => {
+    setStationAvailability((prev) => {
+      const cur = prev[sid] ?? 'unknown';
+      const next: StationAvailabilityState =
+        cur === 'unknown' ? 'free' : cur === 'free' ? 'busy' : 'unknown';
+      return { ...prev, [sid]: next };
+    });
+  };
+
+  const toggleDbWeight = (kg: number) => {
+    setSelectedFreeDbs((prev) =>
+      prev.includes(kg) ? prev.filter((x) => x !== kg) : [...prev, kg].sort((a, b) => a - b)
+    );
+  };
+
+  const handleSolveFloor = async (customPrompt?: string) => {
     const query = (customPrompt ?? constraintText).trim();
-    if (!query) return;
-    setConstraintText(query);
+    if (customPrompt) {
+      setConstraintText(customPrompt);
+    }
     setAiLoading(true);
     try {
       const rec = await getLiveConstraintSwap({
@@ -133,6 +173,8 @@ export const AlternativeModal: React.FC<AlternativeModalProps> = ({
         currentWeightKg,
         currentRepRange,
         constraintText: query,
+        stationAvailability: customPrompt ? undefined : stationAvailability,
+        availableDumbbellKg: selectedFreeDbs.length > 0 ? selectedFreeDbs : undefined,
         externalGymMode,
         apiKey: geminiApiKey,
         model: geminiModel,
@@ -171,7 +213,8 @@ export const AlternativeModal: React.FC<AlternativeModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 hover:bg-slate-700"
+            aria-label="Close swap modal"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 hover:bg-slate-700"
           >
             <X className="h-5 w-5" />
           </button>
@@ -182,24 +225,24 @@ export const AlternativeModal: React.FC<AlternativeModalProps> = ({
           <button
             type="button"
             onClick={() => setTab('offline')}
-            className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition ${
+            className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition ${
               tab === 'offline'
                 ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20'
                 : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
             }`}
           >
-            <Dumbbell className="h-3.5 w-3.5" /> Instant Offline Swaps
+            <Dumbbell className="h-3.5 w-3.5" /> Instant Swaps
           </button>
           <button
             type="button"
             onClick={() => setTab('ai')}
-            className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition ${
+            className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition ${
               tab === 'ai'
                 ? 'bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/20'
                 : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
             }`}
           >
-            <Bot className="h-3.5 w-3.5" /> Ask AI ("What's Free?")
+            <Bot className="h-3.5 w-3.5" /> What&apos;s Free Right Now?
           </button>
         </div>
 
@@ -207,7 +250,6 @@ export const AlternativeModal: React.FC<AlternativeModalProps> = ({
         <div className="flex-1 space-y-4 overflow-y-auto p-4">
           {tab === 'offline' ? (
             <>
-              {/* Biomechanical Equivalents Grouped by Station */}
               {groupedAlternatives.map(([stationLabel, items]) => (
                 <div key={stationLabel} className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -248,11 +290,12 @@ export const AlternativeModal: React.FC<AlternativeModalProps> = ({
                               customWeightKg: suggestedKg,
                               customRepRange: altExercise.repRange,
                               customTempo: altExercise.tempo,
-                              reason: `Offline station swap (${stationLabel})`,
+                              reason: `Station swap (${stationLabel})`,
+                              requiresCalibration: altExercise.stationId !== exercise.stationId,
                             });
                             onClose();
                           }}
-                          className="shrink-0 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 active:scale-95"
+                          className="flex min-h-[44px] shrink-0 items-center rounded-xl bg-emerald-500 px-3.5 text-xs font-bold text-slate-950 active:scale-95"
                         >
                           Use This
                         </button>
@@ -262,7 +305,7 @@ export const AlternativeModal: React.FC<AlternativeModalProps> = ({
                 </div>
               ))}
 
-              {/* Same Station, Weight Occupied? Quick Recalculator */}
+              {/* Same Station, Weight Occupied? */}
               {!exercise.isBodyweight && !exercise.isCardio && nearbyWeights.length > 0 && (
                 <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-3.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
@@ -270,7 +313,7 @@ export const AlternativeModal: React.FC<AlternativeModalProps> = ({
                     Same Exercise, Only Another Weight Free?
                   </div>
                   <p className="mt-1 text-[11px] text-slate-400">
-                    Tap the free dumbbell/stack load below to auto-recalculate reps & tempo:
+                    Tap the free dumbbell/stack load below to auto-recalculate reps &amp; tempo:
                   </p>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {nearbyWeights.map((w) => (
@@ -278,7 +321,7 @@ export const AlternativeModal: React.FC<AlternativeModalProps> = ({
                         key={w}
                         type="button"
                         onClick={() => setSelectedAvailableKg(w)}
-                        className={`min-h-[34px] rounded-lg px-2.5 text-xs font-bold transition ${
+                        className={`min-h-[44px] rounded-xl px-3 text-xs font-bold transition ${
                           selectedAvailableKg === w
                             ? 'bg-amber-400 text-slate-950'
                             : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
@@ -291,7 +334,7 @@ export const AlternativeModal: React.FC<AlternativeModalProps> = ({
                   {selectedAvailableKg !== currentWeightKg && (
                     <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/80 p-3">
                       <p className="text-xs text-slate-200">{weightAdjustPreview.explanation}</p>
-                      <div className="mt-2 flex items-center justify-between">
+                      <div className="mt-2 flex items-center justify-between gap-2">
                         <div className="flex gap-2 text-xs font-bold">
                           <span className="text-emerald-300">
                             {weightAdjustPreview.newRepRange[0]}–{weightAdjustPreview.newRepRange[1]} reps
@@ -310,110 +353,244 @@ export const AlternativeModal: React.FC<AlternativeModalProps> = ({
                             });
                             onClose();
                           }}
-                          className="rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950"
+                          className="min-h-[44px] rounded-xl bg-amber-400 px-3.5 text-xs font-bold text-slate-950"
                         >
-                          Apply Adjustment
+                          Apply
                         </button>
                       </div>
                     </div>
                   )}
                 </div>
               )}
+
+              {onSkipExercise && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSkipExercise();
+                    onClose();
+                  }}
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 text-xs font-bold text-slate-400 hover:text-white"
+                >
+                  <SkipForward className="h-4 w-4" /> Skip / End This Exercise for Today
+                </button>
+              )}
             </>
           ) : (
-            /* AI LIVE FLOOR CONSTRAINTS TAB */
-            <div className="space-y-3">
+            /* EXPLICIT EQUIPMENT AVAILABILITY + OPTIONAL NOTE */
+            <div className="space-y-3.5">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-white">
+                    1. Tap Stations to Mark Free or Busy
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStationAvailability({});
+                      setSelectedFreeDbs([]);
+                    }}
+                    className="text-[11px] font-semibold text-cyan-400"
+                  >
+                    Reset All
+                  </button>
+                </div>
+                <p className="mt-0.5 text-[11px] text-slate-400">
+                  Tap to cycle: Neutral → <span className="text-emerald-400">Free</span> →{' '}
+                  <span className="text-rose-400">Busy</span>
+                </p>
+                <div className="mt-2 grid grid-cols-2 gap-1.5">
+                  {RIVERSAILS_FLOOR_STATIONS.map((st) => {
+                    const state = stationAvailability[st.id] ?? 'unknown';
+                    const cls =
+                      state === 'free'
+                        ? 'border-emerald-500/70 bg-emerald-500/20 text-emerald-200'
+                        : state === 'busy'
+                        ? 'border-rose-500/70 bg-rose-500/20 text-rose-200'
+                        : 'border-slate-800 bg-slate-900 text-slate-300';
+                    const tag = state === 'free' ? 'FREE' : state === 'busy' ? 'BUSY' : 'ANY';
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => cycleStationState(st.id)}
+                        className={`flex min-h-[44px] items-center justify-between rounded-xl border px-3 text-left text-xs font-bold transition ${cls}`}
+                      >
+                        <span className="truncate pr-1">{st.label}</span>
+                        <span className="shrink-0 rounded-md bg-black/30 px-1.5 py-0.5 text-[10px]">
+                          {tag}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Optional Free Dumbbell Picker */}
+              {stationAvailability['dumbbells-benches'] === 'free' && (
+                <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-3">
+                  <div className="text-[11px] font-bold text-emerald-300">
+                    Optional: Which Dumbbell Pairs Are Free?
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {COMMON_DB_CHIPS.map((kg) => {
+                      const active = selectedFreeDbs.includes(kg);
+                      return (
+                        <button
+                          key={kg}
+                          type="button"
+                          onClick={() => toggleDbWeight(kg)}
+                          className={`min-h-[38px] rounded-lg px-2.5 text-xs font-bold ${
+                            active
+                              ? 'bg-emerald-400 text-slate-950'
+                              : 'bg-slate-900 text-slate-300'
+                          }`}
+                        >
+                          {kg} kg
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Optional Natural-Language Note */}
               <div>
                 <label className="text-xs font-bold text-slate-200">
-                  Tell {geminiModel} what&apos;s occupied or free right now:
+                  2. Optional Note (pain, weight limit, or quick preset):
                 </label>
                 <textarea
                   value={constraintText}
                   onChange={(e) => setConstraintText(e.target.value)}
-                  rows={3}
-                  placeholder='e.g. "Smith machine and 20 kg dumbbells are occupied; only dual cables and 14–16 kg dumbbells free"'
+                  rows={2}
+                  placeholder='e.g. "Only cables free" or "Left shoulder feels tight"'
                   className="mt-1.5 w-full rounded-2xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
                 />
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {QUICK_CONSTRAINTS.map((chip) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    onClick={() => void handleAskAi(chip)}
-                    className="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-left text-[11px] text-slate-300 hover:border-cyan-500/60 hover:text-cyan-200"
-                  >
-                    {chip}
-                  </button>
-                ))}
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {QUICK_CONSTRAINTS.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => void handleSolveFloor(chip)}
+                      className="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-left text-[11px] text-slate-300 hover:border-cyan-500/60 hover:text-cyan-200"
+                    >
+                      {chip}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <button
                 type="button"
-                disabled={aiLoading || !constraintText.trim()}
-                onClick={() => void handleAskAi()}
+                disabled={aiLoading}
+                onClick={() => void handleSolveFloor()}
                 className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-cyan-400 px-4 text-sm font-extrabold text-slate-950 transition disabled:opacity-40"
               >
                 {aiLoading ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" /> Recalculating with {geminiModel}...
+                    <Loader2 className="h-4 w-4 animate-spin" /> Finding Best Free Option...
                   </>
                 ) : (
                   <>
-                    <Sparkles className="h-4 w-4" /> Recalculate Exercise, Weight & Tempo
+                    <Sparkles className="h-4 w-4" /> Find Best Replacement Now
                   </>
                 )}
               </button>
 
               {aiRec && (
-                <div className="rounded-2xl border border-cyan-500/40 bg-cyan-950/25 p-4">
-                  <div className="flex items-center justify-between">
+                <div
+                  className={`rounded-2xl border p-4 ${
+                    aiRec.noEligibleStation
+                      ? 'border-amber-500/40 bg-amber-950/25'
+                      : 'border-cyan-500/40 bg-cyan-950/25'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-300">
                       <Sparkles className="h-3 w-3" />
-                      {aiRec.source === 'gemini' ? `${geminiModel} Live Swap` : 'Smart Floor Solver'}
+                      {aiRec.source === 'gemini' ? `${geminiModel} Validated Swap` : 'Deterministic Floor Solver'}
                     </span>
                     <span className="text-[11px] text-slate-400">{aiRec.stationName}</span>
                   </div>
-                  <h4 className="mt-2 text-base font-extrabold text-white">{aiRec.exerciseName}</h4>
-                  <div className="mt-2 grid grid-cols-3 gap-2">
-                    <div className="rounded-xl bg-slate-950/80 p-2 text-center">
-                      <div className="text-[10px] uppercase text-slate-400">Target Load</div>
-                      <div className="text-sm font-extrabold text-emerald-300">
-                        {aiRec.targetWeightKg} kg
+
+                  {aiRec.fallbackReason && (
+                    <div className="mt-1.5 text-[11px] text-amber-300/90">
+                      {aiRec.fallbackReason}
+                    </div>
+                  )}
+
+                  {aiRec.noEligibleStation ? (
+                    <div className="mt-2 space-y-2.5">
+                      <div className="flex items-center gap-2 text-sm font-bold text-amber-200">
+                        <AlertTriangle className="h-4 w-4 shrink-0" /> {aiRec.exerciseName}
                       </div>
+                      <p className="text-xs leading-relaxed text-slate-300">{aiRec.rationale}</p>
+                      {onSkipExercise && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSkipExercise();
+                            onClose();
+                          }}
+                          className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-amber-400 text-xs font-extrabold text-slate-950"
+                        >
+                          <SkipForward className="h-4 w-4" /> Skip / End This Exercise for Today
+                        </button>
+                      )}
                     </div>
-                    <div className="rounded-xl bg-slate-950/80 p-2 text-center">
-                      <div className="text-[10px] uppercase text-slate-400">Rep Range</div>
-                      <div className="text-sm font-extrabold text-white">
-                        {aiRec.repRange[0]}–{aiRec.repRange[1]}
+                  ) : (
+                    <>
+                      <h4 className="mt-2 text-base font-extrabold text-white">
+                        {aiRec.exerciseName}
+                      </h4>
+                      <div className="mt-2 grid grid-cols-3 gap-2">
+                        <div className="rounded-xl bg-slate-950/80 p-2 text-center">
+                          <div className="text-[10px] uppercase text-slate-400">Target Load</div>
+                          <div className="text-sm font-extrabold text-emerald-300">
+                            {aiRec.targetWeightKg} kg
+                          </div>
+                        </div>
+                        <div className="rounded-xl bg-slate-950/80 p-2 text-center">
+                          <div className="text-[10px] uppercase text-slate-400">Rep Range</div>
+                          <div className="text-sm font-extrabold text-white">
+                            {aiRec.repRange[0]}–{aiRec.repRange[1]}
+                          </div>
+                        </div>
+                        <div className="rounded-xl bg-slate-950/80 p-2 text-center">
+                          <div className="text-[10px] uppercase text-slate-400">Tempo</div>
+                          <div className="text-sm font-extrabold text-cyan-300">{aiRec.tempo}</div>
+                        </div>
                       </div>
-                    </div>
-                    <div className="rounded-xl bg-slate-950/80 p-2 text-center">
-                      <div className="text-[10px] uppercase text-slate-400">Tempo</div>
-                      <div className="text-sm font-extrabold text-cyan-300">{aiRec.tempo}</div>
-                    </div>
-                  </div>
-                  <p className="mt-2.5 text-xs text-slate-300">
-                    <strong className="text-white">Setup:</strong> {aiRec.setupCue}
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{aiRec.rationale}</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onApplySwap({
-                        toExerciseId: aiRec.recommendedExerciseId,
-                        customWeightKg: aiRec.targetWeightKg,
-                        customRepRange: aiRec.repRange,
-                        customTempo: aiRec.tempo,
-                        reason: aiRec.rationale,
-                      });
-                      onClose();
-                    }}
-                    className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-500 text-sm font-bold text-slate-950"
-                  >
-                    <CheckCircle2 className="h-4 w-4" /> Apply AI Swap to Today&apos;s Workout
-                  </button>
+                      <p className="mt-2.5 text-xs text-slate-300">
+                        <strong className="text-white">Setup:</strong> {aiRec.setupCue}
+                      </p>
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                        {aiRec.rationale}
+                      </p>
+                      {aiRec.requiresCalibration && (
+                        <p className="mt-1.5 text-[11px] font-semibold text-amber-300">
+                          New station swap — treat Set 1 as a calibration set (RPE 7.5–8).
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onApplySwap({
+                            toExerciseId: aiRec.recommendedExerciseId,
+                            customWeightKg: aiRec.targetWeightKg,
+                            customRepRange: aiRec.repRange,
+                            customTempo: aiRec.tempo,
+                            reason: aiRec.rationale,
+                            requiresCalibration: aiRec.requiresCalibration,
+                          });
+                          onClose();
+                        }}
+                        className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-500 text-sm font-extrabold text-slate-950"
+                      >
+                        <CheckCircle2 className="h-4 w-4" /> Apply Swap to Today&apos;s Workout
+                      </button>
+                    </>
+                  )}
                 </div>
               )}
             </div>

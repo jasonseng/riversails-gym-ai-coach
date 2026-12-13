@@ -2,16 +2,23 @@ import {
   EQUIPMENT_INVENTORY,
   roundToAvailableWeight,
   STATION_MAP,
-  stepAvailableWeight,
 } from '../data/equipmentInventory';
 import { EXERCISE_MAP, getAvailableExercises } from '../data/exercises';
-import { formatRiversailsLoadingCue } from '../engine/dailyPlanner';
+import {
+  evaluateExerciseNextTarget,
+  recalculateForOccupiedWeight,
+  recommendTodaysSplit,
+} from '../engine/dailyPlanner';
+import { computeSetVolumeKg } from './storage';
 import type {
   AICoachingFeedback,
   Exercise,
   ExerciseReviewBreakdown,
   LoggedSet,
   SplitType,
+  StationAvailabilityState,
+  StationId,
+  UserTrainingProfile,
 } from '../types/gym';
 
 export interface LiveSwapRecommendation {
@@ -23,6 +30,9 @@ export interface LiveSwapRecommendation {
   tempo: string;
   setupCue: string;
   rationale: string;
+  requiresCalibration?: boolean;
+  noEligibleStation?: boolean;
+  fallbackReason?: string;
   source: 'gemini' | 'offline-coach';
 }
 
@@ -36,107 +46,356 @@ function buildGeminiEndpoint(model: string, apiKey: string): string {
 async function callGeminiJson<T>(
   apiKey: string,
   model: string,
-  prompt: string
+  prompt: string,
+  options?: {
+    responseSchema?: Record<string, unknown>;
+    timeoutMs?: number;
+    signal?: AbortSignal;
+    maxRetries?: number;
+  }
 ): Promise<T> {
-  const response = await fetch(buildGeminiEndpoint(model, apiKey), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.35,
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
+  const timeoutMs = options?.timeoutMs ?? 15000;
+  const maxRetries = options?.maxRetries ?? 1;
+  let lastError: Error = new Error('Gemini request failed');
 
-  if (!response.ok) {
-    const errText = await response.text().catch(() => '');
-    throw new Error(`Gemini API HTTP ${response.status}: ${errText.slice(0, 140)}`);
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    if (options?.signal?.aborted) {
+      throw new Error('Request cancelled');
+    }
+
+    const controller = new AbortController();
+    const onExternalAbort = () => controller.abort();
+    options?.signal?.addEventListener('abort', onExternalAbort, { once: true });
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const generationConfig: Record<string, unknown> = {
+        temperature: 0.3,
+        responseMimeType: 'application/json',
+      };
+      if (options?.responseSchema) {
+        generationConfig.responseSchema = options.responseSchema;
+      }
+
+      const response = await fetch(buildGeminiEndpoint(model, apiKey), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig,
+        }),
+      });
+
+      if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        const isTransient = response.status === 429 || response.status >= 500;
+        lastError = new Error(`Gemini HTTP ${response.status}: ${errText.slice(0, 120)}`);
+        if (isTransient && attempt < maxRetries) {
+          await new Promise((r) => setTimeout(r, 850 * (attempt + 1)));
+          continue;
+        }
+        throw lastError;
+      }
+
+      const data = (await response.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+      if (!rawText.trim()) {
+        throw new Error('Gemini returned an empty response');
+      }
+      const cleaned = rawText
+        .replace(/^```json\s*/i, '')
+        .replace(/```\s*$/i, '')
+        .trim();
+      return JSON.parse(cleaned) as T;
+    } catch (err) {
+      if (options?.signal?.aborted) {
+        throw new Error('Request cancelled');
+      }
+      const isAbort = err instanceof DOMException && err.name === 'AbortError';
+      lastError = isAbort
+        ? new Error(`Gemini timed out after ${Math.round(timeoutMs / 1000)}s`)
+        : err instanceof Error
+        ? err
+        : new Error('Network error calling Gemini');
+      if (attempt < maxRetries && !isAbort) {
+        await new Promise((r) => setTimeout(r, 850));
+        continue;
+      }
+      throw lastError;
+    } finally {
+      clearTimeout(timeoutId);
+      options?.signal?.removeEventListener('abort', onExternalAbort);
+    }
   }
 
-  const data = (await response.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  throw lastError;
+}
+
+const STATION_KEYWORD_MAP: Array<{ stationIds: StationId[]; patterns: RegExp[] }> = [
+  { stationIds: ['bh-smith-machine'], patterns: [/\bsmith\b/i] },
+  { stationIds: ['bh-dual-cable'], patterns: [/\bcables?\b/i, /\bpulley\b/i, /\bfunctional trainer\b/i] },
+  {
+    stationIds: ['life-fitness-multipress', 'life-fitness-lat-row', 'life-fitness-leg-ext-curl'],
+    patterns: [/\blife\s*fitness\b/i, /\boptima\b/i, /\bweight\s*machine\b/i],
+  },
+  { stationIds: ['dumbbells-benches'], patterns: [/\bdumbbells?\b/i, /\bdbs?\b/i, /\bbench(?:es)?\b/i] },
+  { stationIds: ['bh-rack-bodyweight'], patterns: [/\bpull[-\s]?up\b/i, /\bdip\b/i, /\blandmine\b/i] },
+];
+
+/**
+ * Parses natural-language floor constraints clause-by-clause WITHOUT falsely blocking
+ * stations mentioned as "only X free" (Fixes P1-14: "Only cables free" -> selects cables!).
+ */
+export function parseFloorConstraintClauses(
+  constraintText: string,
+  explicitAvailability?: Partial<Record<StationId, StationAvailabilityState>>
+): {
+  busyStations: Set<StationId>;
+  preferredFreeStations: Set<StationId>;
+  freeWeightsMentionedKg: number[];
+  occupiedWeightsMentionedKg: number[];
+} {
+  const busyStations = new Set<StationId>();
+  const preferredFreeStations = new Set<StationId>();
+  const freeWeightsMentionedKg: number[] = [];
+  const occupiedWeightsMentionedKg: number[] = [];
+
+  const clauses = constraintText
+    .split(/[;,.]+|\b(?:but|however|while|and only)\b/i)
+    .map((c) => c.trim())
+    .filter(Boolean);
+
+  for (const clause of clauses) {
+    const lower = clause.toLowerCase();
+    const isBusyClause =
+      /\b(busy|occupied|taken|unavailable|broken|full|in use|being used|no\s+\w+)\b/i.test(lower);
+    const isFreeClause =
+      /\b(only|free|open|available|empty|clear)\b/i.test(lower) && !isBusyClause;
+
+    const mentionedStations: StationId[] = [];
+    for (const entry of STATION_KEYWORD_MAP) {
+      if (entry.patterns.some((re) => re.test(lower))) {
+        mentionedStations.push(...entry.stationIds);
+      }
+    }
+
+    const kgMatches = Array.from(lower.matchAll(/(\d+(?:\.\d+)?)\s*(?:–|-|to)?\s*(\d+(?:\.\d+)?)?\s*kg/g));
+    const clauseWeights: number[] = [];
+    for (const m of kgMatches) {
+      if (m[1]) clauseWeights.push(Number(m[1]));
+      if (m[2]) clauseWeights.push(Number(m[2]));
+    }
+
+    if (isFreeClause) {
+      mentionedStations.forEach((id) => preferredFreeStations.add(id));
+      freeWeightsMentionedKg.push(...clauseWeights);
+    } else if (isBusyClause) {
+      mentionedStations.forEach((id) => busyStations.add(id));
+      occupiedWeightsMentionedKg.push(...clauseWeights);
+    }
+  }
+
+  // Explicit UI toggles always override NLP guesses
+  if (explicitAvailability) {
+    for (const [sid, state] of Object.entries(explicitAvailability) as Array<
+      [StationId, StationAvailabilityState]
+    >) {
+      if (state === 'busy') {
+        busyStations.add(sid);
+        preferredFreeStations.delete(sid);
+      } else if (state === 'free') {
+        preferredFreeStations.add(sid);
+        busyStations.delete(sid);
+      }
+    }
+  }
+
+  return {
+    busyStations,
+    preferredFreeStations,
+    freeWeightsMentionedKg,
+    occupiedWeightsMentionedKg,
   };
-  const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-  const cleaned = rawText
-    .replace(/^```json\s*/i, '')
-    .replace(/```\s*$/i, '')
-    .trim();
-  return JSON.parse(cleaned) as T;
+}
+
+function snapToAllowedWeight(
+  rawKg: number,
+  stationId: StationId,
+  availableDumbbellKg?: number[],
+  occupiedWeightsKg?: number[]
+): number {
+  if (stationId === 'dumbbells-benches' && availableDumbbellKg && availableDumbbellKg.length > 0) {
+    return availableDumbbellKg.reduce((best, cur) =>
+      Math.abs(cur - rawKg) < Math.abs(best - rawKg) ? cur : best
+    );
+  }
+
+  const station = STATION_MAP[stationId];
+  if (station && occupiedWeightsKg && occupiedWeightsKg.length > 0) {
+    const allowed = station.availableWeightsKg.filter((w) => !occupiedWeightsKg.includes(w));
+    if (allowed.length > 0) {
+      return allowed.reduce((best, cur) =>
+        Math.abs(cur - rawKg) < Math.abs(best - rawKg) ? cur : best
+      );
+    }
+  }
+
+  return roundToAvailableWeight(rawKg, stationId, 'nearest');
 }
 
 /**
  * Real-Time Floor Constraint Swap ("What's Free Right Now?"):
- * Calls `gemini-3.8-flash` (with smart deterministic offline fallback) to pick the best
- * biomechanically matched Riversails exercise, exact available weight, reps & tempo.
+ * Enforces explicit station availability & dumbbell selections FIRST, then validates Gemini or offline solver.
  */
 export async function getLiveConstraintSwap(params: {
   currentExercise: Exercise;
   currentWeightKg: number;
   currentRepRange: [number, number];
   constraintText: string;
+  stationAvailability?: Partial<Record<StationId, StationAvailabilityState>>;
+  availableDumbbellKg?: number[];
   externalGymMode: boolean;
   apiKey: string;
   model?: string;
+  signal?: AbortSignal;
 }): Promise<LiveSwapRecommendation> {
   const {
     currentExercise,
     currentWeightKg,
     currentRepRange,
     constraintText,
+    stationAvailability,
+    availableDumbbellKg,
     externalGymMode,
     apiKey,
     model = 'gemini-3.8-flash',
+    signal,
   } = params;
 
+  const {
+    busyStations,
+    preferredFreeStations,
+    freeWeightsMentionedKg,
+    occupiedWeightsMentionedKg,
+  } = parseFloorConstraintClauses(constraintText, stationAvailability);
+
   const catalog = getAvailableExercises(externalGymMode);
-  const candidatePool = catalog.filter(
+  const biomechPool = catalog.filter(
     (ex) =>
       ex.id !== currentExercise.id &&
       (ex.primaryMuscles.some((m) => currentExercise.primaryMuscles.includes(m)) ||
         currentExercise.alternatives.some((a) => a.exerciseId === ex.id))
   );
 
+  // Filter strictly by explicit availability:
+  // 1) Never allow stations marked busy
+  let eligibleCandidates = biomechPool.filter((ex) => !busyStations.has(ex.stationId));
+
+  // 2) If user explicitly said certain stations are FREE (or "only X free"), restrict to those stations
+  if (preferredFreeStations.size > 0) {
+    const strictlyFree = eligibleCandidates.filter((ex) => preferredFreeStations.has(ex.stationId));
+    if (strictlyFree.length > 0) {
+      eligibleCandidates = strictlyFree;
+    } else {
+      // Expand search across entire catalog on the free stations for same muscle/split
+      const broaderFree = catalog.filter(
+        (ex) =>
+          ex.id !== currentExercise.id &&
+          preferredFreeStations.has(ex.stationId) &&
+          (ex.primaryMuscles.some((m) => currentExercise.primaryMuscles.includes(m)) ||
+            ex.secondaryMuscles.some((m) => currentExercise.primaryMuscles.includes(m)))
+      );
+      eligibleCandidates = broaderFree;
+    }
+  }
+
+  // Also check if staying on currentExercise is valid (only if its station isn't busy and allowed)
+  const canStayOnCurrent =
+    !busyStations.has(currentExercise.stationId) &&
+    (preferredFreeStations.size === 0 || preferredFreeStations.has(currentExercise.stationId));
+
+  if (eligibleCandidates.length === 0 && !canStayOnCurrent) {
+    return {
+      recommendedExerciseId: currentExercise.id,
+      exerciseName: 'No Eligible Free Station Match',
+      stationName: 'Floor Busy',
+      targetWeightKg: currentWeightKg,
+      repRange: currentRepRange,
+      tempo: currentExercise.tempo,
+      setupCue: 'All matching stations are currently marked Busy.',
+      rationale:
+        'None of the free stations have a direct biomechanical match for this muscle group. You can wait for a station to open, free up another station toggle, or skip/end this exercise for today.',
+      noEligibleStation: true,
+      source: 'offline-coach',
+    };
+  }
+
+  const allowedIds = new Set(eligibleCandidates.map((e) => e.id));
+  if (canStayOnCurrent) allowedIds.add(currentExercise.id);
+
+  let fallbackReason: string | undefined;
+
   if (apiKey.trim()) {
     try {
-      const compactCandidates = candidatePool.map((ex) => ({
+      const compactCandidates = eligibleCandidates.map((ex) => ({
         id: ex.id,
         name: ex.name,
         stationId: ex.stationId,
         station: STATION_MAP[ex.stationId]?.shortName,
-        availableWeightsKg: STATION_MAP[ex.stationId]?.availableWeightsKg,
+        availableWeightsKg:
+          ex.stationId === 'dumbbells-benches' && availableDumbbellKg && availableDumbbellKg.length > 0
+            ? availableDumbbellKg
+            : STATION_MAP[ex.stationId]?.availableWeightsKg,
         primaryMuscles: ex.primaryMuscles,
         defaultRepRange: ex.repRange,
       }));
 
-      const prompt = `You are an elite strength & hypertrophy coach inside Riversails Condominium Gym.
-The athlete is scheduled to perform:
-- Exercise: ${currentExercise.name} (id: ${currentExercise.id})
-- Station: ${STATION_MAP[currentExercise.stationId]?.name}
-- Target Load: ${currentWeightKg} kg (${currentExercise.isPerHand ? 'per hand' : 'total'})
-- Target Reps: ${currentRepRange[0]}-${currentRepRange[1]}
+      const prompt = `You are a strength coach inside ${
+        externalGymMode ? 'a Full Commercial Gym' : 'Riversails Condominium Gym'
+      }.
+Current exercise: ${currentExercise.name} (${currentExercise.id}) @ ${currentWeightKg} kg (${
+        currentRepRange[0]
+      }-${currentRepRange[1]} reps).
+Busy stations (FORBIDDEN): ${Array.from(busyStations).join(', ') || 'none'}.
+Preferred FREE stations: ${Array.from(preferredFreeStations).join(', ') || 'any non-busy'}.
+Available dumbbells specified: ${
+        availableDumbbellKg && availableDumbbellKg.length > 0
+          ? availableDumbbellKg.join(', ') + ' kg'
+          : 'all standard rack weights'
+      }.
+Athlete note: "${constraintText || 'Use explicit station toggles above'}".
 
-LIVE GYM FLOOR CONSTRAINT FROM ATHLETE:
-"${constraintText}"
-
-AVAILABLE ALTERNATIVE EXERCISES (MUST choose an id from this list, or keep currentExercise.id if only the weight needs adjusting):
+ALLOWED CANDIDATE EXERCISES (you MUST pick an exact "id" from this list${
+        canStayOnCurrent ? ` or "${currentExercise.id}"` : ''
+      }):
 ${JSON.stringify(compactCandidates, null, 2)}
 
-Rules:
-1. Respect EVERY station or dumbbell weight the athlete said is occupied/unavailable.
-2. Round targetWeightKg to an EXACT number in the chosen station's availableWeightsKg list.
-3. If using lighter dumbbells/cables than optimal, increase reps and slow tempo (e.g. "4-1-1-1") to preserve hypertrophy stimulus.
-4. Return ONLY valid JSON with exact keys:
-{
-  "recommendedExerciseId": "string",
-  "targetWeightKg": number,
-  "repMin": number,
-  "repMax": number,
-  "tempo": "string",
-  "setupCue": "string",
-  "rationale": "string"
-}`;
+Choose the single best biomechanical replacement, exact available targetWeightKg, repMin, repMax, tempo, setupCue, and brief rationale.`;
+
+      const swapSchema = {
+        type: 'OBJECT',
+        properties: {
+          recommendedExerciseId: { type: 'STRING' },
+          targetWeightKg: { type: 'NUMBER' },
+          repMin: { type: 'INTEGER' },
+          repMax: { type: 'INTEGER' },
+          tempo: { type: 'STRING' },
+          setupCue: { type: 'STRING' },
+          rationale: { type: 'STRING' },
+        },
+        required: [
+          'recommendedExerciseId',
+          'targetWeightKg',
+          'repMin',
+          'repMax',
+          'tempo',
+          'setupCue',
+          'rationale',
+        ],
+      };
 
       const res = await callGeminiJson<{
         recommendedExerciseId: string;
@@ -146,75 +405,104 @@ Rules:
         tempo: string;
         setupCue: string;
         rationale: string;
-      }>(apiKey, model, prompt);
+      }>(apiKey, model, prompt, { responseSchema: swapSchema, timeoutMs: 15000, signal });
 
-      const chosen = EXERCISE_MAP[res.recommendedExerciseId] || candidatePool[0] || currentExercise;
-      const roundedKg = roundToAvailableWeight(res.targetWeightKg, chosen.stationId, 'nearest');
+      // STRICT RUNTIME VALIDATION: Never accept hallucinated IDs, external lifts in condo mode, or busy stations!
+      const chosenId = allowedIds.has(res.recommendedExerciseId)
+        ? res.recommendedExerciseId
+        : eligibleCandidates[0]?.id ?? currentExercise.id;
+      const chosen = EXERCISE_MAP[chosenId] ?? eligibleCandidates[0] ?? currentExercise;
+
+      const rawKg = Number.isFinite(res.targetWeightKg) && res.targetWeightKg >= 0
+        ? res.targetWeightKg
+        : chosen.startingWeightKg;
+      const validatedKg = snapToAllowedWeight(
+        rawKg,
+        chosen.stationId,
+        availableDumbbellKg,
+        occupiedWeightsMentionedKg
+      );
+      const repMin = Math.max(4, Math.min(30, Math.round(res.repMin || chosen.repRange[0])));
+      const repMax = Math.max(repMin, Math.min(35, Math.round(res.repMax || chosen.repRange[1])));
 
       return {
         recommendedExerciseId: chosen.id,
         exerciseName: chosen.name,
         stationName: STATION_MAP[chosen.stationId]?.shortName || chosen.stationId,
-        targetWeightKg: roundedKg,
-        repRange: [Math.max(5, Math.round(res.repMin)), Math.max(8, Math.round(res.repMax))],
-        tempo: res.tempo || chosen.tempo,
-        setupCue: res.setupCue || chosen.setup.pulleyLevel || chosen.setup.benchAngle || 'Standard setup',
-        rationale: res.rationale,
+        targetWeightKg: validatedKg,
+        repRange: [repMin, repMax],
+        tempo: typeof res.tempo === 'string' && res.tempo.trim() ? res.tempo.trim() : chosen.tempo,
+        setupCue:
+          typeof res.setupCue === 'string' && res.setupCue.trim()
+            ? res.setupCue.trim()
+            : chosen.setup.pulleyLevel || chosen.setup.benchAngle || 'Standard setup',
+        rationale:
+          typeof res.rationale === 'string' && res.rationale.trim()
+            ? res.rationale.trim()
+            : `Validated swap to ${chosen.name} on ${STATION_MAP[chosen.stationId]?.shortName}.`,
+        requiresCalibration: chosen.stationId !== currentExercise.stationId,
         source: 'gemini',
       };
-    } catch {
-      // Fall through cleanly to offline biomechanical solver
+    } catch (err) {
+      fallbackReason =
+        err instanceof Error ? `${err.message} — using deterministic floor solver` : 'Gemini unavailable — using local floor solver';
     }
+  } else {
+    fallbackReason = 'Offline floor solver (add Gemini API key in Settings for AI reasoning)';
   }
 
-  const lower = constraintText.toLowerCase();
-  const blockedStations = new Set<string>();
-  if (lower.includes('smith')) blockedStations.add('bh-smith-machine');
-  if (lower.includes('cable') || lower.includes('pulley')) blockedStations.add('bh-dual-cable');
-  if (lower.includes('life fitness') || lower.includes('machine') || lower.includes('optima')) {
-    blockedStations.add('life-fitness-multipress');
-    blockedStations.add('life-fitness-lat-row');
-    blockedStations.add('life-fitness-leg-ext-curl');
-  }
-  if (lower.includes('bench') && !lower.includes('only')) {
-    blockedStations.add('dumbbells-benches');
-  }
+  // Deterministic Offline Floor Solver (strictly honors free/busy stations & free DB weights)
+  // Rank explicit biomechanical alternatives first
+  const altIds = new Set(currentExercise.alternatives.map((a) => a.exerciseId));
+  const sortedCandidates = [...eligibleCandidates].sort((a, b) => {
+    const aExplicit = altIds.has(a.id) ? 1 : 0;
+    const bExplicit = altIds.has(b.id) ? 1 : 0;
+    return bExplicit - aExplicit;
+  });
 
-  const kgMatches = Array.from(lower.matchAll(/(\d+(?:\.\d+)?)\s*kg/g)).map((m) => Number(m[1]));
-  const mentionedOnlyFree = lower.includes('only') || lower.includes('free');
-
-  const validCandidates = candidatePool.filter((ex) => !blockedStations.has(ex.stationId));
-  let picked = validCandidates[0] || candidatePool[0] || currentExercise;
-  if (lower.includes('cable') && lower.includes('free')) {
-    const cableMatch = validCandidates.find((ex) => ex.stationId === 'bh-dual-cable');
-    if (cableMatch) picked = cableMatch;
-  } else if ((lower.includes('dumbbell') || lower.includes('db')) && lower.includes('free')) {
-    const dbMatch = validCandidates.find((ex) => ex.stationId === 'dumbbells-benches');
-    if (dbMatch) picked = dbMatch;
-  }
-
+  const picked = sortedCandidates[0] ?? currentExercise;
   const altMeta = currentExercise.alternatives.find((a) => a.exerciseId === picked.id);
-  let computedWeight = altMeta
+
+  let rawTarget = altMeta
     ? altMeta.weightFactor > 0
       ? currentWeightKg * altMeta.weightFactor
       : picked.startingWeightKg
     : picked.startingWeightKg;
 
+  const freeWeightConstraints =
+    picked.stationId === 'dumbbells-benches' && availableDumbbellKg && availableDumbbellKg.length > 0
+      ? availableDumbbellKg
+      : freeWeightsMentionedKg;
+
+  let computedWeight: number;
+  if (freeWeightConstraints.length > 0) {
+    const snappedFree = freeWeightConstraints.reduce((best, cur) =>
+      Math.abs(cur - rawTarget) < Math.abs(best - rawTarget) ? cur : best
+    );
+    computedWeight = snapToAllowedWeight(
+      snappedFree,
+      picked.stationId,
+      availableDumbbellKg,
+      occupiedWeightsMentionedKg
+    );
+  } else {
+    computedWeight = snapToAllowedWeight(
+      rawTarget,
+      picked.stationId,
+      availableDumbbellKg,
+      occupiedWeightsMentionedKg
+    );
+  }
+
   let newRepRange: [number, number] = [...picked.repRange];
   let newTempo = picked.tempo;
   let weightNote = '';
 
-  if (kgMatches.length > 0 && mentionedOnlyFree) {
-    const freeKg = kgMatches[kgMatches.length - 1];
-    const stationRounded = roundToAvailableWeight(freeKg, picked.stationId, 'down');
-    if (stationRounded < computedWeight && stationRounded > 0) {
-      computedWeight = stationRounded;
-      newRepRange = [picked.repRange[0] + 4, picked.repRange[1] + 4];
-      newTempo = '4-1-1-1';
-      weightNote = ` Adjusted to available ${stationRounded} kg with +4 reps & slow 4-1-1-1 eccentric pause to preserve hypertrophy tension.`;
-    }
-  } else {
-    computedWeight = roundToAvailableWeight(computedWeight, picked.stationId, 'nearest');
+  if (computedWeight !== roundToAvailableWeight(rawTarget, picked.stationId, 'nearest') && rawTarget > 0) {
+    const adj = recalculateForOccupiedWeight(rawTarget, computedWeight, picked.repRange);
+    newRepRange = adj.newRepRange;
+    newTempo = adj.newTempo;
+    weightNote = ` ${adj.explanation}`;
   }
 
   return {
@@ -229,15 +517,18 @@ Rules:
       picked.setup.benchAngle ||
       picked.setup.seatHeight ||
       'Verify pin & posture alignment',
-    rationale: `Matched primary muscles (${picked.primaryMuscles.join(', ')}) on open station ${
+    rationale: `Matched primary muscles on free station ${
       STATION_MAP[picked.stationId]?.shortName
-    }.${weightNote} (Tip: add your Gemini API key in Gym & Sync to enable live gemini-3.8-flash reasoning.)`,
+    }.${weightNote}`,
+    requiresCalibration: picked.stationId !== currentExercise.stationId,
+    fallbackReason,
     source: 'offline-coach',
   };
 }
 
 /**
  * Generates an optional AI-enhanced Pre-Workout Game Plan right before starting today's session.
+ * Supports AbortSignal so switching splits discards stale responses cleanly.
  */
 export async function getAiPreWorkoutNote(params: {
   split: SplitType;
@@ -245,66 +536,98 @@ export async function getAiPreWorkoutNote(params: {
   recentLogs: LoggedSet[];
   apiKey: string;
   model?: string;
+  signal?: AbortSignal;
 }): Promise<{ coachNote: string; topFocus: string; weightSelectionTip: string } | null> {
   if (!params.apiKey.trim()) return null;
   try {
-    const prompt = `You are a concise, elite personal strength coach inside Riversails Condominium Gym.
+    const prompt = `You are a concise personal strength coach inside Riversails Condominium Gym.
 The athlete is about to start today's ${params.split.toUpperCase()} workout.
 PLANNED EXERCISES:
 ${JSON.stringify(params.plannedExercises, null, 2)}
 
-RECENT LOGS & FORM NOTES (last 15 sets):
+RECENT LOGS (last 12 sets):
 ${JSON.stringify(
-  params.recentLogs.slice(-15).map((s) => ({
-    date: s.timestamp.slice(0, 10),
-    ex: s.exerciseName,
-    kg: s.actualWeightKg,
-    reps: s.actualReps,
-    rpe: s.rpe,
-    notes: s.notes,
-  })),
+  params.recentLogs
+    .filter((s) => !s.deleted)
+    .slice(-12)
+    .map((s) => ({
+      date: s.timestamp.slice(0, 10),
+      ex: s.exerciseName,
+      kg: s.actualWeightKg,
+      reps: s.actualReps,
+      rpe: s.rpe,
+      flag: s.safetyFlag ?? 'clean',
+      notes: s.notes,
+    })),
   null,
   2
 )}
 
-Return ONLY valid JSON:
-{
-  "coachNote": "2-3 sentence tailored pre-workout briefing referencing their recent lifts/notes.",
-  "topFocus": "1 crisp primary execution focus for today's workout.",
-  "weightSelectionTip": "1-2 sentence practical rule on choosing weights across Set 1 to Set 4 today."
-}`;
+Return valid JSON with coachNote (2 sentences), topFocus (1 concise cue), weightSelectionTip (1-2 sentences).`;
 
-    return await callGeminiJson<{
+    const schema = {
+      type: 'OBJECT',
+      properties: {
+        coachNote: { type: 'STRING' },
+        topFocus: { type: 'STRING' },
+        weightSelectionTip: { type: 'STRING' },
+      },
+      required: ['coachNote', 'topFocus', 'weightSelectionTip'],
+    };
+
+    const res = await callGeminiJson<{
       coachNote: string;
       topFocus: string;
       weightSelectionTip: string;
-    }>(params.apiKey, params.model || 'gemini-3.8-flash', prompt);
+    }>(params.apiKey, params.model || 'gemini-3.8-flash', prompt, {
+      responseSchema: schema,
+      timeoutMs: 12000,
+      signal: params.signal,
+    });
+
+    if (!res.coachNote?.trim()) return null;
+    return res;
   } catch {
     return null;
   }
 }
 
 /**
- * Generates a comprehensive Post-Workout AI Coaching Review (`gemini-3.8-flash` + rich local engine)
- * including Executive Scorecard, Volume & PR breakdown, Exercise-by-Exercise Weight/Form Analysis,
- * Recovery & Mobility advice, and Exact Next-Session Loading Targets.
+ * Deterministic-First Post-Workout Review (Fixes P1-11, P1-12, P1-13):
+ * 1) Computes ALL tonnage, cardio minutes, completion %, grade, verdicts, next-split recommendation,
+ *    and unified next-session weight targets deterministically using evaluateExerciseNextTarget().
+ * 2) Optionally asks Gemini ONLY for personalized narrative prose keyed by exerciseId —
+ *    NEVER allowing hallucinated weights (like 47 kg on Smith Machine) or conflicting progression!
  */
 export async function getPostWorkoutReview(params: {
   sessionId: string;
   split: SplitType;
   todaysSets: LoggedSet[];
   allHistoricalLogs: LoggedSet[];
+  prescribedSetsTotal?: number;
+  prescribedByExercise?: Record<string, number>;
+  externalGymMode?: boolean;
+  profile?: UserTrainingProfile;
   apiKey: string;
   model?: string;
+  signal?: AbortSignal;
 }): Promise<AICoachingFeedback> {
   const {
     sessionId,
     split,
-    todaysSets,
-    allHistoricalLogs,
+    todaysSets: rawTodaysSets,
+    allHistoricalLogs: rawHistory,
+    prescribedSetsTotal,
+    prescribedByExercise,
+    externalGymMode = false,
+    profile,
     apiKey,
     model = 'gemini-3.8-flash',
+    signal,
   } = params;
+
+  const todaysSets = rawTodaysSets.filter((s) => !s.deleted);
+  const allHistoricalLogs = rawHistory.filter((s) => !s.deleted);
 
   const fourWeeksAgoMs = Date.now() - 28 * 24 * 60 * 60 * 1000;
   const exerciseIds = Array.from(new Set(todaysSets.map((s) => s.exerciseId)));
@@ -316,13 +639,27 @@ export async function getPostWorkoutReview(params: {
       Date.parse(l.timestamp) >= fourWeeksAgoMs
   );
 
+  // Separate lifting tonnage (kg) from cardio minutes cleanly (Fixes P1-12!)
+  const liftingSets = todaysSets.filter((s) => !s.isCardio && !EXERCISE_MAP[s.exerciseId]?.isCardio);
+  const cardioSets = todaysSets.filter((s) => s.isCardio || EXERCISE_MAP[s.exerciseId]?.isCardio);
+
   const totalVolumeKg = Math.round(
-    todaysSets.reduce((sum, s) => sum + Math.max(1, s.actualWeightKg) * s.actualReps, 0)
+    liftingSets.reduce((sum, s) => sum + computeSetVolumeKg(s), 0)
   );
+  const totalCardioMinutes = cardioSets.reduce((sum, s) => sum + Math.max(0, s.actualReps), 0);
   const avgRpe =
     todaysSets.reduce((sum, s) => sum + s.rpe, 0) / Math.max(1, todaysSets.length);
 
-  // Compare total session volume to average of prior sessions of the same split
+  const prescribedTotal =
+    prescribedSetsTotal ??
+    exerciseIds.reduce(
+      (sum, exId) => sum + (prescribedByExercise?.[exId] ?? EXERCISE_MAP[exId]?.defaultSets ?? 3),
+      0
+    );
+  const completionRatePct =
+    prescribedTotal > 0 ? Math.min(100, Math.round((todaysSets.length / prescribedTotal) * 100)) : 100;
+
+  // Compare lifting volume to prior same-split sessions
   const priorSameSplitSessionIds = Array.from(
     new Set(
       allHistoricalLogs
@@ -331,19 +668,21 @@ export async function getPostWorkoutReview(params: {
     )
   );
   let volumeDeltaText = '';
-  if (priorSameSplitSessionIds.length > 0) {
-    const priorVolumes = priorSameSplitSessionIds.map((sid) =>
-      allHistoricalLogs
-        .filter((l) => l.sessionId === sid)
-        .reduce((sum, s) => sum + Math.max(1, s.actualWeightKg) * s.actualReps, 0)
-    );
-    const avgPriorVol = priorVolumes.reduce((a, b) => a + b, 0) / priorVolumes.length;
-    if (avgPriorVol > 0) {
+  if (priorSameSplitSessionIds.length > 0 && totalVolumeKg > 0) {
+    const priorVolumes = priorSameSplitSessionIds
+      .map((sid) =>
+        allHistoricalLogs
+          .filter((l) => l.sessionId === sid)
+          .reduce((sum, s) => sum + computeSetVolumeKg(s), 0)
+      )
+      .filter((v) => v > 0);
+    if (priorVolumes.length > 0) {
+      const avgPriorVol = priorVolumes.reduce((a, b) => a + b, 0) / priorVolumes.length;
       const pct = Math.round(((totalVolumeKg - avgPriorVol) / avgPriorVol) * 100);
       volumeDeltaText =
         pct >= 0
-          ? ` That's +${pct}% vs your recent ${split.toUpperCase()} average (${Math.round(avgPriorVol).toLocaleString()} kg).`
-          : ` That's ${pct}% vs your recent ${split.toUpperCase()} average (${Math.round(avgPriorVol).toLocaleString()} kg).`;
+          ? ` (+${pct}% vs recent ${split.toUpperCase()} average of ${Math.round(avgPriorVol).toLocaleString()} kg)`
+          : ` (${pct}% vs recent ${split.toUpperCase()} average of ${Math.round(avgPriorVol).toLocaleString()} kg)`;
     }
   }
 
@@ -355,6 +694,7 @@ export async function getPostWorkoutReview(params: {
     const ex = EXERCISE_MAP[exId];
     const exSets = todaysSets.filter((s) => s.exerciseId === exId);
     const exHistory = prior4Weeks.filter((s) => s.exerciseId === exId);
+    const expectedSets = prescribedByExercise?.[exId] ?? ex?.defaultSets ?? 3;
 
     const bestSet = exSets.reduce((best, cur) =>
       cur.actualWeightKg * (1 + cur.actualReps / 30) >
@@ -362,285 +702,312 @@ export async function getPostWorkoutReview(params: {
         ? cur
         : best
     );
-    const bestE1rmToday = bestSet.actualWeightKg * (1 + bestSet.actualReps / 30);
-    const bestE1rmPrior =
-      exHistory.length > 0
-        ? Math.max(...exHistory.map((s) => s.actualWeightKg * (1 + s.actualReps / 30)))
-        : 0;
 
-    if (bestE1rmToday > bestE1rmPrior && bestE1rmPrior > 0) {
-      prsHit.push(
-        `${ex?.name ?? exId} (+${Math.round(bestE1rmToday - bestE1rmPrior)} kg est. 1RM)`
-      );
+    if (!ex?.isCardio && !ex?.isBodyweight && bestSet.actualReps > 0) {
+      const bestE1rmToday = bestSet.actualWeightKg * (1 + bestSet.actualReps / 30);
+      const bestE1rmPrior =
+        exHistory.length > 0
+          ? Math.max(
+              ...exHistory
+                .filter((s) => s.actualReps > 0)
+                .map((s) => s.actualWeightKg * (1 + s.actualReps / 30)),
+              0
+            )
+          : 0;
+
+      if (bestE1rmToday > bestE1rmPrior && bestE1rmPrior > 0) {
+        prsHit.push(
+          `${ex?.name ?? exId} (+${Math.round(bestE1rmToday - bestE1rmPrior)} kg est. 1RM)`
+        );
+      }
     }
 
-    const lastWeight = exSets[exSets.length - 1]?.actualWeightKg ?? ex?.startingWeightKg ?? 0;
-    const minReps = Math.min(...exSets.map((s) => s.actualReps));
-    const maxReps = Math.max(...exSets.map((s) => s.actualReps));
+    // SINGLE UNIFIED PROGRESSION CALL (guaranteed identical to next-session planner!)
+    const decision = evaluateExerciseNextTarget(exId, exSets, expectedSets);
     const exAvgRpe = exSets.reduce((sum, s) => sum + s.rpe, 0) / Math.max(1, exSets.length);
-    const maxRange = ex?.repRange[1] ?? 12;
-    const minRange = ex?.repRange[0] ?? 8;
-    const repDrop = exSets[0].actualReps - exSets[exSets.length - 1].actualReps;
     const exNotes = exSets
       .map((s) => s.notes.trim())
       .filter(Boolean)
       .join('; ');
 
-    let weightVerdict: ExerciseReviewBreakdown['weightVerdict'] = 'Spot On';
-    let exAnalysis = '';
-    let nextWeight = lastWeight;
-    let nextRepTarget = `${minRange}–${maxRange}`;
-    let cue = 'Hold weight, push +1 rep per set with clean 3-second eccentric control.';
-
-    if (ex && !ex.isBodyweight && !ex.isCardio) {
-      if (minReps >= maxRange && exAvgRpe <= 8.5) {
-        weightVerdict = 'Too Light — Bump Up';
-        nextWeight = stepAvailableWeight(lastWeight, ex.stationId, 1);
-        nextRepTarget = `${minRange}–${minRange + 2}`;
-        cue = `Double progression unlocked! Jump to ${nextWeight} kg next session and own ${minRange}–${minRange + 2} reps.`;
-        exAnalysis = `You cleared the top of the rep range (${minReps}–${maxReps} reps) at manageable effort (avg RPE ${exAvgRpe.toFixed(1)}). Ready to graduate to the next Riversails increment (${nextWeight} kg).`;
-      } else if (exAvgRpe >= 9.3 || minReps < minRange) {
-        weightVerdict = 'Too Heavy — Trim Slightly';
-        nextWeight =
-          minReps < minRange
-            ? stepAvailableWeight(lastWeight, ex.stationId, -1)
-            : roundToAvailableWeight(lastWeight, ex.stationId, 'nearest');
-        nextRepTarget = `${minRange}–${maxRange}`;
-        cue =
-          nextWeight < lastWeight
-            ? `Step back to ${nextWeight} kg to restore clean ${minRange}–${maxRange} reps @ RPE 8–8.5.`
-            : `Keep ${nextWeight} kg, add +30s rest between sets, and stop 1 rep before breakdown.`;
-        exAnalysis = `High strain detected (avg RPE ${exAvgRpe.toFixed(1)}${
-          minReps < minRange ? `, dipped below ${minRange} target reps` : ''
-        }).${repDrop >= 3 ? ` Rep drop-off of ${repDrop} reps across sets indicates short rest or slight overloading.` : ''}`;
-      } else if (exAvgRpe <= 7.2) {
-        weightVerdict = 'Too Light — Bump Up';
-        nextWeight = stepAvailableWeight(lastWeight, ex.stationId, 1);
-        cue = `Load felt conservative (RPE ${exAvgRpe.toFixed(1)}) — test ${nextWeight} kg on Set 1 next time.`;
-        exAnalysis = `Consistent reps (${minReps}–${maxReps}) with 3+ reps left in reserve (avg RPE ${exAvgRpe.toFixed(1)}). Pushing closer to RPE 8–8.5 or stepping to ${nextWeight} kg will unlock faster hypertrophy.`;
-      } else {
-        weightVerdict = repDrop <= 1 ? 'Spot On' : 'Solid Build';
-        exAnalysis = `Dialed-in weight selection at ${lastWeight} kg (${minReps}–${maxReps} reps @ avg RPE ${exAvgRpe.toFixed(1)}).${
-          repDrop >= 2
-            ? ` Small ${repDrop}-rep fade on final sets is normal — rest the full ${ex.defaultRestSeconds}s to keep output high.`
-            : ' Excellent rep stability across every working set.'
-        }`;
-      }
-    } else {
-      exAnalysis = `Logged ${exSets.length} set(s) averaging RPE ${exAvgRpe.toFixed(1)}. Maintain strict range of motion and progressive volume.`;
+    let analysis = decision.progressionNote;
+    if (decision.largeJumpWarning) {
+      analysis += ` ${decision.largeJumpWarning}`;
     }
-
     if (exNotes) {
-      exAnalysis += ` Your note: "${exNotes}".`;
+      analysis += ` Note: "${exNotes}".`;
     }
+
+    const topSetSummary = ex?.isCardio
+      ? `Level ${bestSet.actualWeightKg} × ${bestSet.actualReps} min @ RPE ${bestSet.rpe}`
+      : `${bestSet.actualWeightKg} kg × ${bestSet.actualReps} @ RPE ${bestSet.rpe}`;
 
     exerciseBreakdown.push({
+      exerciseId: exId,
       exerciseName: ex?.name ?? bestSet.exerciseName,
       setsCompleted: exSets.length,
-      topSetSummary: `${bestSet.actualWeightKg} kg × ${bestSet.actualReps} @ RPE ${bestSet.rpe}`,
+      prescribedSets: expectedSets,
+      topSetSummary,
       avgRpe: Number(exAvgRpe.toFixed(1)),
-      weightVerdict,
-      analysis: exAnalysis,
+      weightVerdict: decision.verdict,
+      analysis,
     });
 
     nextTargetsComputed.push({
+      exerciseId: exId,
       exerciseName: ex?.name ?? bestSet.exerciseName,
-      nextWeightKg: nextWeight,
-      nextRepTarget,
-      loadingCue: ex
-        ? formatRiversailsLoadingCue(nextWeight, ex.stationId, ex.isPerHand)
-        : `${nextWeight} kg`,
-      cue,
+      nextWeightKg: decision.nextWeightKg,
+      nextRepTarget: decision.nextRepTarget,
+      loadingCue: decision.loadingCue,
+      cue: decision.largeJumpWarning || decision.progressionNote,
     });
   }
 
-  // Grade & Stimulus-to-Fatigue verdict
+  // Honest Session Grading (Fixes P1-12: 1 set @ RPE 10 will NEVER get B+!)
+  const hadPainOrFail = todaysSets.some(
+    (s) => s.safetyFlag === 'pain' || s.safetyFlag === 'failed' || s.actualReps === 0
+  );
   const sessionGrade =
-    todaysSets.length >= 10 && avgRpe >= 7.5 && avgRpe <= 8.8
+    completionRatePct < 50 || todaysSets.length < 4
+      ? 'Partial'
+      : hadPainOrFail
+      ? 'B'
+      : completionRatePct >= 80 && avgRpe >= 7.4 && avgRpe <= 8.8
       ? 'A'
-      : todaysSets.length >= 6 && avgRpe >= 7.2 && avgRpe <= 9.2
+      : completionRatePct >= 65 && avgRpe >= 7.0 && avgRpe <= 9.2
       ? 'A-'
-      : avgRpe > 9.3
-      ? 'B+'
+      : avgRpe > 9.2
+      ? 'B'
       : 'B+';
 
   const stimulusToFatigue =
-    avgRpe >= 9.2
+    completionRatePct < 50
+      ? `Partial Session (${todaysSets.length}/${prescribedTotal} sets · Avg RPE ${avgRpe.toFixed(1)})`
+      : avgRpe >= 9.2
       ? `High Fatigue (Avg RPE ${avgRpe.toFixed(1)}) — Recovery Priority`
-      : avgRpe >= 7.6
+      : avgRpe >= 7.5
       ? `Optimal Hypertrophy Zone (Avg RPE ${avgRpe.toFixed(1)})`
-      : `Conservative / RIR High (Avg RPE ${avgRpe.toFixed(1)})`;
+      : `Conservative Effort (Avg RPE ${avgRpe.toFixed(1)})`;
 
-  const recoveryBySplit: Record<SplitType, string> = {
-    push: 'Spend 5 minutes on the Impulse IT7004 Stretch Trainer (chest & thoracic opener) before leaving Riversails. Expect 48–72h pec/delt recovery — hit ~35–40 g protein within 2 hours and hydrate well. Next optimal Push session: in 3–4 days (Pull is primed tomorrow!).',
-    pull: 'Decompress lats and upper back for 5 minutes on the Impulse IT7004 Stretch Trainer + light forearm stretches. Expect 48–72h lat/biceps recovery — aim for 7.5–8h sleep and ~1.8–2.2 g/kg daily protein. Legs & Core are fresh for your next session!',
-    legs: 'Do a 5-minute easy 85 RPM cooldown flush on the Gymost Recumbent/Upright Bike + 5 minutes on the Impulse IT7004 Stretch Trainer (hamstrings, glute figure-4, hip flexors) to reduce 48h DOMS. Prioritize carbs + 40 g protein post-session; give quads/hamstrings a full 72h before heavy lower loading.',
-    upper: 'Cool down with 5 minutes of shoulder & thoracic mobility on the Impulse IT7004 Stretch Trainer. Upper movers will recover over 48–72h — lower body or Zone-2 Incline Treadmill walk fits cleanly tomorrow.',
-    lower: 'Flush legs with 5 minutes easy cycling on the Gymost Bike + Impulse IT7004 posterior-chain stretch circuit. Refuel with protein + electrolytes and allow 72h recovery before next heavy hinge/squat.',
-    full_body: 'Complete a 5-minute full-body stretch on the Impulse IT7004 Stretch Trainer. Since both upper and lower tissues were stimulated, take a rest or Zone-2 cardio day tomorrow before repeating in 48–72h.',
-  };
+  // Dynamic Next-Split Recommendation based on ACTUAL 72h history including today!
+  const combinedLogs = [
+    ...allHistoricalLogs.filter((l) => l.sessionId !== sessionId),
+    ...todaysSets,
+  ];
+  const nextRec = recommendTodaysSplit(combinedLogs, profile, 'normal', Date.now() + 24 * 3600 * 1000);
+  const nextRecommendedSplit = nextRec.isRestDayRecommended
+    ? 'Rest / Zone-2 Recovery'
+    : `${nextRec.recommendedLabel} (~${nextRec.avgRecovery}% readiness tomorrow)`;
+
+  const readyToProgress = exerciseBreakdown.filter((e) => e.weightVerdict === 'Ready to Progress ↑');
+  const safetyHolds = exerciseBreakdown.filter(
+    (e) => e.weightVerdict === 'Safety Hold (Pain/Form)' || e.weightVerdict === 'Trim / Hold Safely'
+  );
+
+  const keyTakeaway =
+    completionRatePct < 50
+      ? `Partial ${split.toUpperCase()} session logged (${todaysSets.length}/${prescribedTotal} sets). Loads are held steady until full working volume is completed cleanly.`
+      : safetyHolds.length > 0
+      ? `Safety/fatigue flag on ${safetyHolds.map((s) => s.exerciseName).join(', ')} — protect joints and reset those loads next session.`
+      : readyToProgress.length > 0
+      ? `${readyToProgress.length} lift(s) unlocked Double Progression (${readyToProgress
+          .map((r) => r.exerciseName)
+          .slice(0, 2)
+          .join(', ')}).`
+      : `Solid ${split.toUpperCase()} execution (${todaysSets.length}/${prescribedTotal} sets @ avg RPE ${avgRpe.toFixed(
+          1
+        )}) — hold loads and chase +1 rep next session.`;
+
+  const recoveryAdvice = `${
+    externalGymMode
+      ? 'Spend 5 minutes on mobility decompression and light cardio cooldown before leaving the gym.'
+      : 'Spend 5 minutes on the Impulse IT7004 Stretch Trainer (plus 5 min easy Gymost Bike flush after lower work) before leaving Riversails.'
+  } Hit ~35–40 g protein within 2 hours and aim for 7.5–8h sleep. Next recommended session: ${nextRecommendedSplit}.`;
+
+  const deterministicVolumeLine =
+    totalVolumeKg > 0 && totalCardioMinutes > 0
+      ? `Logged ${todaysSets.length}/${prescribedTotal} sets: ${totalVolumeKg.toLocaleString()} kg lifting tonnage${volumeDeltaText} plus ${totalCardioMinutes} min cardio.`
+      : totalCardioMinutes > 0
+      ? `Logged ${totalCardioMinutes} minutes of cardio across ${cardioSets.length} block(s).`
+      : `Logged ${todaysSets.length}/${prescribedTotal} working sets across ${exerciseIds.length} exercise(s) for ${totalVolumeKg.toLocaleString()} kg total tonnage${volumeDeltaText}.`;
+
+  const prLine =
+    prsHit.length > 0
+      ? ` New 4-week e1RM PRs: ${prsHit.join('; ')}.`
+      : prior4Weeks.length === 0
+      ? ' Baseline benchmarks recorded for future progression tracking.'
+      : '';
+
+  let fallbackReason: string | undefined;
 
   if (apiKey.trim() && todaysSets.length > 0) {
     try {
-      const stationSpecs = EQUIPMENT_INVENTORY.filter((s) => s.scope === 'riversails').map(
-        (s) => `${s.shortName}: ${s.weightUnitNote}`
-      );
-      const prompt = `You are an elite 1-on-1 strength & hypertrophy coach inside Riversails Condominium Gym.
-Deliver a DETAILED, thorough, encouraging yet honest post-workout review, analysis, and coaching plan for today's ${split.toUpperCase()} session.
+      const activeEquipment = EQUIPMENT_INVENTORY.filter((s) =>
+        externalGymMode ? true : s.scope === 'riversails'
+      ).map((s) => `${s.shortName}: ${s.weightUnitNote}`);
 
-TODAY'S LOGGED SETS (${todaysSets.length} sets, total volume ${totalVolumeKg} kg, avg RPE ${avgRpe.toFixed(1)}):
-${JSON.stringify(
-  todaysSets.map((s) => ({
-    exercise: s.exerciseName,
-    station: s.stationName,
-    set: s.setNumber,
-    targetKg: s.targetWeightKg,
-    actualKg: s.actualWeightKg,
-    reps: s.actualReps,
-    rpe: s.rpe,
-    notes: s.notes,
-  })),
-  null,
-  2
-)}
+      const perExerciseSummary = exerciseBreakdown.map((b, idx) => ({
+        exerciseId: b.exerciseId,
+        exerciseName: b.exerciseName,
+        setsCompleted: b.setsCompleted,
+        prescribedSets: b.prescribedSets,
+        topSet: b.topSetSummary,
+        avgRpe: b.avgRpe,
+        lockedVerdict: b.weightVerdict,
+        lockedNextTarget: nextTargetsComputed[idx],
+      }));
 
-4-WEEK HISTORY FOR THESE LIFTS (${prior4Weeks.length} sets):
-${JSON.stringify(
-  prior4Weeks.slice(-24).map((s) => ({
-    date: s.timestamp.slice(0, 10),
-    exercise: s.exerciseName,
-    kg: s.actualWeightKg,
-    reps: s.actualReps,
-    rpe: s.rpe,
-  })),
-  null,
-  2
-)}
+      const prompt = `You are an elite strength & hypertrophy coach inside ${
+        externalGymMode ? 'a Full Commercial Gym' : 'Riversails Condominium Gym'
+      }.
+Write concise, honest coaching prose explaining these ALREADY VALIDATED deterministic workout metrics.
+DO NOT invent different weights or contradict lockedNextTarget or lockedVerdict!
 
-RIVERSAILS GYM REAL WEIGHT INCREMENTS:
-${stationSpecs.join('\n')}
+SESSION SUMMARY:
+- Split: ${split.toUpperCase()}
+- Completion: ${todaysSets.length}/${prescribedTotal} sets (${completionRatePct}%)
+- Lifting Tonnage: ${totalVolumeKg} kg${volumeDeltaText}
+- Cardio Minutes: ${totalCardioMinutes} min
+- Avg RPE: ${avgRpe.toFixed(1)}
+- Deterministic Grade: ${sessionGrade}
+- Next Recommended Session: ${nextRecommendedSplit}
+- 4-Week PRs: ${prsHit.join('; ') || 'None yet'}
 
-Return ONLY valid JSON with exact keys:
-{
-  "sessionGrade": "e.g. A, A-, B+",
-  "stimulusToFatigue": "short 4-7 word rating with avg RPE",
-  "volumeAndPrSummary": "Detailed 3-4 sentence volume, tonnage trend, and PR breakdown.",
-  "performanceAndFatigueCritique": "Deep 3-4 sentence analysis of RPE pacing, rep consistency across sets, weight-selection accuracy, and form notes.",
-  "exerciseBreakdown": [
-    {
-      "exerciseName": "exact exercise name",
-      "setsCompleted": number,
-      "topSetSummary": "e.g. 50 kg x 10 @ RPE 8.5",
-      "avgRpe": number,
-      "weightVerdict": "Spot On" | "Too Light — Bump Up" | "Too Heavy — Trim Slightly" | "Solid Build",
-      "analysis": "2 specific coaching sentences analyzing weight selection, rep drop-off, and form for this lift."
-    }
-  ],
-  "recoveryAndMobilityAdvice": "Detailed 3 sentence post-workout cooldown (referencing Riversails Impulse IT7004 Stretch Trainer / Gymost bike/treadmill), 72h recovery timeline, and nutrition/sleep advice.",
-  "improvementAndNextTargets": "Actionable 3 sentence strategy for the next session.",
-  "nextTargets": [
-    { "exerciseName": "string", "nextWeightKg": number, "nextRepTarget": "e.g. 8-10", "cue": "specific weight/technique cue" }
-  ]
-}`;
+LOCKED EXERCISE DECISIONS:
+${JSON.stringify(perExerciseSummary, null, 2)}
+
+ACTIVE GYM EQUIPMENT:
+${activeEquipment.join('\n')}
+
+Return JSON with concise coaching commentary matching the locked targets.`;
+
+      const reviewSchema = {
+        type: 'OBJECT',
+        properties: {
+          keyTakeaway: { type: 'STRING' },
+          volumeAndPrSummary: { type: 'STRING' },
+          performanceAndFatigueCritique: { type: 'STRING' },
+          recoveryAndMobilityAdvice: { type: 'STRING' },
+          improvementAndNextTargets: { type: 'STRING' },
+          exerciseNotes: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                exerciseId: { type: 'STRING' },
+                analysis: { type: 'STRING' },
+              },
+              required: ['exerciseId', 'analysis'],
+            },
+          },
+        },
+        required: [
+          'keyTakeaway',
+          'volumeAndPrSummary',
+          'performanceAndFatigueCritique',
+          'recoveryAndMobilityAdvice',
+          'improvementAndNextTargets',
+        ],
+      };
 
       const aiRes = await callGeminiJson<{
-        sessionGrade?: string;
-        stimulusToFatigue?: string;
+        keyTakeaway: string;
         volumeAndPrSummary: string;
         performanceAndFatigueCritique: string;
-        exerciseBreakdown?: ExerciseReviewBreakdown[];
-        recoveryAndMobilityAdvice?: string;
+        recoveryAndMobilityAdvice: string;
         improvementAndNextTargets: string;
-        nextTargets: AICoachingFeedback['nextTargets'];
-      }>(apiKey, model, prompt);
+        exerciseNotes?: Array<{ exerciseId: string; analysis: string }>;
+      }>(apiKey, model, prompt, {
+        responseSchema: reviewSchema,
+        timeoutMs: 15000,
+        signal,
+      });
 
-      const mergedTargets =
-        aiRes.nextTargets && aiRes.nextTargets.length > 0
-          ? aiRes.nextTargets.map((t) => {
-              const matchedComputed = nextTargetsComputed.find(
-                (c) => c.exerciseName.toLowerCase() === t.exerciseName.toLowerCase()
-              );
-              return {
-                ...t,
-                loadingCue: t.loadingCue || matchedComputed?.loadingCue,
-              };
-            })
-          : nextTargetsComputed;
+      const noteMap = new Map((aiRes.exerciseNotes ?? []).map((n) => [n.exerciseId, n.analysis]));
+      const enrichedBreakdown = exerciseBreakdown.map((b) => ({
+        ...b,
+        analysis: (b.exerciseId && noteMap.get(b.exerciseId)?.trim()) || b.analysis,
+      }));
 
       return {
-        id: `fb_${Date.now()}`,
+        id: `fb_${sessionId}`,
+        revision: 1,
         sessionId,
         createdAt: new Date().toISOString(),
         split,
         source: 'gemini',
         modelUsed: model,
-        sessionGrade: aiRes.sessionGrade || sessionGrade,
-        stimulusToFatigue: aiRes.stimulusToFatigue || stimulusToFatigue,
+        sessionGrade,
+        completionRatePct,
+        stimulusToFatigue,
         totalVolumeKg,
+        totalCardioMinutes,
         totalSets: todaysSets.length,
+        prescribedSets: prescribedTotal,
         avgRpe: Number(avgRpe.toFixed(1)),
-        volumeAndPrSummary: aiRes.volumeAndPrSummary,
-        performanceAndFatigueCritique: aiRes.performanceAndFatigueCritique,
-        exerciseBreakdown:
-          aiRes.exerciseBreakdown && aiRes.exerciseBreakdown.length > 0
-            ? aiRes.exerciseBreakdown
-            : exerciseBreakdown,
-        recoveryAndMobilityAdvice: aiRes.recoveryAndMobilityAdvice || recoveryBySplit[split],
-        improvementAndNextTargets: aiRes.improvementAndNextTargets,
-        nextTargets: mergedTargets,
+        keyTakeaway: aiRes.keyTakeaway?.trim() || keyTakeaway,
+        volumeAndPrSummary: aiRes.volumeAndPrSummary?.trim() || `${deterministicVolumeLine}${prLine}`,
+        performanceAndFatigueCritique:
+          aiRes.performanceAndFatigueCritique?.trim() ||
+          `Completed ${todaysSets.length}/${prescribedTotal} sets at average RPE ${avgRpe.toFixed(1)}.`,
+        exerciseBreakdown: enrichedBreakdown,
+        recoveryAndMobilityAdvice: aiRes.recoveryAndMobilityAdvice?.trim() || recoveryAdvice,
+        nextRecommendedSplit,
+        improvementAndNextTargets:
+          aiRes.improvementAndNextTargets?.trim() ||
+          `Follow the validated load targets below on your next ${split.toUpperCase()} session.`,
+        nextTargets: nextTargetsComputed,
         synced: false,
       };
-    } catch {
-      // Fallback cleanly to comprehensive local coach report below
+    } catch (err) {
+      fallbackReason =
+        err instanceof Error
+          ? `${err.message} — generated deterministic local review`
+          : 'Gemini unavailable — generated deterministic local review';
     }
+  } else {
+    fallbackReason = 'Local progression coach (add Gemini API key in Settings for AI narrative)';
   }
 
-  const prLine =
-    prsHit.length > 0
-      ? `New 4-week e1RM PRs unlocked on: ${prsHit.join('; ')}.`
-      : prior4Weeks.length === 0
-      ? 'Baseline Riversails benchmarks established across every lift — future sessions will track e1RM PRs and volume delta automatically.'
-      : 'Strong volume consolidation right alongside your recent 4-week strength peaks.';
-
-  const bumpedCount = exerciseBreakdown.filter((e) => e.weightVerdict === 'Too Light — Bump Up').length;
-  const heavyCount = exerciseBreakdown.filter((e) => e.weightVerdict === 'Too Heavy — Trim Slightly').length;
-  const weightAccuracyNote =
-    bumpedCount > 0
-      ? ` ${bumpedCount} lift(s) are ready to step up 1 real Riversails increment next session.`
-      : heavyCount > 0
-      ? ` ${heavyCount} lift(s) trended slightly heavy — trimming 1 increment or adding +30s rest will sharpen hypertrophy quality.`
-      : ' Weight selection across all logged stations stayed tightly calibrated inside target RPE.';
-
-  const fatigueLine =
-    avgRpe >= 9.0
-      ? `Average session RPE hit ${avgRpe.toFixed(
+  const critiqueLine =
+    completionRatePct < 50
+      ? `Only ${todaysSets.length} of ${prescribedTotal} prescribed sets were completed (${completionRatePct}%). Treating this as a partial session — all loads stay conservative so next session can build cleanly.`
+      : avgRpe >= 9.2
+      ? `Average RPE hit ${avgRpe.toFixed(
           1
-        )} (high systemic & local fatigue). Protect your recovery window over the next 72 hours and keep early working sets at RPE 7.5–8 next time.${weightAccuracyNote}`
+        )} (high systemic/local fatigue). Protect your recovery window and keep early sets around RPE 7.5–8 next time.`
       : avgRpe >= 7.5
-      ? `Average session RPE landed squarely in the optimal hypertrophy sweet spot (${avgRpe.toFixed(
+      ? `Average RPE landed right in the optimal hypertrophy zone (${avgRpe.toFixed(
           1
-        )}). Your stimulus-to-fatigue ratio is dialed in for steady progressive overload.${weightAccuracyNote}`
-      : `Average session RPE stayed conservative (${avgRpe.toFixed(
+        )}) across ${todaysSets.length}/${prescribedTotal} sets.`
+      : `Average RPE stayed conservative (${avgRpe.toFixed(
           1
-        )}), leaving 2–3+ reps in reserve across sets. Push your final 2 working sets closer to RPE 8–8.5 next session to maximize mechanical tension.${weightAccuracyNote}`;
+        )}) — pushing final sets to RPE 8–8.5 next session will drive stronger progression.`;
 
   return {
-    id: `fb_${Date.now()}`,
+    id: `fb_${sessionId}`,
+    revision: 1,
     sessionId,
     createdAt: new Date().toISOString(),
     split,
     source: 'offline-coach',
-    modelUsed: apiKey.trim() ? `${model} (offline fallback)` : 'Riversails Deep Progression Coach',
+    modelUsed: apiKey.trim() ? `${model} (local fallback)` : 'Riversails Deterministic Coach',
+    fallbackReason,
     sessionGrade,
+    completionRatePct,
     stimulusToFatigue,
     totalVolumeKg,
+    totalCardioMinutes,
     totalSets: todaysSets.length,
+    prescribedSets: prescribedTotal,
     avgRpe: Number(avgRpe.toFixed(1)),
-    volumeAndPrSummary: `Logged ${todaysSets.length} working sets across ${exerciseIds.length} exercise(s) for ${totalVolumeKg.toLocaleString()} kg total tonnage.${volumeDeltaText} ${prLine}`,
-    performanceAndFatigueCritique: fatigueLine,
+    keyTakeaway,
+    volumeAndPrSummary: `${deterministicVolumeLine}${prLine}`,
+    performanceAndFatigueCritique: critiqueLine,
     exerciseBreakdown,
-    recoveryAndMobilityAdvice: recoveryBySplit[split],
-    improvementAndNextTargets: `Next ${split.toUpperCase()} session: follow the exact Riversails plate/pin targets below. On exercises crossing larger condo jumps (5 kg Smith steps, 20→25 kg DBs, or 6.8 kg Life Fitness plates), own a crisp 3-second eccentric and hit the top of the rep range on all sets before stepping up.`,
+    recoveryAndMobilityAdvice: recoveryAdvice,
+    nextRecommendedSplit,
+    improvementAndNextTargets: `Next ${split.toUpperCase()} session: follow the unified Riversails plate/pin targets below (100% synced with your next-day workout planner).`,
     nextTargets: nextTargetsComputed,
     synced: false,
   };

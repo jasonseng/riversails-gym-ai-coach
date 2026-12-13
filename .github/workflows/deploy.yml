@@ -33,8 +33,6 @@ jobs:
       - name: Type-check & Build PWA
         env:
           VITE_BASE_PATH: ./
-          VITE_GEMINI_API_KEY: ${{ secrets.VITE_GEMINI_API_KEY }}
-          VITE_SHEETS_WEBAPP_URL: ${{ secrets.VITE_SHEETS_WEBAPP_URL }}
         run: npm run build
 
       - name: Upload GitHub Pages artifact
