@@ -271,14 +271,16 @@ export function App() {
 
   const runSheetsSync = async (
     currentLogs: LoggedSet[],
-    currentFeedback: AICoachingFeedback[]
+    currentFeedback: AICoachingFeedback[],
+    forceAll: boolean = false
   ) => {
     setSyncing(true);
     try {
       const res = await syncToGoogleSheets(
         settings.sheetsWebAppUrl,
         currentLogs,
-        currentFeedback
+        currentFeedback,
+        forceAll
       );
       setLastSyncMessage(res.message);
       if (res.ok && (res.syncedSetsCount > 0 || res.syncedFeedbackCount > 0)) {
@@ -588,8 +590,8 @@ export function App() {
             syncing={syncing}
             lastSyncMessage={lastSyncMessage}
             onUpdateSettings={handleUpdateSettings}
-            onManualSync={async () => {
-              await runSheetsSync(logs, feedbackHistory);
+            onManualSync={async (forceAll) => {
+              await runSheetsSync(logs, feedbackHistory, Boolean(forceAll));
             }}
             onImportComplete={() => {
               setLogs(loadLoggedSets());

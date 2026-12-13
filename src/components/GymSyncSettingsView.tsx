@@ -16,7 +16,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { EQUIPMENT_INVENTORY } from '../data/equipmentInventory';
-import { GOOGLE_APPS_SCRIPT_TEMPLATE } from '../services/sheetsSync';
+import { GOOGLE_APPS_SCRIPT_TEMPLATE, testSheetsConnection } from '../services/sheetsSync';
 import { exportFullJsonBackup, exportLogsToCsv, importJsonBackup } from '../services/storage';
 import type { AICoachingFeedback, AppSettings, LoggedSet } from '../types/gym';
 
@@ -27,7 +27,7 @@ interface GymSyncSettingsViewProps {
   syncing: boolean;
   lastSyncMessage: string;
   onUpdateSettings: (next: AppSettings) => void;
-  onManualSync: () => Promise<void>;
+  onManualSync: (forceAll?: boolean) => Promise<void>;
   onImportComplete: () => void;
   onLoadDemoHistory: () => void;
   onClearAllData: () => void;
@@ -58,6 +58,8 @@ export const GymSyncSettingsView: React.FC<GymSyncSettingsViewProps> = ({
   const [copiedScript, setCopiedScript] = useState(false);
   const [showScript, setShowScript] = useState(false);
   const [importStatus, setImportStatus] = useState('');
+  const [testingConn, setTestingConn] = useState(false);
+  const [testConnResult, setTestConnResult] = useState<{ ok: boolean; message: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const pendingSets = logs.filter((l) => !l.synced).length;
@@ -195,11 +197,11 @@ export const GymSyncSettingsView: React.FC<GymSyncSettingsViewProps> = ({
           />
         </div>
 
-        {/* Sync Now CTA */}
+        {/* Sync Now CTA + Test Connection + Force Re-Sync */}
         <button
           type="button"
           disabled={syncing}
-          onClick={() => void onManualSync()}
+          onClick={() => void onManualSync(false)}
           className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 text-sm font-extrabold text-slate-950 transition active:scale-[0.98] disabled:opacity-50"
         >
           {syncing ? (
@@ -208,14 +210,55 @@ export const GymSyncSettingsView: React.FC<GymSyncSettingsViewProps> = ({
             </>
           ) : (
             <>
-              <CloudUpload className="h-4 w-4" /> Sync Now ({pendingSets} sets · {pendingFeedback}{' '}
-              AI reviews)
+              <CloudUpload className="h-4 w-4" /> Sync Now ({pendingSets} pending sets ·{' '}
+              {pendingFeedback} reviews)
             </>
           )}
         </button>
 
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={testingConn}
+            onClick={async () => {
+              setTestingConn(true);
+              setTestConnResult(null);
+              try {
+                const res = await testSheetsConnection(settings.sheetsWebAppUrl);
+                setTestConnResult(res);
+              } finally {
+                setTestingConn(false);
+              }
+            }}
+            className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-950/30 px-2.5 text-[11px] font-bold text-cyan-300 disabled:opacity-50"
+          >
+            {testingConn ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+            Test Connection
+          </button>
+          <button
+            type="button"
+            disabled={syncing || (logs.length === 0 && feedbackHistory.length === 0)}
+            onClick={() => void onManualSync(true)}
+            className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-950/20 px-2.5 text-[11px] font-bold text-amber-300 disabled:opacity-40"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Force Re-Sync All ({logs.length})
+          </button>
+        </div>
+
+        {testConnResult && (
+          <p
+            className={`rounded-xl border px-3 py-2 text-[11px] leading-relaxed ${
+              testConnResult.ok
+                ? 'border-emerald-500/35 bg-emerald-950/30 text-emerald-200'
+                : 'border-rose-500/40 bg-rose-950/30 text-rose-200'
+            }`}
+          >
+            {testConnResult.message}
+          </p>
+        )}
+
         {lastSyncMessage && (
-          <p className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-[11px] text-slate-300">
+          <p className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-[11px] leading-relaxed text-slate-200">
             {lastSyncMessage}
           </p>
         )}
