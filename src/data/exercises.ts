@@ -1,4 +1,4 @@
-﻿import type { Exercise, MuscleGroup } from '../types/gym';
+import type { Exercise, MuscleGroup } from '../types/gym';
 
 export const MUSCLE_LABELS: Record<MuscleGroup, string> = {
   chest: 'Chest',
@@ -526,6 +526,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-1-1-0',
     startingWeightKg: 27,
     posture: 'overhead-press',
+    hasGeneratedImages: true,
     setup: {
       seatHeight: 'Seat lowered so overhead grips start at ear/chin level',
       pulleyLevel: 'Yellow cam arm locked in Position 3 (Shoulder Press)',
