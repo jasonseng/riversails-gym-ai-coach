@@ -1,4 +1,4 @@
-import type { Exercise, MuscleGroup } from '../types/gym';
+﻿import type { Exercise, MuscleGroup } from '../types/gym';
 
 export const MUSCLE_LABELS: Record<MuscleGroup, string> = {
   chest: 'Chest',
@@ -22,7 +22,7 @@ export const MUSCLE_LABELS: Record<MuscleGroup, string> = {
 
 export const EXERCISES: Exercise[] = [
   // =========================================================================
-  // PUSH â€” CHEST, SHOULDERS & TRICEPS (RIVERSAILS)
+  // PUSH Ã¢â‚¬â€ CHEST, SHOULDERS & TRICEPS (RIVERSAILS)
   // =========================================================================
   {
     id: 'smith-incline-bench-press',
@@ -43,11 +43,11 @@ export const EXERCISES: Exercise[] = [
     hasGeneratedImages: true,
     posture: 'incline-press',
     setup: {
-      benchAngle: '30Â° Incline (2nd notch on silver/brown or black bench)',
+      benchAngle: '30Ã‚Â° Incline (2nd notch on silver/brown or black bench)',
       seatHeight: 'Seat pad tilted slightly up to prevent sliding forward',
       pulleyLevel: 'Smith hooks at chest reach; orange safety stops 1 notch below upper chest',
       attachment: 'BH Smith Bar (15 kg) + Rubber Olympic Plates',
-      notes: 'Roll bench centered under guide rail so bar touches 2â€“3 cm below collarbones.',
+      notes: 'Roll bench centered under guide rail so bar touches 2Ã¢â‚¬â€œ3 cm below collarbones.',
     },
     steps: [
       {
@@ -58,7 +58,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Rotate wrists to unhook the Smith bar, then lower with a controlled 3-second tempo straight down toward your upper sternum while keeping elbows tucked ~45Â° from your torso.',
+          'Rotate wrists to unhook the Smith bar, then lower with a controlled 3-second tempo straight down toward your upper sternum while keeping elbows tucked ~45Ã‚Â° from your torso.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -72,13 +72,13 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: [
-      'Setting the bench at 45â€“60Â° which shifts tension away from upper chest into front delts.',
-      'Flaring elbows out to 90Â° and bouncing the bar off the collarbone.',
+      'Setting the bench at 45Ã¢â‚¬â€œ60Ã‚Â° which shifts tension away from upper chest into front delts.',
+      'Flaring elbows out to 90Ã‚Â° and bouncing the bar off the collarbone.',
       'Placing the bench too far forward so the bar tracks over the neck.',
     ],
     safetyCues: [
       'Always set the BH orange safety stops just below chest touch height.',
-      'Keep wrists stacked straight over elbows â€” avoid excessive wrist extension.',
+      'Keep wrists stacked straight over elbows Ã¢â‚¬â€ avoid excessive wrist extension.',
     ],
     alternatives: [
       {
@@ -121,18 +121,18 @@ export const EXERCISES: Exercise[] = [
       pulleyLevel: 'Yellow cam arm locked in Position 1 (Chest Press)',
       benchAngle: 'Backrest upright against pad',
       attachment: 'Dual horizontal / neutral machine handles',
-      notes: 'Life Fitness Optima stack moves in ~6.8 kg (15 lb) steps â€” push reps to 12 before stepping up.',
+      notes: 'Life Fitness Optima stack moves in ~6.8 kg (15 lb) steps Ã¢â‚¬â€ push reps to 12 before stepping up.',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Plant both feet flat, press hips and shoulder blades firmly into the backrest, and grip the handles with wrists straight and elbows angled ~45Â° below shoulder height.',
+          'Plant both feet flat, press hips and shoulder blades firmly into the backrest, and grip the handles with wrists straight and elbows angled ~45Ã‚Â° below shoulder height.',
       },
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower the handles back slowly over 2â€“3 seconds until you feel a crisp stretch across the outer pectorals without letting the weight stack clang down.',
+          'Lower the handles back slowly over 2Ã¢â‚¬â€œ3 seconds until you feel a crisp stretch across the outer pectorals without letting the weight stack clang down.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -152,7 +152,7 @@ export const EXERCISES: Exercise[] = [
     ],
     safetyCues: [
       'Verify the yellow cam pin clicks fully into Position 1 before loading heavy weight.',
-      'Keep head neutral against the pad â€” avoid craning your neck forward.',
+      'Keep head neutral against the pad Ã¢â‚¬â€ avoid craning your neck forward.',
     ],
     alternatives: [
       {
@@ -192,16 +192,16 @@ export const EXERCISES: Exercise[] = [
     hasGeneratedImages: true,
     posture: 'overhead-press',
     setup: {
-      benchAngle: '75â€“80Â° High Incline (one notch below vertical 90Â° for healthier shoulder mechanics)',
+      benchAngle: '75Ã¢â‚¬â€œ80Ã‚Â° High Incline (one notch below vertical 90Ã‚Â° for healthier shoulder mechanics)',
       seatHeight: 'Seat angled slightly up to keep glutes locked back',
       attachment: 'Matched pair of Gymost / Aspire Dumbbells (logged weight = per hand)',
-      notes: 'Use knees to kick dumbbells cleanly up to shoulder height on heavier 16â€“25 kg sets.',
+      notes: 'Use knees to kick dumbbells cleanly up to shoulder height on heavier 16Ã¢â‚¬â€œ25 kg sets.',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Sit tall with lower back braced lightly against the pad, feet driven firmly into the floor, and hold dumbbells at ear level with elbows angled 30Â° forward in the scapular plane.',
+          'Sit tall with lower back braced lightly against the pad, feet driven firmly into the floor, and hold dumbbells at ear level with elbows angled 30Ã‚Â° forward in the scapular plane.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -220,18 +220,18 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: [
-      'Flaring elbows completely straight out to the sides (90Â°), pinching the shoulder joint.',
+      'Flaring elbows completely straight out to the sides (90Ã‚Â°), pinching the shoulder joint.',
       'Arching the lumbar spine aggressively off the bench to turn it into an incline chest press.',
       'Clanking the dumbbells together at the top and losing deltoid tension.',
     ],
     safetyCues: [
-      'Keep elbows angled ~30Â° forward (scapular plane) throughout every rep.',
+      'Keep elbows angled ~30Ã‚Â° forward (scapular plane) throughout every rep.',
       'Lower dumbbells onto your thighs first before setting them down on the floor.',
     ],
     alternatives: [
       {
         exerciseId: 'life-fitness-shoulder-press',
-        reason: 'Guided overhead press on Life Fitness Optima (Position 3) â€” zero kick-up fatigue.',
+        reason: 'Guided overhead press on Life Fitness Optima (Position 3) Ã¢â‚¬â€ zero kick-up fatigue.',
         weightFactor: 2.2,
       },
       {
@@ -241,7 +241,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         exerciseId: 'db-lateral-raise',
-        reason: 'Isolates medial delts directly if heavy pressing dumbbells (16â€“20 kg) are taken.',
+        reason: 'Isolates medial delts directly if heavy pressing dumbbells (16Ã¢â‚¬â€œ20 kg) are taken.',
         weightFactor: 0.45,
       },
     ],
@@ -268,13 +268,13 @@ export const EXERCISES: Exercise[] = [
     setup: {
       pulleyLevel: 'BH Dual Columns set evenly to Mid Level 08 (shoulder/chest height)',
       attachment: 'Pair of Single D-Handles clipped to left & right pulleys',
-      notes: 'Step 1â€“2 paces forward into a staggered split stance for continuous stretch tension.',
+      notes: 'Step 1Ã¢â‚¬â€œ2 paces forward into a staggered split stance for continuous stretch tension.',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Take a solid staggered stance centered between the cable towers, lean torso forward ~10Â°, lock your chest proud, and hold a slight fixed 15Â° bend in both elbows.',
+          'Take a solid staggered stance centered between the cable towers, lean torso forward ~10Ã‚Â°, lock your chest proud, and hold a slight fixed 15Ã‚Â° bend in both elbows.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -351,7 +351,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Allow the rope to rise smoothly under 2-second control until forearms break just past 90Â° (hands near mid-chest) while keeping elbows completely stationary.',
+          'Allow the rope to rise smoothly under 2-second control until forearms break just past 90Ã‚Â° (hands near mid-chest) while keeping elbows completely stationary.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -371,7 +371,7 @@ export const EXERCISES: Exercise[] = [
     ],
     safetyCues: [
       'Use light enough load that your upper arm stays glued vertically to your torso.',
-      'Keep wrists neutral â€” do not curl wrists downward at lockout.',
+      'Keep wrists neutral Ã¢â‚¬â€ do not curl wrists downward at lockout.',
     ],
     alternatives: [
       {
@@ -411,24 +411,24 @@ export const EXERCISES: Exercise[] = [
     hasGeneratedImages: true,
     posture: 'lateral-raise',
     setup: {
-      attachment: 'Aspire 1â€“10 kg Tower (1 kg micro-jumps!) or Gymost 12 kg pair',
-      notes: 'Use the Aspire vertical tower for exact 1 kg progression (e.g., 6 â†’ 7 â†’ 8 â†’ 9 kg).',
+      attachment: 'Aspire 1Ã¢â‚¬â€œ10 kg Tower (1 kg micro-jumps!) or Gymost 12 kg pair',
+      notes: 'Use the Aspire vertical tower for exact 1 kg progression (e.g., 6 Ã¢â€ â€™ 7 Ã¢â€ â€™ 8 Ã¢â€ â€™ 9 kg).',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Stand tall with feet hip-width, slight 10Â° forward hip hinge, dumbbells resting slightly in front of thighs, and a soft fixed bend in your elbows.',
+          'Stand tall with feet hip-width, slight 10Ã‚Â° forward hip hinge, dumbbells resting slightly in front of thighs, and a soft fixed bend in your elbows.',
       },
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower the dumbbells slowly over 2â€“3 seconds against gravity, stopping just before hands touch your legs to maintain continuous side-delt tension.',
+          'Lower the dumbbells slowly over 2Ã¢â‚¬â€œ3 seconds against gravity, stopping just before hands touch your legs to maintain continuous side-delt tension.',
       },
       {
         phase: 'Concentric (Drive)',
         instruction:
-          'Sweep arms out and slightly forward (20â€“30Â° scapular plane) by thinking "push walls away" until elbows reach shoulder height; pause briefly without shrugging.',
+          'Sweep arms out and slightly forward (20Ã¢â‚¬â€œ30Ã‚Â° scapular plane) by thinking "push walls away" until elbows reach shoulder height; pause briefly without shrugging.',
       },
       {
         phase: 'Breathe & Reset',
@@ -473,8 +473,9 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-1-1-1',
     startingWeightKg: 34,
     posture: 'seated-machine-press',
+    hasGeneratedImages: true,
     setup: {
-      seatHeight: 'Seat lowered 1â€“2 notches from Flat so handles track across upper pecs',
+      seatHeight: 'Seat lowered 1Ã¢â‚¬â€œ2 notches from Flat so handles track across upper pecs',
       pulleyLevel: 'Yellow cam arm locked in Position 2 (Incline Press)',
       benchAngle: 'Backrest reclined slightly to Position 2',
     },
@@ -487,7 +488,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Control the handles back toward upper chest height over 2â€“3 seconds until elbows reach just behind torso line without resting the stack.',
+          'Control the handles back toward upper chest height over 2Ã¢â‚¬â€œ3 seconds until elbows reach just behind torso line without resting the stack.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -575,7 +576,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 50,
     posture: 'flat-press',
     setup: {
-      benchAngle: '0Â° Flat Bench centered beneath BH Smith guide rail',
+      benchAngle: '0Ã‚Â° Flat Bench centered beneath BH Smith guide rail',
       pulleyLevel: 'Orange safety stops set 1 notch below lower-chest touch point',
       attachment: 'BH Smith Bar (15 kg) + Rubber Olympic Plates',
     },
@@ -588,7 +589,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Unlatch the bar and lower under a strict 3-second tempo to touch the chest lightly with elbows tucked ~45Â°.',
+          'Unlatch the bar and lower under a strict 3-second tempo to touch the chest lightly with elbows tucked ~45Ã‚Â°.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -627,14 +628,14 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'incline-press',
     setup: {
-      benchAngle: '30Â° Low Incline on Adjustable Bench',
+      benchAngle: '30Ã‚Â° Low Incline on Adjustable Bench',
       attachment: 'Matched Gymost Dumbbells (logged weight = per hand)',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Kick dumbbells up from thighs as you lie back onto the 30Â° bench; lock shoulder blades down and back, feet planted solid, bells angled slightly inward at ~30Â°.',
+          'Kick dumbbells up from thighs as you lie back onto the 30Ã‚Â° bench; lock shoulder blades down and back, feet planted solid, bells angled slightly inward at ~30Ã‚Â°.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -651,10 +652,10 @@ export const EXERCISES: Exercise[] = [
         instruction: 'Inhale into the bottom stretch, exhale cleanly through the top half of the press.',
       },
     ],
-    commonMistakes: ['Flaring elbows out 90Â° and dropping bells too wide.', 'Using too steep a 45Â°+ angle.'],
+    commonMistakes: ['Flaring elbows out 90Ã‚Â° and dropping bells too wide.', 'Using too steep a 45Ã‚Â°+ angle.'],
     safetyCues: ['Bring knees up to meet the dumbbells as you sit up after your final rep.'],
     alternatives: [
-      { exerciseId: 'smith-incline-bench-press', reason: 'Guided heavy incline press when 16â€“25 kg DBs are occupied.', weightFactor: 2.5 },
+      { exerciseId: 'smith-incline-bench-press', reason: 'Guided heavy incline press when 16Ã¢â‚¬â€œ25 kg DBs are occupied.', weightFactor: 2.5 },
       { exerciseId: 'life-fitness-incline-press', reason: 'Quick selectorized incline press on Optima.', weightFactor: 2.1 },
       { exerciseId: 'cable-low-to-high-fly', reason: 'Upper-chest constant-tension cable alternative.', weightFactor: 0.6 },
     ],
@@ -678,8 +679,8 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'flat-press',
     setup: {
-      benchAngle: '0Â° Flat Adjustable Bench',
-      attachment: 'Gymost Dumbbells (12â€“30 kg pairs, logged per hand)',
+      benchAngle: '0Ã‚Â° Flat Adjustable Bench',
+      attachment: 'Gymost Dumbbells (12Ã¢â‚¬â€œ30 kg pairs, logged per hand)',
     },
     steps: [
       {
@@ -690,7 +691,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower slowly over 3 seconds with elbows tucked ~45Â°, sinking slightly below chest level for an active pectoral stretch.',
+          'Lower slowly over 3 seconds with elbows tucked ~45Ã‚Â°, sinking slightly below chest level for an active pectoral stretch.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -703,7 +704,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Bouncing bells off the bottom or twisting wrists inward.', 'Letting feet float off the ground.'],
-    safetyCues: ['When training near 25â€“30 kg pairs, keep control on the sit-up dismount rather than dropping bells sideways.'],
+    safetyCues: ['When training near 25Ã¢â‚¬â€œ30 kg pairs, keep control on the sit-up dismount rather than dropping bells sideways.'],
     alternatives: [
       { exerciseId: 'life-fitness-chest-press', reason: 'Selectorized press when benches or heavy DBs are occupied.', weightFactor: 2.2 },
       { exerciseId: 'smith-flat-bench-press', reason: 'Guided flat barbell press with 5 kg loading steps.', weightFactor: 2.6 },
@@ -741,7 +742,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Bend elbows at ~45Â° and allow handles to glide back beside your outer chest for a crisp stretch without letting shoulders roll forward.',
+          'Bend elbows at ~45Ã‚Â° and allow handles to glide back beside your outer chest for a crisp stretch without letting shoulders roll forward.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -754,7 +755,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Letting the cable rub harshly across the upper arm.', 'Leaning too far forward with rounded shoulders.'],
-    safetyCues: ['Step back cleanly after finishing so weight stacks donâ€™t slam.'],
+    safetyCues: ['Step back cleanly after finishing so weight stacks donÃ¢â‚¬â„¢t slam.'],
     alternatives: [
       { exerciseId: 'life-fitness-chest-press', reason: 'Seated stability for heavier chest loading.', weightFactor: 3.0 },
       { exerciseId: 'db-flat-bench-press', reason: 'Classic flat dumbbell press.', weightFactor: 1.4 },
@@ -829,14 +830,14 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'incline-press',
     setup: {
-      benchAngle: '30Â° Incline Bench',
-      attachment: 'Aspire 6â€“10 kg or Gymost 12â€“14 kg Dumbbells (per hand)',
+      benchAngle: '30Ã‚Â° Incline Bench',
+      attachment: 'Aspire 6Ã¢â‚¬â€œ10 kg or Gymost 12Ã¢â‚¬â€œ14 kg Dumbbells (per hand)',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Lie on a 30Â° bench with bells held above upper chest, palms facing each other, shoulder blades pinched back, and a soft 20Â° elbow bend.',
+          'Lie on a 30Ã‚Â° bench with bells held above upper chest, palms facing each other, shoulder blades pinched back, and a soft 20Ã‚Â° elbow bend.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -879,7 +880,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'lateral-raise',
     setup: {
-      pulleyLevel: 'BH Single Column Level 13â€“14 (wrist/mid-thigh height for peak stretch tension)',
+      pulleyLevel: 'BH Single Column Level 13Ã¢â‚¬â€œ14 (wrist/mid-thigh height for peak stretch tension)',
       attachment: 'Single D-Handle (or ankle cuff around wrist)',
     },
     steps: [
@@ -891,7 +892,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Control the arm smoothly back across the front of your hip over 2â€“3 seconds without letting the stack rest.',
+          'Control the arm smoothly back across the front of your hip over 2Ã¢â‚¬â€œ3 seconds without letting the stack rest.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -906,7 +907,7 @@ export const EXERCISES: Exercise[] = [
     commonMistakes: ['Setting pulley at absolute bottom when wrist height gives better biomechanical resistance profile.', 'Using body lean momentum.'],
     safetyCues: ['Keep neck long and shoulder depressed away from ear.'],
     alternatives: [
-      { exerciseId: 'db-lateral-raise', reason: 'Bilateral free-weight swap using Aspire 1â€“10 kg tower.', weightFactor: 1.3 },
+      { exerciseId: 'db-lateral-raise', reason: 'Bilateral free-weight swap using Aspire 1Ã¢â‚¬â€œ10 kg tower.', weightFactor: 1.3 },
     ],
   },
   {
@@ -939,7 +940,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Control the bar upward until forearms reach ~110Â° flexion without letting elbows flare or lift forward.',
+          'Control the bar upward until forearms reach ~110Ã‚Â° flexion without letting elbows flare or lift forward.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -983,7 +984,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Face away from the column in a staggered lunge stance, bring rope handles overhead behind your head, brace abs tight, and point elbows forward-upward at ~45Â°.',
+          'Face away from the column in a staggered lunge stance, bring rope handles overhead behind your head, brace abs tight, and point elbows forward-upward at ~45Ã‚Â°.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -1001,7 +1002,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Flaring elbows wide out to the sides.', 'Arching lower back excessively instead of bracing abs.'],
-    safetyCues: ['Step smoothly back to the stack to release the rope â€” never let it yank overhead.'],
+    safetyCues: ['Step smoothly back to the stack to release the rope Ã¢â‚¬â€ never let it yank overhead.'],
     alternatives: [
       { exerciseId: 'cable-triceps-rope-pushdown', reason: 'Elbow-friendly high-pulley pushdown.', weightFactor: 1.15 },
       { exerciseId: 'db-lying-skullcrusher', reason: 'Free-weight long-head triceps builder on flat bench.', weightFactor: 0.7 },
@@ -1026,14 +1027,14 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'triceps-overhead',
     setup: {
-      benchAngle: '0Â° Flat Bench',
-      attachment: 'Aspire 6â€“10 kg or Gymost 12 kg Dumbbells (per hand)',
+      benchAngle: '0Ã‚Â° Flat Bench',
+      attachment: 'Aspire 6Ã¢â‚¬â€œ10 kg or Gymost 12 kg Dumbbells (per hand)',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Lie flat with dumbbells pressed overhead using a neutral grip (palms facing each other), then angle upper arms ~15Â° back behind vertical so tension stays on triceps.',
+          'Lie flat with dumbbells pressed overhead using a neutral grip (palms facing each other), then angle upper arms ~15Ã‚Â° back behind vertical so tension stays on triceps.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -1050,7 +1051,7 @@ export const EXERCISES: Exercise[] = [
         instruction: 'Inhale on the controlled stretch, exhale cleanly through elbow lockout.',
       },
     ],
-    commonMistakes: ['Pointing upper arms straight vertical (90Â°), killing tension at lockout.', 'Flaring elbows wide.'],
+    commonMistakes: ['Pointing upper arms straight vertical (90Ã‚Â°), killing tension at lockout.', 'Flaring elbows wide.'],
     safetyCues: ['Lower bells beside your ears rather than directly over your forehead.'],
     alternatives: [
       { exerciseId: 'cable-overhead-rope-extension', reason: 'Constant cable tension for triceps long head.', weightFactor: 1.5 },
@@ -1083,12 +1084,12 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Mount dip handles firmly, press to straight arms with shoulders depressed away from ears, cross ankles behind you, and lean torso forward ~20Â°.',
+          'Mount dip handles firmly, press to straight arms with shoulders depressed away from ears, cross ankles behind you, and lean torso forward ~20Ã‚Â°.',
       },
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower under strict 3-second control until shoulders reach elbow level (90Â° bend), keeping elbows angled slightly outward for chest emphasis.',
+          'Lower under strict 3-second control until shoulders reach elbow level (90Ã‚Â° bend), keeping elbows angled slightly outward for chest emphasis.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1137,7 +1138,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower the sleeve cleanly back to the front of your shoulder with elbow tucked ~45Â°.',
+          'Lower the sleeve cleanly back to the front of your shoulder with elbow tucked ~45Ã‚Â°.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1158,7 +1159,7 @@ export const EXERCISES: Exercise[] = [
   },
 
   // =========================================================================
-  // PULL â€” LATS, UPPER BACK, REAR DELTS & BICEPS (RIVERSAILS)
+  // PULL Ã¢â‚¬â€ LATS, UPPER BACK, REAR DELTS & BICEPS (RIVERSAILS)
   // =========================================================================
   {
     id: 'life-fitness-lat-pulldown',
@@ -1187,12 +1188,12 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Lock knees tightly beneath the thigh pad, take an overhand grip slightly wider than shoulders, lift your chest proudly, and lean back ~10â€“15Â°.',
+          'Lock knees tightly beneath the thigh pad, take an overhand grip slightly wider than shoulders, lift your chest proudly, and lean back ~10Ã¢â‚¬â€œ15Ã‚Â°.',
       },
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Allow the bar to glide upward under 2â€“3 second control until arms fully lengthen and lats stretch overhead without letting the stack clank.',
+          'Allow the bar to glide upward under 2Ã¢â‚¬â€œ3 second control until arms fully lengthen and lats stretch overhead without letting the stack clank.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1248,7 +1249,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Control the handle forward over 2â€“3 seconds letting shoulder blades wrap smoothly around your ribcage without rounding your lower back.',
+          'Control the handle forward over 2Ã¢â‚¬â€œ3 seconds letting shoulder blades wrap smoothly around your ribcage without rounding your lower back.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1266,7 +1267,7 @@ export const EXERCISES: Exercise[] = [
     ],
     safetyCues: ['Brace abs continuously so lower back stays locked neutral.'],
     alternatives: [
-      { exerciseId: 'db-chest-supported-row', reason: 'Zero lower-back fatigue horizontal row using 30Â° bench + dumbbells.', weightFactor: 0.35 },
+      { exerciseId: 'db-chest-supported-row', reason: 'Zero lower-back fatigue horizontal row using 30Ã‚Â° bench + dumbbells.', weightFactor: 0.35 },
       { exerciseId: 'cable-single-arm-row', reason: 'Unilateral horizontal pull on BH Mid-Pulley (Level 09).', weightFactor: 0.35 },
       { exerciseId: 'smith-inverted-row', reason: 'Bodyweight horizontal pull on BH Smith bar.', weightFactor: 0 },
     ],
@@ -1291,24 +1292,24 @@ export const EXERCISES: Exercise[] = [
     posture: 'seated-row',
     hasGeneratedImages: true,
     setup: {
-      benchAngle: '30Â° Incline Adjustable Bench (chest lying prone against backrest)',
-      attachment: 'Matched Gymost Dumbbells (12â€“25 kg, logged per hand)',
+      benchAngle: '30Ã‚Â° Incline Adjustable Bench (chest lying prone against backrest)',
+      attachment: 'Matched Gymost Dumbbells (12Ã¢â‚¬â€œ25 kg, logged per hand)',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Lie chest-down on the 30Â° incline bench with chin just clearing the top edge, toes planted firmly on floor, and dumbbells hanging straight down at armâ€™s length.',
+          'Lie chest-down on the 30Ã‚Â° incline bench with chin just clearing the top edge, toes planted firmly on floor, and dumbbells hanging straight down at armÃ¢â‚¬â„¢s length.',
       },
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower dumbbells slowly over 2â€“3 seconds letting shoulder blades protract gently into a full upper-back stretch.',
+          'Lower dumbbells slowly over 2Ã¢â‚¬â€œ3 seconds letting shoulder blades protract gently into a full upper-back stretch.',
       },
       {
         phase: 'Concentric (Drive)',
         instruction:
-          'Row elbows back and slightly wide toward your hips (or 45Â° for rhomboids/traps), squeezing shoulder blades together for 1 full second while keeping chest glued to the pad.',
+          'Row elbows back and slightly wide toward your hips (or 45Ã‚Â° for rhomboids/traps), squeezing shoulder blades together for 1 full second while keeping chest glued to the pad.',
       },
       {
         phase: 'Breathe & Reset',
@@ -1316,10 +1317,10 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Lifting chest off the pad to jerk heavier dumbbells up.', 'Curling wrists instead of pulling elbows back.'],
-    safetyCues: ['Eliminates spinal shear â€” ideal after heavy squats or RDLs.'],
+    safetyCues: ['Eliminates spinal shear Ã¢â‚¬â€ ideal after heavy squats or RDLs.'],
     alternatives: [
       { exerciseId: 'life-fitness-seated-row', reason: 'Selectorized seated row on Optima.', weightFactor: 2.8 },
-      { exerciseId: 'db-one-arm-row', reason: 'Heavy unilateral bench-supported row using 20â€“30 kg DBs.', weightFactor: 1.25 },
+      { exerciseId: 'db-one-arm-row', reason: 'Heavy unilateral bench-supported row using 20Ã¢â‚¬â€œ30 kg DBs.', weightFactor: 1.25 },
       { exerciseId: 'cable-single-arm-row', reason: 'Constant-tension cable row on BH Functional Trainer.', weightFactor: 1.0 },
     ],
   },
@@ -1342,8 +1343,8 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'seated-row',
     setup: {
-      benchAngle: '0Â° Flat Bench (hand & knee supported, or tripod stance with hand on incline bench)',
-      attachment: 'Gymost Heavy Dumbbell (16â€“30 kg)',
+      benchAngle: '0Ã‚Â° Flat Bench (hand & knee supported, or tripod stance with hand on incline bench)',
+      attachment: 'Gymost Heavy Dumbbell (16Ã¢â‚¬â€œ30 kg)',
     },
     steps: [
       {
@@ -1393,7 +1394,7 @@ export const EXERCISES: Exercise[] = [
     hasGeneratedImages: true,
     posture: 'face-pull',
     setup: {
-      pulleyLevel: 'BH Column set to Upper-Chest / Forehead Height (Level 03â€“04)',
+      pulleyLevel: 'BH Column set to Upper-Chest / Forehead Height (Level 03Ã¢â‚¬â€œ04)',
       attachment: 'Double-Ended Triceps Rope (thumbs pointing back toward you)',
     },
     steps: [
@@ -1418,7 +1419,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Using too much weight and leaning way back.', 'Letting elbows lead behind wrists instead of rotating hands back.'],
-    safetyCues: ['Essential shoulder-health balancer for all pressing days â€” prioritize crisp rear-delt & rotator cuff squeeze.'],
+    safetyCues: ['Essential shoulder-health balancer for all pressing days Ã¢â‚¬â€ prioritize crisp rear-delt & rotator cuff squeeze.'],
     alternatives: [
       { exerciseId: 'db-rear-delt-fly', reason: 'Chest-supported bench rear delt isolation when cables are busy.', weightFactor: 0.5 },
     ],
@@ -1448,12 +1449,12 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Stand two steps back, hinge hips back ~25â€“30Â° with flat spine, keep arms long with a tiny soft elbow lock, and feel lats stretch overhead.',
+          'Stand two steps back, hinge hips back ~25Ã¢â‚¬â€œ30Ã‚Â° with flat spine, keep arms long with a tiny soft elbow lock, and feel lats stretch overhead.',
       },
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Raise the bar smoothly overhead over 2â€“3 seconds until hands reach head height without letting ribs flare upward.',
+          'Raise the bar smoothly overhead over 2Ã¢â‚¬â€œ3 seconds until hands reach head height without letting ribs flare upward.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1504,7 +1505,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Extend arms smoothly upward over 2â€“3 seconds without letting hips drop back onto heels.',
+          'Extend arms smoothly upward over 2Ã¢â‚¬â€œ3 seconds without letting hips drop back onto heels.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1542,7 +1543,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'seated-row',
     setup: {
-      pulleyLevel: 'BH Single Column Level 09â€“10 (lower-chest / rib height)',
+      pulleyLevel: 'BH Single Column Level 09Ã¢â‚¬â€œ10 (lower-chest / rib height)',
       attachment: 'Single D-Handle',
     },
     steps: [
@@ -1653,7 +1654,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         phase: 'Eccentric (Lower)',
-        instruction: 'Lower smoothly over 2â€“3 seconds to straight arms while keeping hips elevated.',
+        instruction: 'Lower smoothly over 2Ã¢â‚¬â€œ3 seconds to straight arms while keeping hips elevated.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1691,14 +1692,14 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'lateral-raise',
     setup: {
-      benchAngle: '30Â° Incline Bench (lying chest-down)',
-      attachment: 'Aspire Light Dumbbells (3â€“8 kg per hand)',
+      benchAngle: '30Ã‚Â° Incline Bench (lying chest-down)',
+      attachment: 'Aspire Light Dumbbells (3Ã¢â‚¬â€œ8 kg per hand)',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Lie face-down on the 30Â° bench with chest supported, arms hanging straight down, palms facing slightly back, and soft bend in elbows.',
+          'Lie face-down on the 30Ã‚Â° bench with chest supported, arms hanging straight down, palms facing slightly back, and soft bend in elbows.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -1708,7 +1709,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Concentric (Drive)',
         instruction:
-          'Sweep arms wide at a 45â€“60Â° angle away from your torso (not straight back) until elbows align with shoulders; hold 1 second on rear delts.',
+          'Sweep arms wide at a 45Ã¢â‚¬â€œ60Ã‚Â° angle away from your torso (not straight back) until elbows align with shoulders; hold 1 second on rear delts.',
       },
       {
         phase: 'Breathe & Reset',
@@ -1767,7 +1768,7 @@ export const EXERCISES: Exercise[] = [
     commonMistakes: ['Swinging hips backward to heave the bar.', 'Letting elbows swing far forward at the top.'],
     safetyCues: ['Use the angled grip section if straight wrists feel tight.'],
     alternatives: [
-      { exerciseId: 'db-incline-biceps-curl', reason: 'Long-head stretch-mediated hypertrophy on 45Â° incline bench.', weightFactor: 0.6 },
+      { exerciseId: 'db-incline-biceps-curl', reason: 'Long-head stretch-mediated hypertrophy on 45Ã‚Â° incline bench.', weightFactor: 0.6 },
       { exerciseId: 'db-hammer-curl', reason: 'Neutral-grip biceps & brachialis builder with dumbbells.', weightFactor: 0.7 },
       { exerciseId: 'cable-rope-hammer-curl', reason: 'Swap to Triceps Rope on same low pulley for brachialis focus.', weightFactor: 0.9 },
     ],
@@ -1801,7 +1802,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         phase: 'Eccentric (Lower)',
-        instruction: 'Lower smoothly over 2â€“3 seconds to full elbow extension while keeping tension on the cable.',
+        instruction: 'Lower smoothly over 2Ã¢â‚¬â€œ3 seconds to full elbow extension while keeping tension on the cable.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1814,7 +1815,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Swinging shoulders backward.', 'Cutting the bottom stretch short.'],
-    safetyCues: ['Zero wrist strain â€” great alternative when straight-bar curls irritate forearms.'],
+    safetyCues: ['Zero wrist strain Ã¢â‚¬â€ great alternative when straight-bar curls irritate forearms.'],
     alternatives: [
       { exerciseId: 'db-hammer-curl', reason: 'Free-weight neutral hammer curl.', weightFactor: 0.8 },
       { exerciseId: 'cable-biceps-curl', reason: 'Supinated cable bar curl.', weightFactor: 1.1 },
@@ -1840,14 +1841,14 @@ export const EXERCISES: Exercise[] = [
     hasGeneratedImages: true,
     posture: 'biceps-curl',
     setup: {
-      benchAngle: '45Â° Incline Adjustable Bench',
-      attachment: 'Aspire 6â€“10 kg or Gymost 12 kg Dumbbells (per hand)',
+      benchAngle: '45Ã‚Â° Incline Adjustable Bench',
+      attachment: 'Aspire 6Ã¢â‚¬â€œ10 kg or Gymost 12 kg Dumbbells (per hand)',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Lie back fully against the 45Â° incline pad with shoulders pinned down and arms hanging straight vertical behind your torso.',
+          'Lie back fully against the 45Ã‚Â° incline pad with shoulders pinned down and arms hanging straight vertical behind your torso.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -1865,7 +1866,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Swinging elbows forward in front of the ribs, losing the incline stretch benefit.', 'Going too heavy.'],
-    safetyCues: ['Choose 20% lighter dumbbells than standing curls â€” strict form yields huge stimulus.'],
+    safetyCues: ['Choose 20% lighter dumbbells than standing curls Ã¢â‚¬â€ strict form yields huge stimulus.'],
     alternatives: [
       { exerciseId: 'cable-biceps-curl', reason: 'Constant tension from low pulley.', weightFactor: 1.6 },
       { exerciseId: 'db-hammer-curl', reason: 'Standing neutral biceps & brachialis curl.', weightFactor: 1.2 },
@@ -1890,7 +1891,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'biceps-curl',
     setup: {
-      attachment: 'Aspire 7â€“10 kg or Gymost 12â€“16 kg Dumbbells (per hand)',
+      attachment: 'Aspire 7Ã¢â‚¬â€œ10 kg or Gymost 12Ã¢â‚¬â€œ16 kg Dumbbells (per hand)',
     },
     steps: [
       {
@@ -1900,7 +1901,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         phase: 'Eccentric (Lower)',
-        instruction: 'Lower both dumbbells smoothly over 2â€“3 seconds to full arm length without swinging.',
+        instruction: 'Lower both dumbbells smoothly over 2Ã¢â‚¬â€œ3 seconds to full arm length without swinging.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1943,13 +1944,13 @@ export const EXERCISES: Exercise[] = [
     setup: {
       pulleyLevel: 'Bar resting at upper-chest height; orange safety catches set just below parallel squat depth',
       attachment: 'BH Smith Bar (15 kg) + Rubber Olympic Plates',
-      notes: 'Place feet 15â€“20 cm slightly FORWARD of the bar path to keep torso upright and load quads cleanly.',
+      notes: 'Place feet 15Ã¢â‚¬â€œ20 cm slightly FORWARD of the bar path to keep torso upright and load quads cleanly.',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Rest the bar snugly across your upper traps (not neck), step feet shoulder-width and ~15 cm slightly ahead of the rail with toes angled 15Â° out, and brace a 360Â° belly breath.',
+          'Rest the bar snugly across your upper traps (not neck), step feet shoulder-width and ~15 cm slightly ahead of the rail with toes angled 15Ã‚Â° out, and brace a 360Ã‚Â° belly breath.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -1973,7 +1974,7 @@ export const EXERCISES: Exercise[] = [
     ],
     safetyCues: ['Always set the orange safety catches before loading working plates.'],
     alternatives: [
-      { exerciseId: 'db-goblet-squat', reason: 'Upright quad squat using a single heavy 20â€“30 kg dumbbell.', weightFactor: 0.45 },
+      { exerciseId: 'db-goblet-squat', reason: 'Upright quad squat using a single heavy 20Ã¢â‚¬â€œ30 kg dumbbell.', weightFactor: 0.45 },
       { exerciseId: 'db-bulgarian-split-squat', reason: 'Brutal unilateral quad & glute builder needing only light dumbbells + bench.', weightFactor: 0.25 },
       { exerciseId: 'life-fitness-leg-extension', reason: 'Pure quad isolation if Smith is occupied.', weightFactor: 0.85 },
     ],
@@ -2004,7 +2005,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Stand tall with feet hip-width just behind the bar path, grip shoulder-width, pull lats tightly back ("squeeze oranges in armpits"), and unlock knees softly (~15Â°).',
+          'Stand tall with feet hip-width just behind the bar path, grip shoulder-width, pull lats tightly back ("squeeze oranges in armpits"), and unlock knees softly (~15Ã‚Â°).',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -2025,9 +2026,9 @@ export const EXERCISES: Exercise[] = [
       'Rounding the lower back trying to touch the floor past your natural hamstring range.',
       'Bending knees too much and turning the hinge into a squat.',
     ],
-    safetyCues: ['Stop lowering the instant your hips stop moving backward â€” that is your exact hamstring limit.'],
+    safetyCues: ['Stop lowering the instant your hips stop moving backward Ã¢â‚¬â€ that is your exact hamstring limit.'],
     alternatives: [
-      { exerciseId: 'db-rdl', reason: 'Free-weight dumbbell RDL using 16â€“30 kg pairs when Smith is busy.', weightFactor: 0.36 },
+      { exerciseId: 'db-rdl', reason: 'Free-weight dumbbell RDL using 16Ã¢â‚¬â€œ30 kg pairs when Smith is busy.', weightFactor: 0.36 },
       { exerciseId: 'life-fitness-leg-curl', reason: 'Seated hamstring isolation with zero spinal loading.', weightFactor: 0.75 },
     ],
   },
@@ -2049,7 +2050,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 35,
     posture: 'split-squat',
     setup: {
-      benchAngle: '0Â° Flat Adjustable Bench positioned ~75 cm behind Smith bar rail',
+      benchAngle: '0Ã‚Â° Flat Adjustable Bench positioned ~75 cm behind Smith bar rail',
       pulleyLevel: 'Orange safety stops set 1 notch below bottom lunge depth',
     },
     steps: [
@@ -2112,7 +2113,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower the roller slowly over 2â€“3 seconds into deep knee flexion without letting the stack slam down.',
+          'Lower the roller slowly over 2Ã¢â‚¬â€œ3 seconds into deep knee flexion without letting the stack slam down.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -2175,7 +2176,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Leaving the thigh lap pad loose so hips pop upward.', 'Pointing toes heavily so calves take over.'],
-    safetyCues: ['Seated leg curls train hamstrings at long muscle lengths â€” clinically superior for hamstring growth.'],
+    safetyCues: ['Seated leg curls train hamstrings at long muscle lengths Ã¢â‚¬â€ clinically superior for hamstring growth.'],
     alternatives: [
       { exerciseId: 'db-rdl', reason: 'Hip-hinge hamstring builder using dumbbells.', weightFactor: 0.45 },
       { exerciseId: 'smith-rdl', reason: 'Heavy Smith hip hinge.', weightFactor: 1.3 },
@@ -2200,7 +2201,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 20,
     posture: 'squat',
     setup: {
-      attachment: 'Single Heavy Gymost Dumbbell (16â€“30 kg) cupped vertically under top bell',
+      attachment: 'Single Heavy Gymost Dumbbell (16Ã¢â‚¬â€œ30 kg) cupped vertically under top bell',
       notes: 'Optional: elevate heels on two 2.5 kg plates from the BH rack for deeper quad knee travel.',
     },
     steps: [
@@ -2250,13 +2251,13 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'hinge-rdl',
     setup: {
-      attachment: 'Matched Gymost Dumbbells (14â€“30 kg per hand)',
+      attachment: 'Matched Gymost Dumbbells (14Ã¢â‚¬â€œ30 kg per hand)',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Hold dumbbells smoothly along the front/outer edge of thighs, retract shoulder blades slightly, unlock knees ~15Â°, and brace your midsection.',
+          'Hold dumbbells smoothly along the front/outer edge of thighs, retract shoulder blades slightly, unlock knees ~15Ã‚Â°, and brace your midsection.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -2300,14 +2301,14 @@ export const EXERCISES: Exercise[] = [
     posture: 'split-squat',
     hasGeneratedImages: true,
     setup: {
-      benchAngle: '0Â° Flat Adjustable Bench behind you (top of rear foot resting on pad)',
-      attachment: 'Matched Dumbbells (8â€“20 kg per hand) or single contralateral DB',
+      benchAngle: '0Ã‚Â° Flat Adjustable Bench behind you (top of rear foot resting on pad)',
+      attachment: 'Matched Dumbbells (8Ã¢â‚¬â€œ20 kg per hand) or single contralateral DB',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Take ~2.5 foot-lengths forward from the flat bench, hook rear shoelaces softly on pad, hold dumbbells at your sides, and hinge torso forward ~10Â° for glutes (or stay tall for quads).',
+          'Take ~2.5 foot-lengths forward from the flat bench, hook rear shoelaces softly on pad, hold dumbbells at your sides, and hinge torso forward ~10Ã‚Â° for glutes (or stay tall for quads).',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -2324,7 +2325,7 @@ export const EXERCISES: Exercise[] = [
         instruction: 'Inhale on descent, exhale through the drive; rest 30s between legs if heart rate spikes.',
       },
     ],
-    commonMistakes: ['Narrow tightrope stance causing constant wobbling â€” keep feet hip-width apart laterally.'],
+    commonMistakes: ['Narrow tightrope stance causing constant wobbling Ã¢â‚¬â€ keep feet hip-width apart laterally.'],
     safetyCues: ['You can hold a single dumbbell in the opposite hand and lightly steady your free hand on the rack if balancing is tough.'],
     alternatives: [
       { exerciseId: 'smith-bulgarian-split-squat', reason: 'Zero balance limitation on BH Smith rails.', weightFactor: 2.6 },
@@ -2350,7 +2351,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'split-squat',
     setup: {
-      attachment: 'Matched Dumbbells (10â€“20 kg per hand)',
+      attachment: 'Matched Dumbbells (10Ã¢â‚¬â€œ20 kg per hand)',
       notes: 'Use stationary alternating reverse lunges in front of the mirror if condo gym floor is busy.',
     },
     steps: [
@@ -2425,7 +2426,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Bouncing rapidly out of the bottom using Achilles tendon elasticity instead of calf muscle.', 'Rolling onto outer pinky toes.'],
-    safetyCues: ['The 2-second stretched pause transforms calf hypertrophy â€” resist rushing reps.'],
+    safetyCues: ['The 2-second stretched pause transforms calf hypertrophy Ã¢â‚¬â€ resist rushing reps.'],
     alternatives: [
       { exerciseId: 'db-single-leg-calf-raise', reason: 'Unilateral deficit calf raise using one dumbbell & plate.', weightFactor: 0.25 },
     ],
@@ -2449,7 +2450,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'calf-raise',
     setup: {
-      attachment: 'Single Dumbbell (10â€“25 kg) in same-side hand; free hand braced lightly on rack/wall',
+      attachment: 'Single Dumbbell (10Ã¢â‚¬â€œ25 kg) in same-side hand; free hand braced lightly on rack/wall',
     },
     steps: [
       {
@@ -2501,7 +2502,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Strap cuff snugly above ankle, face the cable column holding the upright with both hands, hinge torso forward ~25Â°, and brace abs tight.',
+          'Strap cuff snugly above ankle, face the cable column holding the upright with both hands, hinge torso forward ~25Ã‚Â°, and brace abs tight.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -2510,7 +2511,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Concentric (Drive)',
         instruction:
-          'Drive your heel backward and slightly outward (~15Â°) by firing your glute; pause 1 second at full hip extension without arching your lower back.',
+          'Drive your heel backward and slightly outward (~15Ã‚Â°) by firing your glute; pause 1 second at full hip extension without arching your lower back.',
       },
       {
         phase: 'Breathe & Reset',
@@ -2616,7 +2617,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Bowing forward at the hips with a flat back (works hip flexors, not abs).', 'Pulling down with arms.'],
-    safetyCues: ['Hips stay completely frozen in space â€” only the spine flexes and extends.'],
+    safetyCues: ['Hips stay completely frozen in space Ã¢â‚¬â€ only the spine flexes and extends.'],
     alternatives: [
       { exerciseId: 'cable-pallof-press', reason: 'Spine-neutral anti-rotation core work.', weightFactor: 0.5 },
       { exerciseId: 'stability-ball-pike', reason: 'Bodyweight stability ball ab burner.', weightFactor: 0 },
@@ -2695,11 +2696,11 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Lie supine on a yoga mat with calves/heels resting atop the stability ball, arms out at 45Â° for balance, and bridge hips up into a straight shoulder-to-heel line.',
+          'Lie supine on a yoga mat with calves/heels resting atop the stability ball, arms out at 45Ã‚Â° for balance, and bridge hips up into a straight shoulder-to-heel line.',
       },
       {
         phase: 'Eccentric (Lower)',
-        instruction: 'Extend legs smoothly back out over 2â€“3 seconds while keeping glutes lifted high off the mat.',
+        instruction: 'Extend legs smoothly back out over 2Ã¢â‚¬â€œ3 seconds while keeping glutes lifted high off the mat.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -2736,7 +2737,7 @@ export const EXERCISES: Exercise[] = [
     defaultSets: 1,
     repRange: [15, 25],
     defaultRestSeconds: 0,
-    tempo: 'Steady 10â€“12% incline',
+    tempo: 'Steady 10Ã¢â‚¬â€œ12% incline',
     startingWeightKg: 10,
     isCardio: true,
     posture: 'cardio-stride',
@@ -2747,7 +2748,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Set incline to 10â€“12% and walking speed to 4.8â€“5.5 km/h; stand completely tall with arms swinging naturally â€” do NOT hang on the front handrails.',
+          'Set incline to 10Ã¢â‚¬â€œ12% and walking speed to 4.8Ã¢â‚¬â€œ5.5 km/h; stand completely tall with arms swinging naturally Ã¢â‚¬â€ do NOT hang on the front handrails.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -2755,7 +2756,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         phase: 'Concentric (Drive)',
-        instruction: 'Push off firmly through heel and glutes to hold heart rate steadily in Zone 2 (125â€“142 bpm).',
+        instruction: 'Push off firmly through heel and glutes to hold heart rate steadily in Zone 2 (125Ã¢â‚¬â€œ142 bpm).',
       },
       {
         phase: 'Breathe & Reset',
@@ -2783,7 +2784,7 @@ export const EXERCISES: Exercise[] = [
     defaultSets: 1,
     repRange: [10, 20],
     defaultRestSeconds: 0,
-    tempo: 'Steady Level 6â€“9',
+    tempo: 'Steady Level 6Ã¢â‚¬â€œ9',
     startingWeightKg: 7,
     isCardio: true,
     posture: 'cardio-stride',
@@ -2794,7 +2795,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Step onto the revolving stairs, start at Level 5â€“8, keep chest proud with only fingertip touch on rails for balance.',
+          'Step onto the revolving stairs, start at Level 5Ã¢â‚¬â€œ8, keep chest proud with only fingertip touch on rails for balance.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -2830,7 +2831,7 @@ export const EXERCISES: Exercise[] = [
     defaultSets: 1,
     repRange: [10, 15],
     defaultRestSeconds: 0,
-    tempo: 'Legs â†’ Hips â†’ Arms',
+    tempo: 'Legs Ã¢â€ â€™ Hips Ã¢â€ â€™ Arms',
     startingWeightKg: 6,
     isCardio: true,
     posture: 'seated-row',
@@ -2846,7 +2847,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Recover cleanly in reverse order: extend Arms first â†’ hinge Hips forward â†’ bend Knees to glide back smoothly.',
+          'Recover cleanly in reverse order: extend Arms first Ã¢â€ â€™ hinge Hips forward Ã¢â€ â€™ bend Knees to glide back smoothly.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -2889,12 +2890,12 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Straddle the loaded landmine sleeve with feet slightly wider than hip-width, hinge torso to ~45Â° with flat spine, lock lats, and grip the neutral V-handle.',
+          'Straddle the loaded landmine sleeve with feet slightly wider than hip-width, hinge torso to ~45Ã‚Â° with flat spine, lock lats, and grip the neutral V-handle.',
       },
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower the weight under 2â€“3 second control until arms straighten fully and shoulder blades wrap forward without rounding the lower back.',
+          'Lower the weight under 2Ã¢â‚¬â€œ3 second control until arms straighten fully and shoulder blades wrap forward without rounding the lower back.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -2927,7 +2928,7 @@ export const EXERCISES: Exercise[] = [
     defaultSets: 1,
     repRange: [15, 25],
     defaultRestSeconds: 0,
-    tempo: 'Steady Level 8â€“12',
+    tempo: 'Steady Level 8Ã¢â‚¬â€œ12',
     startingWeightKg: 8,
     isCardio: true,
     posture: 'cardio-stride',
@@ -2946,7 +2947,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         phase: 'Concentric (Drive)',
-        instruction: 'Push and pull rhythmically with upper-body levers while driving through glutes and quads at 60â€“70 RPM.',
+        instruction: 'Push and pull rhythmically with upper-body levers while driving through glutes and quads at 60Ã¢â‚¬â€œ70 RPM.',
       },
       {
         phase: 'Breathe & Reset',
@@ -2974,12 +2975,12 @@ export const EXERCISES: Exercise[] = [
     defaultSets: 1,
     repRange: [12, 20],
     defaultRestSeconds: 0,
-    tempo: '80â€“90 RPM Zone 2',
+    tempo: '80Ã¢â‚¬â€œ90 RPM Zone 2',
     startingWeightKg: 8,
     isCardio: true,
     posture: 'cardio-stride',
     setup: {
-      seatHeight: 'Set seat so knee retains a slight 15Â° soft bend at the bottom of the pedal stroke',
+      seatHeight: 'Set seat so knee retains a slight 15Ã‚Â° soft bend at the bottom of the pedal stroke',
       notes: 'Upright Bike (IMG_6025) or Recumbent Bike with red lever backrest (IMG_6028, IMG_6498).',
     },
     steps: [
@@ -2994,7 +2995,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         phase: 'Concentric (Drive)',
-        instruction: 'Hold steady 80â€“90 RPM cadence at moderate resistance to flush leg-day lactate and boost blood flow.',
+        instruction: 'Hold steady 80Ã¢â‚¬â€œ90 RPM cadence at moderate resistance to flush leg-day lactate and boost blood flow.',
       },
       {
         phase: 'Breathe & Reset',
@@ -3022,7 +3023,7 @@ export const EXERCISES: Exercise[] = [
     defaultSets: 1,
     repRange: [5, 8],
     defaultRestSeconds: 0,
-    tempo: 'Hold 30â€“45s per stretch',
+    tempo: 'Hold 30Ã¢â‚¬â€œ45s per stretch',
     startingWeightKg: 0,
     isBodyweight: true,
     isCardio: true,
@@ -3044,7 +3045,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Concentric (Drive)',
         instruction:
-          'Hold each gentle stretch position for 30â€“45 seconds at 6/10 stretch tension without forcing or bouncing into pain.',
+          'Hold each gentle stretch position for 30Ã¢â‚¬â€œ45 seconds at 6/10 stretch tension without forcing or bouncing into pain.',
       },
       {
         phase: 'Breathe & Reset',
@@ -3086,7 +3087,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Wedge bar securely across upper traps, grip narrow enough to lock upper back tight, unrack cleanly with 2 small steps back, and take a 360Â° diaphragmatic brace.',
+          'Wedge bar securely across upper traps, grip narrow enough to lock upper back tight, unrack cleanly with 2 small steps back, and take a 360Ã‚Â° diaphragmatic brace.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -3128,7 +3129,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 65,
     posture: 'flat-press',
     setup: {
-      benchAngle: '0Â° Competition Flat Bench in Power Rack with safety pins',
+      benchAngle: '0Ã‚Â° Competition Flat Bench in Power Rack with safety pins',
       attachment: '20 kg Olympic Barbell + Collars',
     },
     steps: [
@@ -3160,7 +3161,7 @@ export const EXERCISES: Exercise[] = [
   {
     id: 'ext-45-leg-press',
     slug: 'ext-45-leg-press',
-    name: '45Â° Plate-Loaded Leg Press',
+    name: '45Ã‚Â° Plate-Loaded Leg Press',
     stationId: 'ext-leg-press',
     scope: 'external',
     splitTags: ['legs', 'lower'],
@@ -3192,7 +3193,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Concentric (Drive)',
         instruction:
-          'Press smoothly upward through full foot to ~95% extension â€” NEVER snap knees into hard hyperextension.',
+          'Press smoothly upward through full foot to ~95% extension Ã¢â‚¬â€ NEVER snap knees into hard hyperextension.',
       },
       {
         phase: 'Breathe & Reset',
@@ -3249,7 +3250,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Dropping rapidly into elbow lockout at the bottom.', 'Lifting shoulders off the pad.'],
-    safetyCues: ['Never snap into straight-arm bottom under heavy load â€” control the final 15 degrees carefully.'],
+    safetyCues: ['Never snap into straight-arm bottom under heavy load Ã¢â‚¬â€ control the final 15 degrees carefully.'],
     alternatives: [
       { exerciseId: 'cable-biceps-curl', reason: 'Riversails low-pulley strict curl.', weightFactor: 0.7 },
       { exerciseId: 'db-incline-biceps-curl', reason: 'Stretch-biased biceps curl.', weightFactor: 0.4 },
@@ -3273,7 +3274,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 16,
     posture: 'hinge-rdl',
     setup: {
-      attachment: '16â€“24 kg Kettlebell placed 30 cm ahead of feet for hike start',
+      attachment: '16Ã¢â‚¬â€œ24 kg Kettlebell placed 30 cm ahead of feet for hike start',
     },
     steps: [
       {
@@ -3330,7 +3331,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         phase: 'Eccentric (Lower)',
-        instruction: 'Extend lever arms slowly forward over 2â€“3 seconds to maximize lat & mid-back stretch.',
+        instruction: 'Extend lever arms slowly forward over 2Ã¢â‚¬â€œ3 seconds to maximize lat & mid-back stretch.',
       },
       {
         phase: 'Concentric (Drive)',
