@@ -1,4 +1,4 @@
-﻿import type { Exercise, MuscleGroup } from '../types/gym';
+import type { Exercise, MuscleGroup } from '../types/gym';
 
 export const MUSCLE_LABELS: Record<MuscleGroup, string> = {
   chest: 'Chest',
@@ -1837,6 +1837,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '3-1-1-1',
     startingWeightKg: 9,
     isPerHand: true,
+    hasGeneratedImages: true,
     posture: 'biceps-curl',
     setup: {
       benchAngle: '45Â° Incline Adjustable Bench',
@@ -2587,6 +2588,7 @@ export const EXERCISES: Exercise[] = [
     defaultRestSeconds: 60,
     tempo: '2-0-1-1',
     startingWeightKg: 20,
+    hasGeneratedImages: true,
     posture: 'core-cable',
     setup: {
       pulleyLevel: 'BH High Pulley Level 01',
