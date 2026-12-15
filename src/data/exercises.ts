@@ -575,6 +575,7 @@ export const EXERCISES: Exercise[] = [
     defaultRestSeconds: 120,
     tempo: '3-1-1-0',
     startingWeightKg: 50,
+    hasGeneratedImages: true,
     posture: 'flat-press',
     setup: {
       benchAngle: '0Ã‚Â° Flat Bench centered beneath BH Smith guide rail',
