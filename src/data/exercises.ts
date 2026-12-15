@@ -629,6 +629,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 16,
     isPerHand: true,
     posture: 'incline-press',
+    hasGeneratedImages: true,
     setup: {
       benchAngle: '30Ã‚Â° Low Incline on Adjustable Bench',
       attachment: 'Matched Gymost Dumbbells (logged weight = per hand)',
@@ -680,6 +681,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 18,
     isPerHand: true,
     posture: 'flat-press',
+    hasGeneratedImages: true,
     setup: {
       benchAngle: '0Ã‚Â° Flat Adjustable Bench',
       attachment: 'Gymost Dumbbells (12Ã¢â‚¬â€œ30 kg pairs, logged per hand)',
@@ -731,6 +733,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 12.5,
     isPerHand: true,
     posture: 'cable-fly',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'BH Dual Columns Level 08 (mid-chest height)',
       attachment: 'Pair of Single D-Handles',
@@ -781,6 +784,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 7.5,
     isPerHand: true,
     posture: 'cable-fly',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'BH Dual Columns Level 15 (low position)',
       attachment: 'Pair of Single D-Handles',
@@ -831,6 +835,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 10,
     isPerHand: true,
     posture: 'incline-press',
+    hasGeneratedImages: true,
     setup: {
       benchAngle: '30Ã‚Â° Incline Bench',
       attachment: 'Aspire 6Ã¢â‚¬â€œ10 kg or Gymost 12Ã¢â‚¬â€œ14 kg Dumbbells (per hand)',
@@ -881,6 +886,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 5,
     isPerHand: true,
     posture: 'lateral-raise',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'BH Single Column Level 13Ã¢â‚¬â€œ14 (wrist/mid-thigh height for peak stretch tension)',
       attachment: 'Single D-Handle (or ankle cuff around wrist)',
@@ -929,6 +935,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-0-1-1',
     startingWeightKg: 17.5,
     posture: 'triceps-pushdown',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'BH High Pulley Level 01',
       attachment: 'Angled Chrome V-Bar (verified hanging on BH rear panel in IMG_9876 & IMG_9915)',
@@ -978,6 +985,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '3-1-1-0',
     startingWeightKg: 12.5,
     posture: 'triceps-overhead',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'BH Column set to Mid-Low Level 11 (hip height)',
       attachment: 'Double-Ended Triceps Rope',
@@ -1028,6 +1036,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 8,
     isPerHand: true,
     posture: 'triceps-overhead',
+    hasGeneratedImages: true,
     setup: {
       benchAngle: '0Ã‚Â° Flat Bench',
       attachment: 'Aspire 6Ã¢â‚¬â€œ10 kg or Gymost 12 kg Dumbbells (per hand)',
@@ -1078,6 +1087,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 0,
     isBodyweight: true,
     posture: 'flat-press',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'Lock BH Dip Bar Attachments at chest height on rack uprights (IMG_9876)',
       attachment: 'Pair of Rack-Mounted Dip Handles (log 0 kg for bodyweight or added DB kg)',
@@ -1127,6 +1137,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-1-1-0',
     startingWeightKg: 15,
     posture: 'overhead-press',
+    hasGeneratedImages: true,
     setup: {
       attachment: 'BH Rack Landmine Pivot + Olympic Plates (logged weight = plates added)',
       notes: 'Kneel on a yoga mat (IMG_9876) on the same knee as your pressing arm.',
@@ -1344,6 +1355,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 20,
     isPerHand: true,
     posture: 'seated-row',
+    hasGeneratedImages: true,
     setup: {
       benchAngle: '0Ã‚Â° Flat Bench (hand & knee supported, or tripod stance with hand on incline bench)',
       attachment: 'Gymost Heavy Dumbbell (16Ã¢â‚¬â€œ30 kg)',
@@ -1443,6 +1455,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-1-1-1',
     startingWeightKg: 15,
     posture: 'lat-pulldown',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'BH High Pulley Level 01',
       attachment: 'Short Straight Bar or Triceps Rope',
@@ -1493,6 +1506,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 15,
     isPerHand: true,
     posture: 'lat-pulldown',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'BH Dual Columns Level 01 (highest)',
       attachment: 'Pair of Single D-Handles (or Wide Lat Bar clipped to high pulley)',
@@ -1544,6 +1558,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 15,
     isPerHand: true,
     posture: 'seated-row',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'BH Single Column Level 09Ã¢â‚¬â€œ10 (lower-chest / rib height)',
       attachment: 'Single D-Handle',
@@ -1594,6 +1609,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 0,
     isBodyweight: true,
     posture: 'pull-up',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'Integrated top multi-grip pull-up bar on BH Fitness Station (IMG_6032)',
       attachment: 'Wide Pronated, Neutral Parallel, or Underhand Chin-Up handles (log 0 kg or added DB kg)',
@@ -1644,6 +1660,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 0,
     isBodyweight: true,
     posture: 'seated-row',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'Lock BH Smith Bar firmly at hip/waist height (check hook lock!)',
       notes: 'Bend knees to make easier, extend legs straight or elevate heels on bench to make harder.',
@@ -1693,6 +1710,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 5,
     isPerHand: true,
     posture: 'lateral-raise',
+    hasGeneratedImages: true,
     setup: {
       benchAngle: '30Ã‚Â° Incline Bench (lying chest-down)',
       attachment: 'Aspire Light Dumbbells (3Ã¢â‚¬â€œ8 kg per hand)',
@@ -1792,6 +1810,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-0-1-1',
     startingWeightKg: 12.5,
     posture: 'biceps-curl',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'BH Single Column Level 16 (lowest notch)',
       attachment: 'Double-Ended Triceps Rope (thumbs up neutral grip)',
@@ -1892,6 +1911,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 10,
     isPerHand: true,
     posture: 'biceps-curl',
+    hasGeneratedImages: true,
     setup: {
       attachment: 'Aspire 7Ã¢â‚¬â€œ10 kg or Gymost 12Ã¢â‚¬â€œ16 kg Dumbbells (per hand)',
     },
@@ -2051,6 +2071,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '3-1-1-0',
     startingWeightKg: 35,
     posture: 'split-squat',
+    hasGeneratedImages: true,
     setup: {
       benchAngle: '0Ã‚Â° Flat Adjustable Bench positioned ~75 cm behind Smith bar rail',
       pulleyLevel: 'Orange safety stops set 1 notch below bottom lunge depth',
@@ -2202,6 +2223,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '3-1-1-0',
     startingWeightKg: 20,
     posture: 'squat',
+    hasGeneratedImages: true,
     setup: {
       attachment: 'Single Heavy Gymost Dumbbell (16Ã¢â‚¬â€œ30 kg) cupped vertically under top bell',
       notes: 'Optional: elevate heels on two 2.5 kg plates from the BH rack for deeper quad knee travel.',
@@ -2252,6 +2274,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 18,
     isPerHand: true,
     posture: 'hinge-rdl',
+    hasGeneratedImages: true,
     setup: {
       attachment: 'Matched Gymost Dumbbells (14Ã¢â‚¬â€œ30 kg per hand)',
     },
@@ -2352,6 +2375,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 12,
     isPerHand: true,
     posture: 'split-squat',
+    hasGeneratedImages: true,
     setup: {
       attachment: 'Matched Dumbbells (10Ã¢â‚¬â€œ20 kg per hand)',
       notes: 'Use stationary alternating reverse lunges in front of the mirror if condo gym floor is busy.',
@@ -2451,6 +2475,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 14,
     isPerHand: true,
     posture: 'calf-raise',
+    hasGeneratedImages: true,
     setup: {
       attachment: 'Single Dumbbell (10Ã¢â‚¬â€œ25 kg) in same-side hand; free hand braced lightly on rack/wall',
     },
@@ -2496,6 +2521,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-0-1-1',
     startingWeightKg: 10,
     posture: 'hinge-rdl',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'BH Single Column Level 16 (lowest notch)',
       attachment: 'Black Ankle Strap (verified hanging on far-right hook of BH rear rack, IMG_9876)',
@@ -2544,6 +2570,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-2-1-0',
     startingWeightKg: 10,
     posture: 'core-cable',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'BH Single Column Level 09 (mid-sternum height)',
       attachment: 'Single D-Handle held interlocked with both hands',
@@ -2643,6 +2670,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 0,
     isBodyweight: true,
     posture: 'core-cable',
+    hasGeneratedImages: true,
     setup: {
       attachment: '65 cm Purple or 75 cm Bronze Stability Ball (by pool window pillar, IMG_6024)',
     },
@@ -2691,6 +2719,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 0,
     isBodyweight: true,
     posture: 'leg-curl',
+    hasGeneratedImages: true,
     setup: {
       attachment: 'Stability Ball + Floor Yoga Mat (IMG_6024 & IMG_9876)',
     },
@@ -2743,6 +2772,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 10,
     isCardio: true,
     posture: 'cardio-stride',
+    hasGeneratedImages: true,
     setup: {
       notes: 'Any of the 5x Gymost Commercial Treadmills facing the pool (IMG_6023). Log Incline % in kg field & Minutes in reps.',
     },
@@ -2790,6 +2820,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 7,
     isCardio: true,
     posture: 'cardio-stride',
+    hasGeneratedImages: true,
     setup: {
       notes: 'Gymost LED Stair Climber beside the Upright Bike (IMG_6026). Log Level in kg field & Minutes in reps.',
     },
@@ -2837,6 +2868,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 6,
     isCardio: true,
     posture: 'seated-row',
+    hasGeneratedImages: true,
     setup: {
       notes: 'Unfold the silver HSR Ultra Rower from vertical storage lock (IMG_6027 / IMG_9963). Strap feet snugly.',
     },
@@ -2884,6 +2916,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-1-1-1',
     startingWeightKg: 25,
     posture: 'seated-row',
+    hasGeneratedImages: true,
     setup: {
       attachment: 'BH Rack Landmine Pivot + T-Bar V-Handle (stored behind rack in IMG_9876) + 10 kg plates for max ROM',
       notes: 'Use 10 kg plates instead of 20 kg plates so the bar reaches higher toward your chest.',
@@ -2934,6 +2967,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 8,
     isCardio: true,
     posture: 'cardio-stride',
+    hasGeneratedImages: true,
     setup: {
       notes: '2x Gymost Elliptical Cross-Trainers beside the Recumbent Bike (IMG_6029, IMG_6035). Log Resistance Level in kg & Minutes in reps.',
     },
@@ -2981,6 +3015,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 8,
     isCardio: true,
     posture: 'cardio-stride',
+    hasGeneratedImages: true,
     setup: {
       seatHeight: 'Set seat so knee retains a slight 15Ã‚Â° soft bend at the bottom of the pedal stroke',
       notes: 'Upright Bike (IMG_6025) or Recumbent Bike with red lever backrest (IMG_6028, IMG_6498).',
@@ -3030,6 +3065,7 @@ export const EXERCISES: Exercise[] = [
     isBodyweight: true,
     isCardio: true,
     posture: 'seated-row',
+    hasGeneratedImages: true,
     setup: {
       notes: 'Impulse IT7004 Stretch Trainer by the pool window pillar next to the stability balls (IMG_6024). Follow the 7-position placard on the upright.',
     },
@@ -3081,6 +3117,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '3-0-1-0',
     startingWeightKg: 80,
     posture: 'squat',
+    hasGeneratedImages: true,
     setup: {
       pulleyLevel: 'J-cups at mid-sternum height; safety spotter bars just below parallel squat depth',
       attachment: '20 kg Olympic Barbell + Plates + Collars',
@@ -3130,6 +3167,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '3-1-1-0',
     startingWeightKg: 65,
     posture: 'flat-press',
+    hasGeneratedImages: true,
     setup: {
       benchAngle: '0Ã‚Â° Competition Flat Bench in Power Rack with safety pins',
       attachment: '20 kg Olympic Barbell + Collars',
@@ -3177,6 +3215,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '3-1-1-0',
     startingWeightKg: 140,
     posture: 'squat',
+    hasGeneratedImages: true,
     setup: {
       seatHeight: 'Backrest low-to-mid incline; feet placed low-to-middle on sled at shoulder width',
       notes: 'Keep safety stop handles locked before loading plates.',
@@ -3226,6 +3265,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '3-1-1-1',
     startingWeightKg: 25,
     posture: 'biceps-curl',
+    hasGeneratedImages: true,
     setup: {
       seatHeight: 'Adjust seat so armpits sit snugly over top ridge of angled preacher pad',
       attachment: '10 kg Cambered EZ-Curl Bar + Plates',
@@ -3275,6 +3315,7 @@ export const EXERCISES: Exercise[] = [
     tempo: 'Explosive Hip Snap',
     startingWeightKg: 16,
     posture: 'hinge-rdl',
+    hasGeneratedImages: true,
     setup: {
       attachment: '16Ã¢â‚¬â€œ24 kg Kettlebell placed 30 cm ahead of feet for hike start',
     },
@@ -3322,6 +3363,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-1-1-1',
     startingWeightKg: 60,
     posture: 'seated-row',
+    hasGeneratedImages: true,
     setup: {
       seatHeight: 'Adjust seat so chest pad supports mid-sternum cleanly',
       attachment: 'Plate-loaded Hammer Strength / Iso-Lateral Row',
