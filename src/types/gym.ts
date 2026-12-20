@@ -81,6 +81,14 @@ export interface ExerciseAlternative {
   weightFactor: number;
 }
 
+export interface ExerciseVideoReference {
+  youtubeId: string;
+  title: string;
+  channel: string;
+  url: string;
+  keyTakeaway: string;
+}
+
 export type BiomechPosture =
   | 'incline-press'
   | 'flat-press'
@@ -130,6 +138,7 @@ export interface Exercise {
   alternatives: ExerciseAlternative[];
   hasGeneratedImages?: boolean;
   posture: BiomechPosture;
+  video?: ExerciseVideoReference;
 }
 
 export interface LoggedSet {

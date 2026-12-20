@@ -1,10 +1,14 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  ExternalLink,
+  Play,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   X,
+  Youtube,
 } from 'lucide-react';
 import { STATION_MAP } from '../data/equipmentInventory';
 import { MUSCLE_LABELS } from '../data/exercises';
@@ -20,6 +24,12 @@ export const ExerciseDetailDrawer: React.FC<ExerciseDetailDrawerProps> = ({
   exercise,
   onClose,
 }) => {
+  const [playInlineVideo, setPlayInlineVideo] = useState(false);
+
+  useEffect(() => {
+    setPlayInlineVideo(false);
+  }, [exercise?.id]);
+
   if (!exercise) return null;
   const station = STATION_MAP[exercise.stationId];
 
@@ -60,6 +70,71 @@ export const ExerciseDetailDrawer: React.FC<ExerciseDetailDrawerProps> = ({
         <div className="flex-1 space-y-4 overflow-y-auto p-4">
           {/* Dual-Panel Start -> Peak Visual */}
           <ExerciseVisual exercise={exercise} />
+
+          {/* Verified YouTube Form Video Reference */}
+          {exercise.video && (
+            <div className="overflow-hidden rounded-2xl border border-rose-500/30 bg-rose-950/15 p-3.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-300">
+                      <Youtube className="h-3 w-3" /> {exercise.video.channel}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                      <Sparkles className="h-2.5 w-2.5" /> Form Verified
+                    </span>
+                  </div>
+                  <h4 className="mt-1.5 text-xs font-extrabold leading-snug text-white">
+                    {exercise.video.title}
+                  </h4>
+                </div>
+                <a
+                  href={exercise.video.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-2.5 text-[11px] font-bold text-slate-200 hover:border-rose-400"
+                >
+                  YouTube <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+
+              <div className="mt-2 rounded-xl border border-slate-800/80 bg-slate-950/75 px-3 py-2 text-[11px] leading-relaxed text-slate-200">
+                <span className="font-bold text-amber-300">Key Form Takeaway:</span>{' '}
+                {exercise.video.keyTakeaway}
+              </div>
+
+              <div className="mt-2.5 overflow-hidden rounded-xl border border-slate-800 bg-black">
+                {playInlineVideo ? (
+                  <div className="aspect-video w-full">
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${exercise.video.youtubeId}?autoplay=1&rel=0`}
+                      title={exercise.video.title}
+                      className="h-full w-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPlayInlineVideo(true)}
+                    className="group relative flex aspect-video w-full items-center justify-center overflow-hidden bg-slate-950"
+                  >
+                    <img
+                      src={`https://i.ytimg.com/vi/${exercise.video.youtubeId}/hqdefault.jpg`}
+                      alt={exercise.video.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover opacity-80 transition group-hover:scale-105 group-hover:opacity-95"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                    <div className="relative z-10 flex items-center gap-2 rounded-full bg-rose-600 px-4 py-2 text-xs font-extrabold text-white shadow-lg transition group-hover:bg-rose-500">
+                      <Play className="h-4 w-4 fill-white" /> Watch Tutorial Inline
+                    </div>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Primary & Secondary Muscles */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3">

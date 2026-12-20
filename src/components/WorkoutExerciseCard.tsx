@@ -8,6 +8,7 @@ import {
   ChevronUp,
   Clock,
   Edit3,
+  ExternalLink,
   Eye,
   EyeOff,
   MessageSquarePlus,
@@ -18,6 +19,7 @@ import {
   ShieldAlert,
   SkipForward,
   Trash2,
+  Youtube,
 } from 'lucide-react';
 import { STATION_MAP, stepAvailableWeight } from '../data/equipmentInventory';
 import { MUSCLE_LABELS } from '../data/exercises';
@@ -700,6 +702,35 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
                   </li>
                 ))}
               </ol>
+              {exercise.video && (
+                <div className="rounded-xl border border-rose-500/30 bg-rose-950/15 p-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-rose-300">
+                      <Youtube className="h-3.5 w-3.5" /> {exercise.video.channel}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={onOpenFullGuide}
+                        className="rounded-lg bg-slate-800 px-2 py-1 text-[10px] font-bold text-cyan-300"
+                      >
+                        Watch Inline
+                      </button>
+                      <a
+                        href={exercise.video.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg bg-rose-600/80 px-2 py-1 text-[10px] font-bold text-white"
+                      >
+                        YouTube <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    </div>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-200">
+                    <strong className="text-amber-300">Form Key:</strong> {exercise.video.keyTakeaway}
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </div>

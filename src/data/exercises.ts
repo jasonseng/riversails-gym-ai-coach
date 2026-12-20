@@ -43,11 +43,11 @@ export const EXERCISES: Exercise[] = [
     hasGeneratedImages: true,
     posture: 'incline-press',
     setup: {
-      benchAngle: '30Ã‚Â° Incline (2nd notch on silver/brown or black bench)',
+      benchAngle: '30° Incline (2nd notch on silver/brown or black bench)',
       seatHeight: 'Seat pad tilted slightly up to prevent sliding forward',
       pulleyLevel: 'Smith hooks at chest reach; orange safety stops 1 notch below upper chest',
       attachment: 'BH Smith Bar (15 kg) + Rubber Olympic Plates',
-      notes: 'Roll bench centered under guide rail so bar touches 2Ã¢â‚¬â€œ3 cm below collarbones.',
+      notes: 'Roll bench centered under guide rail so bar touches 2–3 cm below collarbones.',
     },
     steps: [
       {
@@ -58,7 +58,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Rotate wrists to unhook the Smith bar, then lower with a controlled 3-second tempo straight down toward your upper sternum while keeping elbows tucked ~45Ã‚Â° from your torso.',
+          'Rotate wrists to unhook the Smith bar, then lower with a controlled 3-second tempo straight down toward your upper sternum while keeping elbows tucked ~45° from your torso.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -72,8 +72,8 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: [
-      'Setting the bench at 45Ã¢â‚¬â€œ60Ã‚Â° which shifts tension away from upper chest into front delts.',
-      'Flaring elbows out to 90Ã‚Â° and bouncing the bar off the collarbone.',
+      'Setting the bench at 45–60° which shifts tension away from upper chest into front delts.',
+      'Flaring elbows out to 90° and bouncing the bar off the collarbone.',
       'Placing the bench too far forward so the bar tracks over the neck.',
     ],
     safetyCues: [
@@ -97,6 +97,13 @@ export const EXERCISES: Exercise[] = [
         weightFactor: 0.22,
       },
     ],
+    video: {
+      youtubeId: '8urE8Z8AMQ4',
+      title: "Smith Machine Incline Press",
+      channel: "Renaissance Periodization",
+      url: "https://www.youtube.com/watch?v=8urE8Z8AMQ4",
+      keyTakeaway: "Set bench to 30° (not 45°) and align bar 2–3 cm below collarbones with a 1-second controlled pause off the chest.",
+    },
   },
   {
     id: 'life-fitness-chest-press',
@@ -127,12 +134,12 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Plant both feet flat, press hips and shoulder blades firmly into the backrest, and grip the handles with wrists straight and elbows angled ~45Ã‚Â° below shoulder height.',
+          'Plant both feet flat, press hips and shoulder blades firmly into the backrest, and grip the handles with wrists straight and elbows angled ~45° below shoulder height.',
       },
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower the handles back slowly over 2Ã¢â‚¬â€œ3 seconds until you feel a crisp stretch across the outer pectorals without letting the weight stack clang down.',
+          'Lower the handles back slowly over 2–3 seconds until you feel a crisp stretch across the outer pectorals without letting the weight stack clang down.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -171,6 +178,13 @@ export const EXERCISES: Exercise[] = [
         weightFactor: 0.3,
       },
     ],
+    video: {
+      youtubeId: 'xUm0BiZCWlQ',
+      title: "How To: Chest Press (Cybex)",
+      channel: "ScottHermanFitness",
+      url: "https://www.youtube.com/watch?v=xUm0BiZCWlQ",
+      keyTakeaway: "Align handles vertically with mid-chest, lock shoulder blades down into the pad, and avoid letting the stack rest between reps.",
+    },
   },
   {
     id: 'db-seated-shoulder-press',
@@ -192,16 +206,16 @@ export const EXERCISES: Exercise[] = [
     hasGeneratedImages: true,
     posture: 'overhead-press',
     setup: {
-      benchAngle: '75Ã¢â‚¬â€œ80Ã‚Â° High Incline (one notch below vertical 90Ã‚Â° for healthier shoulder mechanics)',
+      benchAngle: '75–80° High Incline (one notch below vertical 90° for healthier shoulder mechanics)',
       seatHeight: 'Seat angled slightly up to keep glutes locked back',
       attachment: 'Matched pair of Gymost / Aspire Dumbbells (logged weight = per hand)',
-      notes: 'Use knees to kick dumbbells cleanly up to shoulder height on heavier 16Ã¢â‚¬â€œ25 kg sets.',
+      notes: 'Use knees to kick dumbbells cleanly up to shoulder height on heavier 16–25 kg sets.',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Sit tall with lower back braced lightly against the pad, feet driven firmly into the floor, and hold dumbbells at ear level with elbows angled 30Ã‚Â° forward in the scapular plane.',
+          'Sit tall with lower back braced lightly against the pad, feet driven firmly into the floor, and hold dumbbells at ear level with elbows angled 30° forward in the scapular plane.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -220,12 +234,12 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: [
-      'Flaring elbows completely straight out to the sides (90Ã‚Â°), pinching the shoulder joint.',
+      'Flaring elbows completely straight out to the sides (90°), pinching the shoulder joint.',
       'Arching the lumbar spine aggressively off the bench to turn it into an incline chest press.',
       'Clanking the dumbbells together at the top and losing deltoid tension.',
     ],
     safetyCues: [
-      'Keep elbows angled ~30Ã‚Â° forward (scapular plane) throughout every rep.',
+      'Keep elbows angled ~30° forward (scapular plane) throughout every rep.',
       'Lower dumbbells onto your thighs first before setting them down on the floor.',
     ],
     alternatives: [
@@ -241,10 +255,17 @@ export const EXERCISES: Exercise[] = [
       },
       {
         exerciseId: 'db-lateral-raise',
-        reason: 'Isolates medial delts directly if heavy pressing dumbbells (16Ã¢â‚¬â€œ20 kg) are taken.',
+        reason: 'Isolates medial delts directly if heavy pressing dumbbells (16–20 kg) are taken.',
         weightFactor: 0.45,
       },
     ],
+    video: {
+      youtubeId: 'qEwKCR5JCog',
+      title: "How To: Dumbbell Shoulder Press",
+      channel: "ScottHermanFitness",
+      url: "https://www.youtube.com/watch?v=qEwKCR5JCog",
+      keyTakeaway: "Press in a 30° forward scapular plane rather than flaring elbows flat at 90°, stopping dumbbells just shy of clanking overhead.",
+    },
   },
   {
     id: 'cable-mid-chest-fly',
@@ -268,13 +289,13 @@ export const EXERCISES: Exercise[] = [
     setup: {
       pulleyLevel: 'BH Dual Columns set evenly to Mid Level 08 (shoulder/chest height)',
       attachment: 'Pair of Single D-Handles clipped to left & right pulleys',
-      notes: 'Step 1Ã¢â‚¬â€œ2 paces forward into a staggered split stance for continuous stretch tension.',
+      notes: 'Step 1–2 paces forward into a staggered split stance for continuous stretch tension.',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Take a solid staggered stance centered between the cable towers, lean torso forward ~10Ã‚Â°, lock your chest proud, and hold a slight fixed 15Ã‚Â° bend in both elbows.',
+          'Take a solid staggered stance centered between the cable towers, lean torso forward ~10°, lock your chest proud, and hold a slight fixed 15° bend in both elbows.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -318,6 +339,13 @@ export const EXERCISES: Exercise[] = [
         weightFactor: 0,
       },
     ],
+    video: {
+      youtubeId: 'JUDTGZh4rhg',
+      title: "STOP F*cking Up Cable Flys (PROPER FORM!)",
+      channel: "ATHLEAN-X™",
+      url: "https://www.youtube.com/watch?v=JUDTGZh4rhg",
+      keyTakeaway: "Keep a fixed ~15° elbow bend and focus on bringing your elbows/biceps together across your mid-sternum without letting shoulders roll forward.",
+    },
   },
   {
     id: 'cable-triceps-rope-pushdown',
@@ -351,7 +379,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Allow the rope to rise smoothly under 2-second control until forearms break just past 90Ã‚Â° (hands near mid-chest) while keeping elbows completely stationary.',
+          'Allow the rope to rise smoothly under 2-second control until forearms break just past 90° (hands near mid-chest) while keeping elbows completely stationary.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -390,6 +418,13 @@ export const EXERCISES: Exercise[] = [
         weightFactor: 0.55,
       },
     ],
+    video: {
+      youtubeId: '2-LAMcpzODU',
+      title: "How To: Tricep Pushdown (Life Fitness Cable)",
+      channel: "ScottHermanFitness",
+      url: "https://www.youtube.com/watch?v=2-LAMcpzODU",
+      keyTakeaway: "Pin upper arms rigidly beside ribs; push down and gently flare the rope at bottom lockout without leaning torso weight over the rope.",
+    },
   },
   {
     id: 'db-lateral-raise',
@@ -411,24 +446,24 @@ export const EXERCISES: Exercise[] = [
     hasGeneratedImages: true,
     posture: 'lateral-raise',
     setup: {
-      attachment: 'Aspire 1Ã¢â‚¬â€œ10 kg Tower (1 kg micro-jumps!) or Gymost 12 kg pair',
-      notes: 'Use the Aspire vertical tower for exact 1 kg progression (e.g., 6 Ã¢â€ â€™ 7 Ã¢â€ â€™ 8 Ã¢â€ â€™ 9 kg).',
+      attachment: 'Aspire 1–10 kg Tower (1 kg micro-jumps!) or Gymost 12 kg pair',
+      notes: 'Use the Aspire vertical tower for exact 1 kg progression (e.g., 6 → 7 → 8 → 9 kg).',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Stand tall with feet hip-width, slight 10Ã‚Â° forward hip hinge, dumbbells resting slightly in front of thighs, and a soft fixed bend in your elbows.',
+          'Stand tall with feet hip-width, slight 10° forward hip hinge, dumbbells resting slightly in front of thighs, and a soft fixed bend in your elbows.',
       },
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower the dumbbells slowly over 2Ã¢â‚¬â€œ3 seconds against gravity, stopping just before hands touch your legs to maintain continuous side-delt tension.',
+          'Lower the dumbbells slowly over 2–3 seconds against gravity, stopping just before hands touch your legs to maintain continuous side-delt tension.',
       },
       {
         phase: 'Concentric (Drive)',
         instruction:
-          'Sweep arms out and slightly forward (20Ã¢â‚¬â€œ30Ã‚Â° scapular plane) by thinking "push walls away" until elbows reach shoulder height; pause briefly without shrugging.',
+          'Sweep arms out and slightly forward (20–30° scapular plane) by thinking "push walls away" until elbows reach shoulder height; pause briefly without shrugging.',
       },
       {
         phase: 'Breathe & Reset',
@@ -455,6 +490,13 @@ export const EXERCISES: Exercise[] = [
         weightFactor: 1.8,
       },
     ],
+    video: {
+      youtubeId: '3VcKaXpzqRo',
+      title: "How To: Dumbbell Side Lateral Raise",
+      channel: "ScottHermanFitness",
+      url: "https://www.youtube.com/watch?v=3VcKaXpzqRo",
+      keyTakeaway: "Lead outward in the scapular plane (~25° forward) pushing dumbbells toward the side walls rather than shrugging traps upward.",
+    },
   },
   {
     id: 'life-fitness-incline-press',
@@ -475,7 +517,7 @@ export const EXERCISES: Exercise[] = [
     posture: 'seated-machine-press',
     hasGeneratedImages: true,
     setup: {
-      seatHeight: 'Seat lowered 1Ã¢â‚¬â€œ2 notches from Flat so handles track across upper pecs',
+      seatHeight: 'Seat lowered 1–2 notches from Flat so handles track across upper pecs',
       pulleyLevel: 'Yellow cam arm locked in Position 2 (Incline Press)',
       benchAngle: 'Backrest reclined slightly to Position 2',
     },
@@ -488,7 +530,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Control the handles back toward upper chest height over 2Ã¢â‚¬â€œ3 seconds until elbows reach just behind torso line without resting the stack.',
+          'Control the handles back toward upper chest height over 2–3 seconds until elbows reach just behind torso line without resting the stack.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -508,6 +550,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'db-incline-bench-press', reason: 'Free-weight upper chest press on adjustable bench.', weightFactor: 0.45 },
       { exerciseId: 'cable-low-to-high-fly', reason: 'Constant-tension upper chest isolation on dual cables.', weightFactor: 0.25 },
     ],
+    video: {
+      youtubeId: 'uahrofh7X1c',
+      title: "How to Incline Machine Press Correctly",
+      channel: "TylerPath",
+      url: "https://www.youtube.com/watch?v=uahrofh7X1c",
+      keyTakeaway: "Lock yellow cam pin in Position 2, lower until elbows sit just behind torso line, and keep glutes anchored flat on the seat.",
+    },
   },
   {
     id: 'life-fitness-shoulder-press',
@@ -558,6 +607,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'db-seated-shoulder-press', reason: 'Natural scapular-plane overhead press with dumbbells.', weightFactor: 0.45 },
       { exerciseId: 'landmine-half-kneeling-press', reason: 'Shoulder-friendly angled press on the BH Rack landmine.', weightFactor: 0.55 },
     ],
+    video: {
+      youtubeId: 'GcY6TZxfS0k',
+      title: "How To Use The Shoulder Press Machine",
+      channel: "PureGym",
+      url: "https://www.youtube.com/watch?v=GcY6TZxfS0k",
+      keyTakeaway: "Set seat so handles start at ear/chin level and use the neutral-grip handles if shoulders feel tight overhead.",
+    },
   },
   {
     id: 'smith-flat-bench-press',
@@ -578,7 +634,7 @@ export const EXERCISES: Exercise[] = [
     hasGeneratedImages: true,
     posture: 'flat-press',
     setup: {
-      benchAngle: '0Ã‚Â° Flat Bench centered beneath BH Smith guide rail',
+      benchAngle: '0° Flat Bench centered beneath BH Smith guide rail',
       pulleyLevel: 'Orange safety stops set 1 notch below lower-chest touch point',
       attachment: 'BH Smith Bar (15 kg) + Rubber Olympic Plates',
     },
@@ -591,7 +647,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Unlatch the bar and lower under a strict 3-second tempo to touch the chest lightly with elbows tucked ~45Ã‚Â°.',
+          'Unlatch the bar and lower under a strict 3-second tempo to touch the chest lightly with elbows tucked ~45°.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -610,6 +666,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'db-flat-bench-press', reason: 'Free-weight flat press for fuller adduction arc.', weightFactor: 0.36 },
       { exerciseId: 'cable-chest-press', reason: 'Standing cable press for joint-friendly chest volume.', weightFactor: 0.25 },
     ],
+    video: {
+      youtubeId: '4Y2ZdHCOXok',
+      title: "How to PROPERLY Bench Press for Growth (5 Easy Steps)",
+      channel: "Jeremy Ethier",
+      url: "https://www.youtube.com/watch?v=4Y2ZdHCOXok",
+      keyTakeaway: "Keep forearms vertical under the fixed vertical rail so the bar touches the lower-to-mid sternum cleanly without rolling shoulders.",
+    },
   },
   {
     id: 'db-incline-bench-press',
@@ -631,14 +694,14 @@ export const EXERCISES: Exercise[] = [
     posture: 'incline-press',
     hasGeneratedImages: true,
     setup: {
-      benchAngle: '30Ã‚Â° Low Incline on Adjustable Bench',
+      benchAngle: '30° Low Incline on Adjustable Bench',
       attachment: 'Matched Gymost Dumbbells (logged weight = per hand)',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Kick dumbbells up from thighs as you lie back onto the 30Ã‚Â° bench; lock shoulder blades down and back, feet planted solid, bells angled slightly inward at ~30Ã‚Â°.',
+          'Kick dumbbells up from thighs as you lie back onto the 30° bench; lock shoulder blades down and back, feet planted solid, bells angled slightly inward at ~30°.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -655,13 +718,20 @@ export const EXERCISES: Exercise[] = [
         instruction: 'Inhale into the bottom stretch, exhale cleanly through the top half of the press.',
       },
     ],
-    commonMistakes: ['Flaring elbows out 90Ã‚Â° and dropping bells too wide.', 'Using too steep a 45Ã‚Â°+ angle.'],
+    commonMistakes: ['Flaring elbows out 90° and dropping bells too wide.', 'Using too steep a 45°+ angle.'],
     safetyCues: ['Bring knees up to meet the dumbbells as you sit up after your final rep.'],
     alternatives: [
-      { exerciseId: 'smith-incline-bench-press', reason: 'Guided heavy incline press when 16Ã¢â‚¬â€œ25 kg DBs are occupied.', weightFactor: 2.5 },
+      { exerciseId: 'smith-incline-bench-press', reason: 'Guided heavy incline press when 16–25 kg DBs are occupied.', weightFactor: 2.5 },
       { exerciseId: 'life-fitness-incline-press', reason: 'Quick selectorized incline press on Optima.', weightFactor: 2.1 },
       { exerciseId: 'cable-low-to-high-fly', reason: 'Upper-chest constant-tension cable alternative.', weightFactor: 0.6 },
     ],
+    video: {
+      youtubeId: '0f6-uCUKqgA',
+      title: "Incline Dumbbell Press BETTER | Targeting The Muscle Series",
+      channel: "Renaissance Periodization",
+      url: "https://www.youtube.com/watch?v=0f6-uCUKqgA",
+      keyTakeaway: "Tuck elbows slightly (~45°), sink deep into a controlled 3-second chest stretch at 30°, and drive bells smoothly inward overhead.",
+    },
   },
   {
     id: 'db-flat-bench-press',
@@ -683,8 +753,8 @@ export const EXERCISES: Exercise[] = [
     posture: 'flat-press',
     hasGeneratedImages: true,
     setup: {
-      benchAngle: '0Ã‚Â° Flat Adjustable Bench',
-      attachment: 'Gymost Dumbbells (12Ã¢â‚¬â€œ30 kg pairs, logged per hand)',
+      benchAngle: '0° Flat Adjustable Bench',
+      attachment: 'Gymost Dumbbells (12–30 kg pairs, logged per hand)',
     },
     steps: [
       {
@@ -695,7 +765,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower slowly over 3 seconds with elbows tucked ~45Ã‚Â°, sinking slightly below chest level for an active pectoral stretch.',
+          'Lower slowly over 3 seconds with elbows tucked ~45°, sinking slightly below chest level for an active pectoral stretch.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -708,12 +778,19 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Bouncing bells off the bottom or twisting wrists inward.', 'Letting feet float off the ground.'],
-    safetyCues: ['When training near 25Ã¢â‚¬â€œ30 kg pairs, keep control on the sit-up dismount rather than dropping bells sideways.'],
+    safetyCues: ['When training near 25–30 kg pairs, keep control on the sit-up dismount rather than dropping bells sideways.'],
     alternatives: [
       { exerciseId: 'life-fitness-chest-press', reason: 'Selectorized press when benches or heavy DBs are occupied.', weightFactor: 2.2 },
       { exerciseId: 'smith-flat-bench-press', reason: 'Guided flat barbell press with 5 kg loading steps.', weightFactor: 2.6 },
       { exerciseId: 'cable-chest-press', reason: 'Standing dual-cable press with zero shoulder torque.', weightFactor: 0.7 },
     ],
+    video: {
+      youtubeId: 'QsYre__-aro',
+      title: "STOP Doing Dumbbell Press Like This (5 Mistakes Slowing Your Chest Gains)",
+      channel: "Jeremy Ethier",
+      url: "https://www.youtube.com/watch?v=QsYre__-aro",
+      keyTakeaway: "Retract shoulder blades before lowering, keep elbows tucked ~45° to avoid shoulder impingement, and keep wrists stacked straight.",
+    },
   },
   {
     id: 'cable-chest-press',
@@ -747,7 +824,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Bend elbows at ~45Ã‚Â° and allow handles to glide back beside your outer chest for a crisp stretch without letting shoulders roll forward.',
+          'Bend elbows at ~45° and allow handles to glide back beside your outer chest for a crisp stretch without letting shoulders roll forward.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -760,11 +837,18 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Letting the cable rub harshly across the upper arm.', 'Leaning too far forward with rounded shoulders.'],
-    safetyCues: ['Step back cleanly after finishing so weight stacks donÃ¢â‚¬â„¢t slam.'],
+    safetyCues: ['Step back cleanly after finishing so weight stacks don’t slam.'],
     alternatives: [
       { exerciseId: 'life-fitness-chest-press', reason: 'Seated stability for heavier chest loading.', weightFactor: 3.0 },
       { exerciseId: 'db-flat-bench-press', reason: 'Classic flat dumbbell press.', weightFactor: 1.4 },
     ],
+    video: {
+      youtubeId: 'sh92B-_2O48',
+      title: "How To Do A Cable Chest Press",
+      channel: "PureGym",
+      url: "https://www.youtube.com/watch?v=sh92B-_2O48",
+      keyTakeaway: "Take a staggered athletic stance, position cables right beneath forearms, and finish with a converging squeeze in front of your sternum.",
+    },
   },
   {
     id: 'cable-low-to-high-fly',
@@ -816,6 +900,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'cable-mid-chest-fly', reason: 'Mid-pulley horizontal chest fly.', weightFactor: 1.2 },
       { exerciseId: 'db-incline-chest-fly', reason: 'Adjustable bench + dumbbell alternative.', weightFactor: 1.1 },
     ],
+    video: {
+      youtubeId: '-EIhKMDSjBY',
+      title: "The Best Way To Isolate The Chest For Growth (Upper Chest Focus)",
+      channel: "Jeff Nippard",
+      url: "https://www.youtube.com/watch?v=-EIhKMDSjBY",
+      keyTakeaway: "Scoop upward from hip level along the natural angle of upper clavicular chest fibers until wrists meet near chin height.",
+    },
   },
   {
     id: 'db-incline-chest-fly',
@@ -837,14 +928,14 @@ export const EXERCISES: Exercise[] = [
     posture: 'incline-press',
     hasGeneratedImages: true,
     setup: {
-      benchAngle: '30Ã‚Â° Incline Bench',
-      attachment: 'Aspire 6Ã¢â‚¬â€œ10 kg or Gymost 12Ã¢â‚¬â€œ14 kg Dumbbells (per hand)',
+      benchAngle: '30° Incline Bench',
+      attachment: 'Aspire 6–10 kg or Gymost 12–14 kg Dumbbells (per hand)',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Lie on a 30Ã‚Â° bench with bells held above upper chest, palms facing each other, shoulder blades pinched back, and a soft 20Ã‚Â° elbow bend.',
+          'Lie on a 30° bench with bells held above upper chest, palms facing each other, shoulder blades pinched back, and a soft 20° elbow bend.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -867,6 +958,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'cable-mid-chest-fly', reason: 'Maintains peak tension all the way to the midline squeeze.', weightFactor: 1.0 },
       { exerciseId: 'cable-low-to-high-fly', reason: 'Upper-chest constant-tension cable swap.', weightFactor: 0.8 },
     ],
+    video: {
+      youtubeId: '6rr5p1jCZC4',
+      title: "Stop Doing Chest Flys - I'm Begging You!!",
+      channel: "ATHLEAN-X™",
+      url: "https://www.youtube.com/watch?v=6rr5p1jCZC4",
+      keyTakeaway: "Focus purely on widening your elbow arc on the descent with fixed slight bend, and stop ~15 cm apart at the top so tension stays on pecs.",
+    },
   },
   {
     id: 'cable-lateral-raise',
@@ -888,7 +986,7 @@ export const EXERCISES: Exercise[] = [
     posture: 'lateral-raise',
     hasGeneratedImages: true,
     setup: {
-      pulleyLevel: 'BH Single Column Level 13Ã¢â‚¬â€œ14 (wrist/mid-thigh height for peak stretch tension)',
+      pulleyLevel: 'BH Single Column Level 13–14 (wrist/mid-thigh height for peak stretch tension)',
       attachment: 'Single D-Handle (or ankle cuff around wrist)',
     },
     steps: [
@@ -900,7 +998,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Control the arm smoothly back across the front of your hip over 2Ã¢â‚¬â€œ3 seconds without letting the stack rest.',
+          'Control the arm smoothly back across the front of your hip over 2–3 seconds without letting the stack rest.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -915,8 +1013,15 @@ export const EXERCISES: Exercise[] = [
     commonMistakes: ['Setting pulley at absolute bottom when wrist height gives better biomechanical resistance profile.', 'Using body lean momentum.'],
     safetyCues: ['Keep neck long and shoulder depressed away from ear.'],
     alternatives: [
-      { exerciseId: 'db-lateral-raise', reason: 'Bilateral free-weight swap using Aspire 1Ã¢â‚¬â€œ10 kg tower.', weightFactor: 1.3 },
+      { exerciseId: 'db-lateral-raise', reason: 'Bilateral free-weight swap using Aspire 1–10 kg tower.', weightFactor: 1.3 },
     ],
+    video: {
+      youtubeId: 'f_OGBg2KxgY',
+      title: "Stop Messing Up Lateral Raises (Easy Fix)",
+      channel: "Jeff Nippard",
+      url: "https://www.youtube.com/watch?v=f_OGBg2KxgY",
+      keyTakeaway: "Set the pulley at wrist/mid-thigh height so peak resistance aligns with the stretched bottom-to-mid range of the side delt.",
+    },
   },
   {
     id: 'cable-vbar-pushdown',
@@ -949,7 +1054,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Control the bar upward until forearms reach ~110Ã‚Â° flexion without letting elbows flare or lift forward.',
+          'Control the bar upward until forearms reach ~110° flexion without letting elbows flare or lift forward.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -967,6 +1072,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'cable-triceps-rope-pushdown', reason: 'Extra range of motion spreading rope ends apart.', weightFactor: 0.85 },
       { exerciseId: 'cable-overhead-rope-extension', reason: 'Maximizes triceps long-head hypertrophy via overhead stretch.', weightFactor: 0.8 },
     ],
+    video: {
+      youtubeId: '7R88yqmcGrw',
+      title: "Which Triceps Pushdown is Best for Your Triceps (IT MATTERS!!)",
+      channel: "ATHLEAN-X™",
+      url: "https://www.youtube.com/watch?v=7R88yqmcGrw",
+      keyTakeaway: "Keep wrists neutral and upper arms frozen vertically against ribs; stop upward travel just past 90° elbow flexion.",
+    },
   },
   {
     id: 'cable-overhead-rope-extension',
@@ -994,7 +1106,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Face away from the column in a staggered lunge stance, bring rope handles overhead behind your head, brace abs tight, and point elbows forward-upward at ~45Ã‚Â°.',
+          'Face away from the column in a staggered lunge stance, bring rope handles overhead behind your head, brace abs tight, and point elbows forward-upward at ~45°.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -1017,6 +1129,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'cable-triceps-rope-pushdown', reason: 'Elbow-friendly high-pulley pushdown.', weightFactor: 1.15 },
       { exerciseId: 'db-lying-skullcrusher', reason: 'Free-weight long-head triceps builder on flat bench.', weightFactor: 0.7 },
     ],
+    video: {
+      youtubeId: '1u18yJELsh0',
+      title: "Cable Overhead Triceps Extension",
+      channel: "Renaissance Periodization",
+      url: "https://www.youtube.com/watch?v=1u18yJELsh0",
+      keyTakeaway: "Keep elbows pointed forward-upward at ~45° and stretch deeply behind your neck to bias the long head of the triceps.",
+    },
   },
   {
     id: 'db-lying-skullcrusher',
@@ -1038,14 +1157,14 @@ export const EXERCISES: Exercise[] = [
     posture: 'triceps-overhead',
     hasGeneratedImages: true,
     setup: {
-      benchAngle: '0Ã‚Â° Flat Bench',
-      attachment: 'Aspire 6Ã¢â‚¬â€œ10 kg or Gymost 12 kg Dumbbells (per hand)',
+      benchAngle: '0° Flat Bench',
+      attachment: 'Aspire 6–10 kg or Gymost 12 kg Dumbbells (per hand)',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Lie flat with dumbbells pressed overhead using a neutral grip (palms facing each other), then angle upper arms ~15Ã‚Â° back behind vertical so tension stays on triceps.',
+          'Lie flat with dumbbells pressed overhead using a neutral grip (palms facing each other), then angle upper arms ~15° back behind vertical so tension stays on triceps.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -1062,12 +1181,19 @@ export const EXERCISES: Exercise[] = [
         instruction: 'Inhale on the controlled stretch, exhale cleanly through elbow lockout.',
       },
     ],
-    commonMistakes: ['Pointing upper arms straight vertical (90Ã‚Â°), killing tension at lockout.', 'Flaring elbows wide.'],
+    commonMistakes: ['Pointing upper arms straight vertical (90°), killing tension at lockout.', 'Flaring elbows wide.'],
     safetyCues: ['Lower bells beside your ears rather than directly over your forehead.'],
     alternatives: [
       { exerciseId: 'cable-overhead-rope-extension', reason: 'Constant cable tension for triceps long head.', weightFactor: 1.5 },
       { exerciseId: 'cable-triceps-rope-pushdown', reason: 'Fast setup triceps isolation on BH High Pulley.', weightFactor: 1.8 },
     ],
+    video: {
+      youtubeId: 'VP9Qp72zZ_c',
+      title: "How to Do SKULLCRUSHERS with Dumbbells for BIG Triceps (ADVANCED)",
+      channel: "Mind Pump TV",
+      url: "https://www.youtube.com/watch?v=VP9Qp72zZ_c",
+      keyTakeaway: "Angle upper arms ~15° back behind vertical throughout the set so triceps tension stays high even at top lockout.",
+    },
   },
   {
     id: 'rack-chest-dips',
@@ -1096,12 +1222,12 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Mount dip handles firmly, press to straight arms with shoulders depressed away from ears, cross ankles behind you, and lean torso forward ~20Ã‚Â°.',
+          'Mount dip handles firmly, press to straight arms with shoulders depressed away from ears, cross ankles behind you, and lean torso forward ~20°.',
       },
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower under strict 3-second control until shoulders reach elbow level (90Ã‚Â° bend), keeping elbows angled slightly outward for chest emphasis.',
+          'Lower under strict 3-second control until shoulders reach elbow level (90° bend), keeping elbows angled slightly outward for chest emphasis.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1119,6 +1245,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'life-fitness-chest-press', reason: 'Joint-friendly chest & triceps press.', weightFactor: 0 },
       { exerciseId: 'cable-mid-chest-fly', reason: 'High-tension chest isolation.', weightFactor: 0 },
     ],
+    video: {
+      youtubeId: 'yN6Q1UI_xkE',
+      title: "How To Do Dips For A Bigger Chest and Shoulders (Fix Mistakes!)",
+      channel: "Jeff Nippard",
+      url: "https://www.youtube.com/watch?v=yN6Q1UI_xkE",
+      keyTakeaway: "Lean torso forward ~20° with shoulders pushed down away from ears; stop around 90° elbow flexion to protect the front shoulder capsule.",
+    },
   },
   {
     id: 'landmine-half-kneeling-press',
@@ -1151,7 +1284,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower the sleeve cleanly back to the front of your shoulder with elbow tucked ~45Ã‚Â°.',
+          'Lower the sleeve cleanly back to the front of your shoulder with elbow tucked ~45°.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1169,6 +1302,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'db-seated-shoulder-press', reason: 'Bilateral seated dumbbell overhead press.', weightFactor: 0.9 },
       { exerciseId: 'life-fitness-shoulder-press', reason: 'Guided machine overhead press.', weightFactor: 1.8 },
     ],
+    video: {
+      youtubeId: 'gH7PDepHNck',
+      title: "This Landmine Press Tutorial Is GOLD!🤩",
+      channel: "Squat University",
+      url: "https://www.youtube.com/watch?v=gH7PDepHNck",
+      keyTakeaway: "Squeeze glute of the kneeling leg and brace abs flat while finishing the angled press with an upward shoulder reach.",
+    },
   },
 
   // =========================================================================
@@ -1201,12 +1341,12 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Lock knees tightly beneath the thigh pad, take an overhand grip slightly wider than shoulders, lift your chest proudly, and lean back ~10Ã¢â‚¬â€œ15Ã‚Â°.',
+          'Lock knees tightly beneath the thigh pad, take an overhand grip slightly wider than shoulders, lift your chest proudly, and lean back ~10–15°.',
       },
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Allow the bar to glide upward under 2Ã¢â‚¬â€œ3 second control until arms fully lengthen and lats stretch overhead without letting the stack clank.',
+          'Allow the bar to glide upward under 2–3 second control until arms fully lengthen and lats stretch overhead without letting the stack clank.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1229,6 +1369,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'cable-straight-arm-pulldown', reason: 'Pure lat isolation on BH High Pulley if Life Fitness station is occupied.', weightFactor: 0.35 },
       { exerciseId: 'cable-kneeling-lat-pulldown', reason: 'Unilateral/bilateral lat pulldown on BH Dual Cables.', weightFactor: 0.45 },
     ],
+    video: {
+      youtubeId: 'hnSqbBk15tw',
+      title: "Stop Messing Up Your Lat Pulldowns",
+      channel: "Jeff Nippard",
+      url: "https://www.youtube.com/watch?v=hnSqbBk15tw",
+      keyTakeaway: "Initiate every rep by depressing your shoulder blades before bending elbows, driving elbows smoothly down toward your front pockets.",
+    },
   },
   {
     id: 'life-fitness-seated-row',
@@ -1262,7 +1409,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Control the handle forward over 2Ã¢â‚¬â€œ3 seconds letting shoulder blades wrap smoothly around your ribcage without rounding your lower back.',
+          'Control the handle forward over 2–3 seconds letting shoulder blades wrap smoothly around your ribcage without rounding your lower back.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1280,10 +1427,17 @@ export const EXERCISES: Exercise[] = [
     ],
     safetyCues: ['Brace abs continuously so lower back stays locked neutral.'],
     alternatives: [
-      { exerciseId: 'db-chest-supported-row', reason: 'Zero lower-back fatigue horizontal row using 30Ã‚Â° bench + dumbbells.', weightFactor: 0.35 },
+      { exerciseId: 'db-chest-supported-row', reason: 'Zero lower-back fatigue horizontal row using 30° bench + dumbbells.', weightFactor: 0.35 },
       { exerciseId: 'cable-single-arm-row', reason: 'Unilateral horizontal pull on BH Mid-Pulley (Level 09).', weightFactor: 0.35 },
       { exerciseId: 'smith-inverted-row', reason: 'Bodyweight horizontal pull on BH Smith bar.', weightFactor: 0 },
     ],
+    video: {
+      youtubeId: 'GZbfZ033f74',
+      title: "How To: Seated Low Row (LF Cable)",
+      channel: "ScottHermanFitness",
+      url: "https://www.youtube.com/watch?v=GZbfZ033f74",
+      keyTakeaway: "Let lats round slightly forward under full control for a deep mid-back stretch, then drive elbows back without rocking torso.",
+    },
   },
   {
     id: 'db-chest-supported-row',
@@ -1305,24 +1459,24 @@ export const EXERCISES: Exercise[] = [
     posture: 'seated-row',
     hasGeneratedImages: true,
     setup: {
-      benchAngle: '30Ã‚Â° Incline Adjustable Bench (chest lying prone against backrest)',
-      attachment: 'Matched Gymost Dumbbells (12Ã¢â‚¬â€œ25 kg, logged per hand)',
+      benchAngle: '30° Incline Adjustable Bench (chest lying prone against backrest)',
+      attachment: 'Matched Gymost Dumbbells (12–25 kg, logged per hand)',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Lie chest-down on the 30Ã‚Â° incline bench with chin just clearing the top edge, toes planted firmly on floor, and dumbbells hanging straight down at armÃ¢â‚¬â„¢s length.',
+          'Lie chest-down on the 30° incline bench with chin just clearing the top edge, toes planted firmly on floor, and dumbbells hanging straight down at arm’s length.',
       },
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower dumbbells slowly over 2Ã¢â‚¬â€œ3 seconds letting shoulder blades protract gently into a full upper-back stretch.',
+          'Lower dumbbells slowly over 2–3 seconds letting shoulder blades protract gently into a full upper-back stretch.',
       },
       {
         phase: 'Concentric (Drive)',
         instruction:
-          'Row elbows back and slightly wide toward your hips (or 45Ã‚Â° for rhomboids/traps), squeezing shoulder blades together for 1 full second while keeping chest glued to the pad.',
+          'Row elbows back and slightly wide toward your hips (or 45° for rhomboids/traps), squeezing shoulder blades together for 1 full second while keeping chest glued to the pad.',
       },
       {
         phase: 'Breathe & Reset',
@@ -1333,9 +1487,16 @@ export const EXERCISES: Exercise[] = [
     safetyCues: ['Eliminates spinal shear Ã¢â‚¬â€ ideal after heavy squats or RDLs.'],
     alternatives: [
       { exerciseId: 'life-fitness-seated-row', reason: 'Selectorized seated row on Optima.', weightFactor: 2.8 },
-      { exerciseId: 'db-one-arm-row', reason: 'Heavy unilateral bench-supported row using 20Ã¢â‚¬â€œ30 kg DBs.', weightFactor: 1.25 },
+      { exerciseId: 'db-one-arm-row', reason: 'Heavy unilateral bench-supported row using 20–30 kg DBs.', weightFactor: 1.25 },
       { exerciseId: 'cable-single-arm-row', reason: 'Constant-tension cable row on BH Functional Trainer.', weightFactor: 1.0 },
     ],
+    video: {
+      youtubeId: 'tZUYS7X50so',
+      title: "Incline Dumbbell Row",
+      channel: "Renaissance Periodization",
+      url: "https://www.youtube.com/watch?v=tZUYS7X50so",
+      keyTakeaway: "Keep chest glued to the 30° bench pad and pull dumbbells back in an arc toward hips rather than vertical toward armpits.",
+    },
   },
   {
     id: 'db-one-arm-row',
@@ -1357,8 +1518,8 @@ export const EXERCISES: Exercise[] = [
     posture: 'seated-row',
     hasGeneratedImages: true,
     setup: {
-      benchAngle: '0Ã‚Â° Flat Bench (hand & knee supported, or tripod stance with hand on incline bench)',
-      attachment: 'Gymost Heavy Dumbbell (16Ã¢â‚¬â€œ30 kg)',
+      benchAngle: '0° Flat Bench (hand & knee supported, or tripod stance with hand on incline bench)',
+      attachment: 'Gymost Heavy Dumbbell (16–30 kg)',
     },
     steps: [
       {
@@ -1388,6 +1549,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'db-chest-supported-row', reason: 'Bilateral strict row with zero torso rotation.', weightFactor: 0.75 },
       { exerciseId: 'life-fitness-seated-row', reason: 'Heavy bilateral seated row.', weightFactor: 2.3 },
     ],
+    video: {
+      youtubeId: 'DMo3HJoawrU',
+      title: "Single Arm Supported Dumbbell Row",
+      channel: "Renaissance Periodization",
+      url: "https://www.youtube.com/watch?v=DMo3HJoawrU",
+      keyTakeaway: "Pull dumbbell toward your hip pocket (\"mowing the lawn\" backward arc) instead of shrugging it straight up toward your chest.",
+    },
   },
   {
     id: 'cable-face-pull',
@@ -1408,7 +1576,7 @@ export const EXERCISES: Exercise[] = [
     hasGeneratedImages: true,
     posture: 'face-pull',
     setup: {
-      pulleyLevel: 'BH Column set to Upper-Chest / Forehead Height (Level 03Ã¢â‚¬â€œ04)',
+      pulleyLevel: 'BH Column set to Upper-Chest / Forehead Height (Level 03–04)',
       attachment: 'Double-Ended Triceps Rope (thumbs pointing back toward you)',
     },
     steps: [
@@ -1437,6 +1605,13 @@ export const EXERCISES: Exercise[] = [
     alternatives: [
       { exerciseId: 'db-rear-delt-fly', reason: 'Chest-supported bench rear delt isolation when cables are busy.', weightFactor: 0.5 },
     ],
+    video: {
+      youtubeId: 'ljgqer1ZpXg',
+      title: "STOP F*cking Up Face Pulls (PROPER FORM!)",
+      channel: "ATHLEAN-X™",
+      url: "https://www.youtube.com/watch?v=ljgqer1ZpXg",
+      keyTakeaway: "Grip thumbs pointing toward your face/back and pull high toward forehead while externally rotating knuckles back (double-biceps finish).",
+    },
   },
   {
     id: 'cable-straight-arm-pulldown',
@@ -1464,12 +1639,12 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Stand two steps back, hinge hips back ~25Ã¢â‚¬â€œ30Ã‚Â° with flat spine, keep arms long with a tiny soft elbow lock, and feel lats stretch overhead.',
+          'Stand two steps back, hinge hips back ~25–30° with flat spine, keep arms long with a tiny soft elbow lock, and feel lats stretch overhead.',
       },
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Raise the bar smoothly overhead over 2Ã¢â‚¬â€œ3 seconds until hands reach head height without letting ribs flare upward.',
+          'Raise the bar smoothly overhead over 2–3 seconds until hands reach head height without letting ribs flare upward.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1487,6 +1662,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'life-fitness-lat-pulldown', reason: 'Heavy compound vertical pull on Optima.', weightFactor: 2.8 },
       { exerciseId: 'cable-kneeling-lat-pulldown', reason: 'Kneeling pulldown right on the BH Dual Cables.', weightFactor: 1.2 },
     ],
+    video: {
+      youtubeId: 'G9uNaXGTJ4w',
+      title: "Straight Arm Pulldown",
+      channel: "Renaissance Periodization",
+      url: "https://www.youtube.com/watch?v=G9uNaXGTJ4w",
+      keyTakeaway: "Hinge ~25° at hips and sweep nearly straight arms down in an arc solely through shoulder extension, stopping at front thighs.",
+    },
   },
   {
     id: 'cable-kneeling-lat-pulldown',
@@ -1521,7 +1703,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Extend arms smoothly upward over 2Ã¢â‚¬â€œ3 seconds without letting hips drop back onto heels.',
+          'Extend arms smoothly upward over 2–3 seconds without letting hips drop back onto heels.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1539,6 +1721,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'life-fitness-lat-pulldown', reason: 'Seated thigh-locked heavy lat pulldown.', weightFactor: 3.0 },
       { exerciseId: 'rack-pull-ups', reason: 'Bodyweight vertical pull overhead on the same rack.', weightFactor: 0 },
     ],
+    video: {
+      youtubeId: 'VIJPZ8m0EDM',
+      title: "How To Do Kneeling Lat Pulldowns",
+      channel: "PureGym",
+      url: "https://www.youtube.com/watch?v=VIJPZ8m0EDM",
+      keyTakeaway: "Kneel tall with square pelvis so gravity resists shoulder swing and elbows drive cleanly down alongside your torso.",
+    },
   },
   {
     id: 'cable-single-arm-row',
@@ -1560,7 +1749,7 @@ export const EXERCISES: Exercise[] = [
     posture: 'seated-row',
     hasGeneratedImages: true,
     setup: {
-      pulleyLevel: 'BH Single Column Level 09Ã¢â‚¬â€œ10 (lower-chest / rib height)',
+      pulleyLevel: 'BH Single Column Level 09–10 (lower-chest / rib height)',
       attachment: 'Single D-Handle',
     },
     steps: [
@@ -1590,6 +1779,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'life-fitness-seated-row', reason: 'Bilateral heavy seated row.', weightFactor: 3.0 },
       { exerciseId: 'db-one-arm-row', reason: 'Free-weight heavy dumbbell row.', weightFactor: 1.3 },
     ],
+    video: {
+      youtubeId: 'Qn_mHGObb8E',
+      title: "Which leg should be in front on a single arm cable row?",
+      channel: "TylerPath",
+      url: "https://www.youtube.com/watch?v=Qn_mHGObb8E",
+      keyTakeaway: "Step back with the cable-side leg, allow full scapular protraction on the stretch, and row tight to your hip with zero torso twist.",
+    },
   },
   {
     id: 'rack-pull-ups',
@@ -1641,6 +1837,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'life-fitness-lat-pulldown', reason: 'Scalable vertical pull when fatiguing below 6 reps.', weightFactor: 0 },
       { exerciseId: 'cable-kneeling-lat-pulldown', reason: 'Smooth dual-cable vertical pull.', weightFactor: 0 },
     ],
+    video: {
+      youtubeId: 'Hdc7Mw6BIEE',
+      title: "The Best Way To Do Pull Ups For A Wide Back (Optimal Training Technique)",
+      channel: "Jeff Nippard",
+      url: "https://www.youtube.com/watch?v=Hdc7Mw6BIEE",
+      keyTakeaway: "Start every rep from a dead hang, depress shoulder blades first, and pull upper sternum toward the bar without kipping knees.",
+    },
   },
   {
     id: 'smith-inverted-row',
@@ -1673,7 +1876,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         phase: 'Eccentric (Lower)',
-        instruction: 'Lower smoothly over 2Ã¢â‚¬â€œ3 seconds to straight arms while keeping hips elevated.',
+        instruction: 'Lower smoothly over 2–3 seconds to straight arms while keeping hips elevated.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1691,6 +1894,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'life-fitness-seated-row', reason: 'Heavy adjustable horizontal pull.', weightFactor: 0 },
       { exerciseId: 'db-chest-supported-row', reason: 'Free-weight upper-back row.', weightFactor: 0 },
     ],
+    video: {
+      youtubeId: 'XZV9IwluPjw',
+      title: "How To: Smith Machine- Inverted Row",
+      channel: "ScottHermanFitness",
+      url: "https://www.youtube.com/watch?v=XZV9IwluPjw",
+      keyTakeaway: "Hold a rigid straight body plank from heels to head; pull chest up to meet the bar while squeezing shoulder blades together.",
+    },
   },
   {
     id: 'db-rear-delt-fly',
@@ -1712,14 +1922,14 @@ export const EXERCISES: Exercise[] = [
     posture: 'lateral-raise',
     hasGeneratedImages: true,
     setup: {
-      benchAngle: '30Ã‚Â° Incline Bench (lying chest-down)',
-      attachment: 'Aspire Light Dumbbells (3Ã¢â‚¬â€œ8 kg per hand)',
+      benchAngle: '30° Incline Bench (lying chest-down)',
+      attachment: 'Aspire Light Dumbbells (3–8 kg per hand)',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Lie face-down on the 30Ã‚Â° bench with chest supported, arms hanging straight down, palms facing slightly back, and soft bend in elbows.',
+          'Lie face-down on the 30° bench with chest supported, arms hanging straight down, palms facing slightly back, and soft bend in elbows.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -1729,7 +1939,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Concentric (Drive)',
         instruction:
-          'Sweep arms wide at a 45Ã¢â‚¬â€œ60Ã‚Â° angle away from your torso (not straight back) until elbows align with shoulders; hold 1 second on rear delts.',
+          'Sweep arms wide at a 45–60° angle away from your torso (not straight back) until elbows align with shoulders; hold 1 second on rear delts.',
       },
       {
         phase: 'Breathe & Reset',
@@ -1741,6 +1951,13 @@ export const EXERCISES: Exercise[] = [
     alternatives: [
       { exerciseId: 'cable-face-pull', reason: 'Cable external rotation + rear delt builder.', weightFactor: 2.0 },
     ],
+    video: {
+      youtubeId: 'dKluhLck1Zs',
+      title: "The ONLY 2 Exercises You Need for Rear Delts (NO, SERIOUSLY!)",
+      channel: "ATHLEAN-X™",
+      url: "https://www.youtube.com/watch?v=dKluhLck1Zs",
+      keyTakeaway: "Sweep light dumbbells wide outward toward the walls (subtle thumbs-down or neutral grip) rather than pinching upper traps.",
+    },
   },
   {
     id: 'cable-biceps-curl',
@@ -1788,10 +2005,17 @@ export const EXERCISES: Exercise[] = [
     commonMistakes: ['Swinging hips backward to heave the bar.', 'Letting elbows swing far forward at the top.'],
     safetyCues: ['Use the angled grip section if straight wrists feel tight.'],
     alternatives: [
-      { exerciseId: 'db-incline-biceps-curl', reason: 'Long-head stretch-mediated hypertrophy on 45Ã‚Â° incline bench.', weightFactor: 0.6 },
+      { exerciseId: 'db-incline-biceps-curl', reason: 'Long-head stretch-mediated hypertrophy on 45° incline bench.', weightFactor: 0.6 },
       { exerciseId: 'db-hammer-curl', reason: 'Neutral-grip biceps & brachialis builder with dumbbells.', weightFactor: 0.7 },
       { exerciseId: 'cable-rope-hammer-curl', reason: 'Swap to Triceps Rope on same low pulley for brachialis focus.', weightFactor: 0.9 },
     ],
+    video: {
+      youtubeId: 'jjnJHhzZUUM',
+      title: "STOP Doing Bicep Curls Like This (5 Mistakes Slowing Your Gains)",
+      channel: "Jeremy Ethier",
+      url: "https://www.youtube.com/watch?v=jjnJHhzZUUM",
+      keyTakeaway: "Keep elbows stationary beside or slightly ahead of torso, supinate wrists cleanly, and lower under a full 3-second eccentric.",
+    },
   },
   {
     id: 'cable-rope-hammer-curl',
@@ -1823,7 +2047,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         phase: 'Eccentric (Lower)',
-        instruction: 'Lower smoothly over 2Ã¢â‚¬â€œ3 seconds to full elbow extension while keeping tension on the cable.',
+        instruction: 'Lower smoothly over 2–3 seconds to full elbow extension while keeping tension on the cable.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1841,6 +2065,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'db-hammer-curl', reason: 'Free-weight neutral hammer curl.', weightFactor: 0.8 },
       { exerciseId: 'cable-biceps-curl', reason: 'Supinated cable bar curl.', weightFactor: 1.1 },
     ],
+    video: {
+      youtubeId: '1Quc_tOv97I',
+      title: "How To: Rope Hammer Curl",
+      channel: "ScottHermanFitness",
+      url: "https://www.youtube.com/watch?v=1Quc_tOv97I",
+      keyTakeaway: "Maintain a thumbs-up neutral grip with elbows glued at ribs to bias the brachialis and brachioradialis.",
+    },
   },
   {
     id: 'db-incline-biceps-curl',
@@ -1862,14 +2093,14 @@ export const EXERCISES: Exercise[] = [
     hasGeneratedImages: true,
     posture: 'biceps-curl',
     setup: {
-      benchAngle: '45Ã‚Â° Incline Adjustable Bench',
-      attachment: 'Aspire 6Ã¢â‚¬â€œ10 kg or Gymost 12 kg Dumbbells (per hand)',
+      benchAngle: '45° Incline Adjustable Bench',
+      attachment: 'Aspire 6–10 kg or Gymost 12 kg Dumbbells (per hand)',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Lie back fully against the 45Ã‚Â° incline pad with shoulders pinned down and arms hanging straight vertical behind your torso.',
+          'Lie back fully against the 45° incline pad with shoulders pinned down and arms hanging straight vertical behind your torso.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -1892,6 +2123,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'cable-biceps-curl', reason: 'Constant tension from low pulley.', weightFactor: 1.6 },
       { exerciseId: 'db-hammer-curl', reason: 'Standing neutral biceps & brachialis curl.', weightFactor: 1.2 },
     ],
+    video: {
+      youtubeId: 'DCe8f6vMe9A',
+      title: "Stop Screwing Up Incline Dumbbell Curls (PROPER FORM!)",
+      channel: "ATHLEAN-X™",
+      url: "https://www.youtube.com/watch?v=DCe8f6vMe9A",
+      keyTakeaway: "Set bench at 45°–60° and let upper arms hang perpendicular behind your torso for maximum stretched-position biceps tension.",
+    },
   },
   {
     id: 'db-hammer-curl',
@@ -1913,7 +2151,7 @@ export const EXERCISES: Exercise[] = [
     posture: 'biceps-curl',
     hasGeneratedImages: true,
     setup: {
-      attachment: 'Aspire 7Ã¢â‚¬â€œ10 kg or Gymost 12Ã¢â‚¬â€œ16 kg Dumbbells (per hand)',
+      attachment: 'Aspire 7–10 kg or Gymost 12–16 kg Dumbbells (per hand)',
     },
     steps: [
       {
@@ -1923,7 +2161,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         phase: 'Eccentric (Lower)',
-        instruction: 'Lower both dumbbells smoothly over 2Ã¢â‚¬â€œ3 seconds to full arm length without swinging.',
+        instruction: 'Lower both dumbbells smoothly over 2–3 seconds to full arm length without swinging.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -1940,6 +2178,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'cable-rope-hammer-curl', reason: 'Constant-tension cable rope hammer curl.', weightFactor: 1.3 },
       { exerciseId: 'db-incline-biceps-curl', reason: 'Supinated long-head stretch curl.', weightFactor: 0.85 },
     ],
+    video: {
+      youtubeId: 'zC3nLlEvin4',
+      title: "How To: Dumbbell Hammer Curl",
+      channel: "ScottHermanFitness",
+      url: "https://www.youtube.com/watch?v=zC3nLlEvin4",
+      keyTakeaway: "Keep shoulders down and wrists neutral throughout the arc; avoid rocking lower back forward on top reps.",
+    },
   },
 
   // =========================================================================
@@ -1966,13 +2211,13 @@ export const EXERCISES: Exercise[] = [
     setup: {
       pulleyLevel: 'Bar resting at upper-chest height; orange safety catches set just below parallel squat depth',
       attachment: 'BH Smith Bar (15 kg) + Rubber Olympic Plates',
-      notes: 'Place feet 15Ã¢â‚¬â€œ20 cm slightly FORWARD of the bar path to keep torso upright and load quads cleanly.',
+      notes: 'Place feet 15–20 cm slightly FORWARD of the bar path to keep torso upright and load quads cleanly.',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Rest the bar snugly across your upper traps (not neck), step feet shoulder-width and ~15 cm slightly ahead of the rail with toes angled 15Ã‚Â° out, and brace a 360Ã‚Â° belly breath.',
+          'Rest the bar snugly across your upper traps (not neck), step feet shoulder-width and ~15 cm slightly ahead of the rail with toes angled 15° out, and brace a 360° belly breath.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -1996,10 +2241,17 @@ export const EXERCISES: Exercise[] = [
     ],
     safetyCues: ['Always set the orange safety catches before loading working plates.'],
     alternatives: [
-      { exerciseId: 'db-goblet-squat', reason: 'Upright quad squat using a single heavy 20Ã¢â‚¬â€œ30 kg dumbbell.', weightFactor: 0.45 },
+      { exerciseId: 'db-goblet-squat', reason: 'Upright quad squat using a single heavy 20–30 kg dumbbell.', weightFactor: 0.45 },
       { exerciseId: 'db-bulgarian-split-squat', reason: 'Brutal unilateral quad & glute builder needing only light dumbbells + bench.', weightFactor: 0.25 },
       { exerciseId: 'life-fitness-leg-extension', reason: 'Pure quad isolation if Smith is occupied.', weightFactor: 0.85 },
     ],
+    video: {
+      youtubeId: 'fEuYM-miK5U',
+      title: "9 Smith Machine Squat Mistakes and How to Fix Them",
+      channel: "Renaissance Periodization",
+      url: "https://www.youtube.com/watch?v=fEuYM-miK5U",
+      keyTakeaway: "Place feet ~10–15 cm ahead of the bar rail so torso stays upright and knees & hips descend comfortably to full parallel depth.",
+    },
   },
   {
     id: 'smith-rdl',
@@ -2027,7 +2279,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Stand tall with feet hip-width just behind the bar path, grip shoulder-width, pull lats tightly back ("squeeze oranges in armpits"), and unlock knees softly (~15Ã‚Â°).',
+          'Stand tall with feet hip-width just behind the bar path, grip shoulder-width, pull lats tightly back ("squeeze oranges in armpits"), and unlock knees softly (~15°).',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -2050,9 +2302,16 @@ export const EXERCISES: Exercise[] = [
     ],
     safetyCues: ['Stop lowering the instant your hips stop moving backward Ã¢â‚¬â€ that is your exact hamstring limit.'],
     alternatives: [
-      { exerciseId: 'db-rdl', reason: 'Free-weight dumbbell RDL using 16Ã¢â‚¬â€œ30 kg pairs when Smith is busy.', weightFactor: 0.36 },
+      { exerciseId: 'db-rdl', reason: 'Free-weight dumbbell RDL using 16–30 kg pairs when Smith is busy.', weightFactor: 0.36 },
       { exerciseId: 'life-fitness-leg-curl', reason: 'Seated hamstring isolation with zero spinal loading.', weightFactor: 0.75 },
     ],
+    video: {
+      youtubeId: '_oyxCn2iSjU',
+      title: "HOW TO DO ROMANIAN DEADLIFTS (RDLs): Build Beefy Hamstrings With Perfect Technique",
+      channel: "Jeff Nippard",
+      url: "https://www.youtube.com/watch?v=_oyxCn2iSjU",
+      keyTakeaway: "Push hips straight back as far as possible until hamstrings stop lengthening (~mid-shin), then snap hips forward with glutes.",
+    },
   },
   {
     id: 'smith-bulgarian-split-squat',
@@ -2073,7 +2332,7 @@ export const EXERCISES: Exercise[] = [
     posture: 'split-squat',
     hasGeneratedImages: true,
     setup: {
-      benchAngle: '0Ã‚Â° Flat Adjustable Bench positioned ~75 cm behind Smith bar rail',
+      benchAngle: '0° Flat Adjustable Bench positioned ~75 cm behind Smith bar rail',
       pulleyLevel: 'Orange safety stops set 1 notch below bottom lunge depth',
     },
     steps: [
@@ -2103,6 +2362,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'db-bulgarian-split-squat', reason: 'Free-weight split squat with dumbbells and bench anywhere on floor.', weightFactor: 0.35 },
       { exerciseId: 'db-walking-lunge', reason: 'Dynamic unilateral leg builder.', weightFactor: 0.32 },
     ],
+    video: {
+      youtubeId: 'hiLF_pF3EJM',
+      title: "Stop F*cking Up Bulgarian Split Squats (PROPER FORM!)",
+      channel: "ATHLEAN-X™",
+      url: "https://www.youtube.com/watch?v=hiLF_pF3EJM",
+      keyTakeaway: "Focus 85%+ weight on the lead leg (back foot resting lightly for balance) and drop back knee straight down toward the floor.",
+    },
   },
   {
     id: 'life-fitness-leg-extension',
@@ -2136,7 +2402,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower the roller slowly over 2Ã¢â‚¬â€œ3 seconds into deep knee flexion without letting the stack slam down.',
+          'Lower the roller slowly over 2–3 seconds into deep knee flexion without letting the stack slam down.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -2154,6 +2420,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'smith-squat', reason: 'Compound quad builder.', weightFactor: 1.3 },
       { exerciseId: 'db-goblet-squat', reason: 'Heels-elevated quad goblet squat.', weightFactor: 0.55 },
     ],
+    video: {
+      youtubeId: '4ZDm5EbiFI8',
+      title: "How To Do A Leg Extension",
+      channel: "PureGym",
+      url: "https://www.youtube.com/watch?v=4ZDm5EbiFI8",
+      keyTakeaway: "Align knees directly with the machine pivot axis, pull hips into the seat via side handles, and pause 1 second at full lockout.",
+    },
   },
   {
     id: 'life-fitness-leg-curl',
@@ -2205,6 +2478,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'smith-rdl', reason: 'Heavy Smith hip hinge.', weightFactor: 1.3 },
       { exerciseId: 'stability-ball-leg-curl', reason: 'Bodyweight posterior chain curl on Riversails stability ball.', weightFactor: 0 },
     ],
+    video: {
+      youtubeId: 'jobEeklwrrs',
+      title: "9 Leg Curl Mistakes and How to Fix Them",
+      channel: "Renaissance Periodization",
+      url: "https://www.youtube.com/watch?v=jobEeklwrrs",
+      keyTakeaway: "Lock the thigh roller tightly over quads so hips never lift; pause cleanly at peak knee flexion and control the 3-second return.",
+    },
   },
   {
     id: 'db-goblet-squat',
@@ -2225,7 +2505,7 @@ export const EXERCISES: Exercise[] = [
     posture: 'squat',
     hasGeneratedImages: true,
     setup: {
-      attachment: 'Single Heavy Gymost Dumbbell (16Ã¢â‚¬â€œ30 kg) cupped vertically under top bell',
+      attachment: 'Single Heavy Gymost Dumbbell (16–30 kg) cupped vertically under top bell',
       notes: 'Optional: elevate heels on two 2.5 kg plates from the BH rack for deeper quad knee travel.',
     },
     steps: [
@@ -2255,6 +2535,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'smith-squat', reason: 'Heavier progressive overload beyond 30 kg max dumbbell.', weightFactor: 2.3 },
       { exerciseId: 'db-bulgarian-split-squat', reason: 'Doubles per-leg stimulus with moderate dumbbells.', weightFactor: 0.6 },
     ],
+    video: {
+      youtubeId: 'CkFzgR55gho',
+      title: "How to Perform Dumbbell Goblet Squat",
+      channel: "Physique Development",
+      url: "https://www.youtube.com/watch?v=CkFzgR55gho",
+      keyTakeaway: "Pin the vertical dumbbell tight to upper chest, brace ribcage down, and track elbows directly inside knees at the bottom.",
+    },
   },
   {
     id: 'db-rdl',
@@ -2276,13 +2563,13 @@ export const EXERCISES: Exercise[] = [
     posture: 'hinge-rdl',
     hasGeneratedImages: true,
     setup: {
-      attachment: 'Matched Gymost Dumbbells (14Ã¢â‚¬â€œ30 kg per hand)',
+      attachment: 'Matched Gymost Dumbbells (14–30 kg per hand)',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Hold dumbbells smoothly along the front/outer edge of thighs, retract shoulder blades slightly, unlock knees ~15Ã‚Â°, and brace your midsection.',
+          'Hold dumbbells smoothly along the front/outer edge of thighs, retract shoulder blades slightly, unlock knees ~15°, and brace your midsection.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -2305,6 +2592,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'smith-rdl', reason: 'Heavier guided hip hinge beyond 30 kg DB ceiling.', weightFactor: 2.7 },
       { exerciseId: 'life-fitness-leg-curl', reason: 'Direct hamstring isolation.', weightFactor: 2.1 },
     ],
+    video: {
+      youtubeId: 'FQKfr1YDhEk',
+      title: "How To: Dumbbell Romanian Deadlift",
+      channel: "ScottHermanFitness",
+      url: "https://www.youtube.com/watch?v=FQKfr1YDhEk",
+      keyTakeaway: "Shave dumbbells closely along your thighs and shins with a soft fixed ~15° knee bend and flat locked lumbar spine.",
+    },
   },
   {
     id: 'db-bulgarian-split-squat',
@@ -2326,14 +2620,14 @@ export const EXERCISES: Exercise[] = [
     posture: 'split-squat',
     hasGeneratedImages: true,
     setup: {
-      benchAngle: '0Ã‚Â° Flat Adjustable Bench behind you (top of rear foot resting on pad)',
-      attachment: 'Matched Dumbbells (8Ã¢â‚¬â€œ20 kg per hand) or single contralateral DB',
+      benchAngle: '0° Flat Adjustable Bench behind you (top of rear foot resting on pad)',
+      attachment: 'Matched Dumbbells (8–20 kg per hand) or single contralateral DB',
     },
     steps: [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Take ~2.5 foot-lengths forward from the flat bench, hook rear shoelaces softly on pad, hold dumbbells at your sides, and hinge torso forward ~10Ã‚Â° for glutes (or stay tall for quads).',
+          'Take ~2.5 foot-lengths forward from the flat bench, hook rear shoelaces softly on pad, hold dumbbells at your sides, and hinge torso forward ~10° for glutes (or stay tall for quads).',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -2356,6 +2650,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'smith-bulgarian-split-squat', reason: 'Zero balance limitation on BH Smith rails.', weightFactor: 2.6 },
       { exerciseId: 'db-walking-lunge', reason: 'Continuous stride lunge alternative.', weightFactor: 0.9 },
     ],
+    video: {
+      youtubeId: 'hiLF_pF3EJM',
+      title: "Stop F*cking Up Bulgarian Split Squats (PROPER FORM!)",
+      channel: "ATHLEAN-X™",
+      url: "https://www.youtube.com/watch?v=hiLF_pF3EJM",
+      keyTakeaway: "Lean torso forward ~15° over the front foot for deeper glute stretch or keep upright for more quad focus.",
+    },
   },
   {
     id: 'db-walking-lunge',
@@ -2377,7 +2678,7 @@ export const EXERCISES: Exercise[] = [
     posture: 'split-squat',
     hasGeneratedImages: true,
     setup: {
-      attachment: 'Matched Dumbbells (10Ã¢â‚¬â€œ20 kg per hand)',
+      attachment: 'Matched Dumbbells (10–20 kg per hand)',
       notes: 'Use stationary alternating reverse lunges in front of the mirror if condo gym floor is busy.',
     },
     steps: [
@@ -2407,6 +2708,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'db-bulgarian-split-squat', reason: 'Higher stability and deeper range of motion.', weightFactor: 1.0 },
       { exerciseId: 'smith-squat', reason: 'Bilateral heavy quad & glute compound.', weightFactor: 4.0 },
     ],
+    video: {
+      youtubeId: '3XDriUn0udo',
+      title: "The ONLY Way You Should Be Doing Lunges! (Build GREAT Legs)",
+      channel: "Mind Pump TV",
+      url: "https://www.youtube.com/watch?v=3XDriUn0udo",
+      keyTakeaway: "Take shoulder-width lateral stride spacing (like standing on train tracks, not a tightrope) for balanced knee tracking.",
+    },
   },
   {
     id: 'smith-calf-raise',
@@ -2456,6 +2764,13 @@ export const EXERCISES: Exercise[] = [
     alternatives: [
       { exerciseId: 'db-single-leg-calf-raise', reason: 'Unilateral deficit calf raise using one dumbbell & plate.', weightFactor: 0.25 },
     ],
+    video: {
+      youtubeId: '-qsRtp_PbVM',
+      title: "How To FORCE YOUR CALVES To Grow With Smarter Training Methods",
+      channel: "Jeff Nippard",
+      url: "https://www.youtube.com/watch?v=-qsRtp_PbVM",
+      keyTakeaway: "Pause 1–2 full seconds in the deep stretched bottom below the plate block (zero bouncing!) before driving high onto big toes.",
+    },
   },
   {
     id: 'db-single-leg-calf-raise',
@@ -2477,7 +2792,7 @@ export const EXERCISES: Exercise[] = [
     posture: 'calf-raise',
     hasGeneratedImages: true,
     setup: {
-      attachment: 'Single Dumbbell (10Ã¢â‚¬â€œ25 kg) in same-side hand; free hand braced lightly on rack/wall',
+      attachment: 'Single Dumbbell (10–25 kg) in same-side hand; free hand braced lightly on rack/wall',
     },
     steps: [
       {
@@ -2503,6 +2818,13 @@ export const EXERCISES: Exercise[] = [
     alternatives: [
       { exerciseId: 'smith-calf-raise', reason: 'Heavy bilateral Smith calf raise.', weightFactor: 3.5 },
     ],
+    video: {
+      youtubeId: 'esdQSIxteQg',
+      title: "Do This EVERY Day for Bigger Calves! (ONE MOVE)",
+      channel: "ATHLEAN-X™",
+      url: "https://www.youtube.com/watch?v=esdQSIxteQg",
+      keyTakeaway: "Hold the bottom stretch 1–2 full seconds below the step edge to kill Achilles bounce, keeping the working knee near-straight.",
+    },
   },
   {
     id: 'cable-glute-kickback',
@@ -2530,7 +2852,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Strap cuff snugly above ankle, face the cable column holding the upright with both hands, hinge torso forward ~25Ã‚Â°, and brace abs tight.',
+          'Strap cuff snugly above ankle, face the cable column holding the upright with both hands, hinge torso forward ~25°, and brace abs tight.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -2539,7 +2861,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Concentric (Drive)',
         instruction:
-          'Drive your heel backward and slightly outward (~15Ã‚Â°) by firing your glute; pause 1 second at full hip extension without arching your lower back.',
+          'Drive your heel backward and slightly outward (~15°) by firing your glute; pause 1 second at full hip extension without arching your lower back.',
       },
       {
         phase: 'Breathe & Reset',
@@ -2552,6 +2874,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'smith-rdl', reason: 'Heavy compound glute/hamstring builder.', weightFactor: 5.0 },
       { exerciseId: 'db-bulgarian-split-squat', reason: 'High-tension unilateral glute bias.', weightFactor: 1.2 },
     ],
+    video: {
+      youtubeId: 'SqO-VUEak2M',
+      title: "How To Do Cable Kickbacks",
+      channel: "PureGym",
+      url: "https://www.youtube.com/watch?v=SqO-VUEak2M",
+      keyTakeaway: "Extend purely from the hip (~30°–40° sweep back) while locking lower back completely still to isolate the glute.",
+    },
   },
   {
     id: 'cable-pallof-press',
@@ -2601,6 +2930,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'stability-ball-pike', reason: 'Dynamic core anti-extension using Riversails stability ball.', weightFactor: 0 },
       { exerciseId: 'cable-kneeling-crunch', reason: 'Loaded spinal-flexion ab builder on BH High Pulley.', weightFactor: 1.8 },
     ],
+    video: {
+      youtubeId: 'tvzoG7Ua05Y',
+      title: "Palloff Press",
+      channel: "Life FitnessTraining",
+      url: "https://www.youtube.com/watch?v=tvzoG7Ua05Y",
+      keyTakeaway: "Press handles straight out from sternum height in a half-squat stance and resist side pull for a strict 2-second hold.",
+    },
   },
   {
     id: 'cable-kneeling-crunch',
@@ -2651,6 +2987,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'cable-pallof-press', reason: 'Spine-neutral anti-rotation core work.', weightFactor: 0.5 },
       { exerciseId: 'stability-ball-pike', reason: 'Bodyweight stability ball ab burner.', weightFactor: 0 },
     ],
+    video: {
+      youtubeId: '3qjoXDTuyOE',
+      title: "Cable Crunch - Abs / Core Exercise - Bodybuilding.com",
+      channel: "Bodybuilding.com",
+      url: "https://www.youtube.com/watch?v=3qjoXDTuyOE",
+      keyTakeaway: "Lock hips fixed over knees and intentionally round your upper & lower spine downward (\"ribs to pelvis\") rather than bowing at hips.",
+    },
   },
   {
     id: 'stability-ball-pike',
@@ -2700,6 +3043,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'cable-kneeling-crunch', reason: 'Progressively overloadable cable abs.', weightFactor: 0 },
       { exerciseId: 'cable-pallof-press', reason: 'Standing anti-rotation core control.', weightFactor: 0 },
     ],
+    video: {
+      youtubeId: 'BQsUYSGfJq4',
+      title: "Stability Ball Pike with Knee Tuck | Exercise Guide",
+      channel: "Bodybuilding.com",
+      url: "https://www.youtube.com/watch?v=BQsUYSGfJq4",
+      keyTakeaway: "Stay stacked directly over palms, keep legs rigid, and lift hips upward from lower abs without sagging back on the return.",
+    },
   },
   {
     id: 'stability-ball-leg-curl',
@@ -2727,11 +3077,11 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Lie supine on a yoga mat with calves/heels resting atop the stability ball, arms out at 45Ã‚Â° for balance, and bridge hips up into a straight shoulder-to-heel line.',
+          'Lie supine on a yoga mat with calves/heels resting atop the stability ball, arms out at 45° for balance, and bridge hips up into a straight shoulder-to-heel line.',
       },
       {
         phase: 'Eccentric (Lower)',
-        instruction: 'Extend legs smoothly back out over 2Ã¢â‚¬â€œ3 seconds while keeping glutes lifted high off the mat.',
+        instruction: 'Extend legs smoothly back out over 2–3 seconds while keeping glutes lifted high off the mat.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -2749,6 +3099,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'life-fitness-leg-curl', reason: 'Heavy selectorized seated leg curl.', weightFactor: 0 },
       { exerciseId: 'db-rdl', reason: 'Weighted hip hinge for posterior chain.', weightFactor: 0 },
     ],
+    video: {
+      youtubeId: 'WNB90xXLEOg',
+      title: "Build Your Hamstrings with the Stability Ball Leg Curl",
+      channel: "Mind Pump TV",
+      url: "https://www.youtube.com/watch?v=WNB90xXLEOg",
+      keyTakeaway: "Keep hips continuously bridged high while digging heels into the ball so glutes & hamstrings work simultaneously.",
+    },
   },
 
   // =========================================================================
@@ -2768,7 +3125,7 @@ export const EXERCISES: Exercise[] = [
     defaultSets: 1,
     repRange: [15, 25],
     defaultRestSeconds: 0,
-    tempo: 'Steady 10Ã¢â‚¬â€œ12% incline',
+    tempo: 'Steady 10–12% incline',
     startingWeightKg: 10,
     isCardio: true,
     posture: 'cardio-stride',
@@ -2780,7 +3137,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Set incline to 10Ã¢â‚¬â€œ12% and walking speed to 4.8Ã¢â‚¬â€œ5.5 km/h; stand completely tall with arms swinging naturally Ã¢â‚¬â€ do NOT hang on the front handrails.',
+          'Set incline to 10–12% and walking speed to 4.8–5.5 km/h; stand completely tall with arms swinging naturally Ã¢â‚¬â€ do NOT hang on the front handrails.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -2788,7 +3145,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         phase: 'Concentric (Drive)',
-        instruction: 'Push off firmly through heel and glutes to hold heart rate steadily in Zone 2 (125Ã¢â‚¬â€œ142 bpm).',
+        instruction: 'Push off firmly through heel and glutes to hold heart rate steadily in Zone 2 (125–142 bpm).',
       },
       {
         phase: 'Breathe & Reset',
@@ -2801,6 +3158,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'gymost-stepmill-climb', reason: 'Higher glute & cardio density on Gymost Stair Climber.', weightFactor: 0.7 },
       { exerciseId: 'ultra-rower-intervals', reason: 'Full-body non-impact aerobic work on Ultra Rower.', weightFactor: 0.8 },
     ],
+    video: {
+      youtubeId: 'MJ1Jdu1QTUk',
+      title: "Why Incline Treadmill Walking Burns More Fat (In Under 90 Seconds)",
+      channel: "Eric Roberts",
+      url: "https://www.youtube.com/watch?v=MJ1Jdu1QTUk",
+      keyTakeaway: "Walk tall hands-free at 10–12% incline; holding front rails slashes incline calorie burn and glute engagement drastically.",
+    },
   },
   {
     id: 'gymost-stepmill-climb',
@@ -2816,7 +3180,7 @@ export const EXERCISES: Exercise[] = [
     defaultSets: 1,
     repRange: [10, 20],
     defaultRestSeconds: 0,
-    tempo: 'Steady Level 6Ã¢â‚¬â€œ9',
+    tempo: 'Steady Level 6–9',
     startingWeightKg: 7,
     isCardio: true,
     posture: 'cardio-stride',
@@ -2828,7 +3192,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Step onto the revolving stairs, start at Level 5Ã¢â‚¬â€œ8, keep chest proud with only fingertip touch on rails for balance.',
+          'Step onto the revolving stairs, start at Level 5–8, keep chest proud with only fingertip touch on rails for balance.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -2849,6 +3213,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'incline-treadmill-walk', reason: 'Lower-impact incline walk if Stepmill is taken.', weightFactor: 1.3 },
       { exerciseId: 'ultra-rower-intervals', reason: 'Upper + lower body conditioning on Ultra Rower.', weightFactor: 1.0 },
     ],
+    video: {
+      youtubeId: '6mYp_BNYD5Y',
+      title: "The ONLY CORRECT way to use the stair master",
+      channel: "TylerPath",
+      url: "https://www.youtube.com/watch?v=6mYp_BNYD5Y",
+      keyTakeaway: "Plant your full foot flat on each step and avoid draping elbows across the console so glutes & quads do 100% of the work.",
+    },
   },
   {
     id: 'ultra-rower-intervals',
@@ -2864,7 +3235,7 @@ export const EXERCISES: Exercise[] = [
     defaultSets: 1,
     repRange: [10, 15],
     defaultRestSeconds: 0,
-    tempo: 'Legs Ã¢â€ â€™ Hips Ã¢â€ â€™ Arms',
+    tempo: 'Legs → Hips → Arms',
     startingWeightKg: 6,
     isCardio: true,
     posture: 'seated-row',
@@ -2881,7 +3252,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Recover cleanly in reverse order: extend Arms first Ã¢â€ â€™ hinge Hips forward Ã¢â€ â€™ bend Knees to glide back smoothly.',
+          'Recover cleanly in reverse order: extend Arms first → hinge Hips forward → bend Knees to glide back smoothly.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -2898,6 +3269,13 @@ export const EXERCISES: Exercise[] = [
     alternatives: [
       { exerciseId: 'incline-treadmill-walk', reason: 'Easy Zone-2 cardio alternative.', weightFactor: 1.5 },
     ],
+    video: {
+      youtubeId: '4zWu1yuJ0_g',
+      title: "Correct Rowing Machine Technique, Improve Your Rowing  | Concept2",
+      channel: "concept2usa",
+      url: "https://www.youtube.com/watch?v=4zWu1yuJ0_g",
+      keyTakeaway: "Sequence the drive strictly Legs -> Hips -> Arms (~60% leg push), then recover Arms -> Hips -> Knees cleanly.",
+    },
   },
   {
     id: 'landmine-tbar-row',
@@ -2925,12 +3303,12 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Straddle the loaded landmine sleeve with feet slightly wider than hip-width, hinge torso to ~45Ã‚Â° with flat spine, lock lats, and grip the neutral V-handle.',
+          'Straddle the loaded landmine sleeve with feet slightly wider than hip-width, hinge torso to ~45° with flat spine, lock lats, and grip the neutral V-handle.',
       },
       {
         phase: 'Eccentric (Lower)',
         instruction:
-          'Lower the weight under 2Ã¢â‚¬â€œ3 second control until arms straighten fully and shoulder blades wrap forward without rounding the lower back.',
+          'Lower the weight under 2–3 second control until arms straighten fully and shoulder blades wrap forward without rounding the lower back.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -2948,6 +3326,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'life-fitness-seated-row', reason: 'Selectorized seated row with zero lower-back fatigue.', weightFactor: 1.8 },
       { exerciseId: 'db-chest-supported-row', reason: 'Chest-supported bench row for strict mid-back isolation.', weightFactor: 0.65 },
     ],
+    video: {
+      youtubeId: 'j3Igk5nyZE4',
+      title: "How To: T-Bar Row",
+      channel: "ScottHermanFitness",
+      url: "https://www.youtube.com/watch?v=j3Igk5nyZE4",
+      keyTakeaway: "Load 10 kg plates instead of 20 kg plates for deeper range of motion; keep a flat 45° hinge and pull handle to lower sternum.",
+    },
   },
   {
     id: 'gymost-elliptical-zone2',
@@ -2963,7 +3348,7 @@ export const EXERCISES: Exercise[] = [
     defaultSets: 1,
     repRange: [15, 25],
     defaultRestSeconds: 0,
-    tempo: 'Steady Level 8Ã¢â‚¬â€œ12',
+    tempo: 'Steady Level 8–12',
     startingWeightKg: 8,
     isCardio: true,
     posture: 'cardio-stride',
@@ -2983,7 +3368,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         phase: 'Concentric (Drive)',
-        instruction: 'Push and pull rhythmically with upper-body levers while driving through glutes and quads at 60Ã¢â‚¬â€œ70 RPM.',
+        instruction: 'Push and pull rhythmically with upper-body levers while driving through glutes and quads at 60–70 RPM.',
       },
       {
         phase: 'Breathe & Reset',
@@ -2996,6 +3381,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'incline-treadmill-walk', reason: 'Motorized incline walking.', weightFactor: 1.2 },
       { exerciseId: 'gymost-upright-recumbent-bike', reason: 'Seated cycling alternative.', weightFactor: 1.0 },
     ],
+    video: {
+      youtubeId: 'E15Q3Z9J-Zg',
+      title: "Elliptical Workout Tips & Tricks | Fitness How To",
+      channel: "PS Fit ",
+      url: "https://www.youtube.com/watch?v=E15Q3Z9J-Zg",
+      keyTakeaway: "Drive evenly through whole foot (avoid bouncing on toes) and maintain upright neutral spine holding active handles.",
+    },
   },
   {
     id: 'gymost-upright-recumbent-bike',
@@ -3011,13 +3403,13 @@ export const EXERCISES: Exercise[] = [
     defaultSets: 1,
     repRange: [12, 20],
     defaultRestSeconds: 0,
-    tempo: '80Ã¢â‚¬â€œ90 RPM Zone 2',
+    tempo: '80–90 RPM Zone 2',
     startingWeightKg: 8,
     isCardio: true,
     posture: 'cardio-stride',
     hasGeneratedImages: true,
     setup: {
-      seatHeight: 'Set seat so knee retains a slight 15Ã‚Â° soft bend at the bottom of the pedal stroke',
+      seatHeight: 'Set seat so knee retains a slight 15° soft bend at the bottom of the pedal stroke',
       notes: 'Upright Bike (IMG_6025) or Recumbent Bike with red lever backrest (IMG_6028, IMG_6498).',
     },
     steps: [
@@ -3032,7 +3424,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         phase: 'Concentric (Drive)',
-        instruction: 'Hold steady 80Ã¢â‚¬â€œ90 RPM cadence at moderate resistance to flush leg-day lactate and boost blood flow.',
+        instruction: 'Hold steady 80–90 RPM cadence at moderate resistance to flush leg-day lactate and boost blood flow.',
       },
       {
         phase: 'Breathe & Reset',
@@ -3045,6 +3437,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'gymost-elliptical-zone2', reason: 'Standing low-impact cardio.', weightFactor: 1.0 },
       { exerciseId: 'incline-treadmill-walk', reason: 'Incline walk conditioning.', weightFactor: 1.2 },
     ],
+    video: {
+      youtubeId: 'jhPqTyejY_0',
+      title: "How to Correctly & Effectively Use Your Exercise Bike",
+      channel: "Sunny Health & Fitness",
+      url: "https://www.youtube.com/watch?v=jhPqTyejY_0",
+      keyTakeaway: "Set seat height so the knee retains a slight 15° bend at bottom pedal stroke without hip rocking side-to-side.",
+    },
   },
   {
     id: 'impulse-stretch-trainer',
@@ -3060,7 +3459,7 @@ export const EXERCISES: Exercise[] = [
     defaultSets: 1,
     repRange: [5, 8],
     defaultRestSeconds: 0,
-    tempo: 'Hold 30Ã¢â‚¬â€œ45s per stretch',
+    tempo: 'Hold 30–45s per stretch',
     startingWeightKg: 0,
     isBodyweight: true,
     isCardio: true,
@@ -3083,7 +3482,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Concentric (Drive)',
         instruction:
-          'Hold each gentle stretch position for 30Ã¢â‚¬â€œ45 seconds at 6/10 stretch tension without forcing or bouncing into pain.',
+          'Hold each gentle stretch position for 30–45 seconds at 6/10 stretch tension without forcing or bouncing into pain.',
       },
       {
         phase: 'Breathe & Reset',
@@ -3095,11 +3494,1291 @@ export const EXERCISES: Exercise[] = [
     alternatives: [
       { exerciseId: 'incline-treadmill-walk', reason: 'Light 5-min cooldown walk.', weightFactor: 0 },
     ],
+    video: {
+      youtubeId: 'dCb94GjDUA4',
+      title: "Personal Trainer Certification - Stretching",
+      channel: "Leon Lavigne",
+      url: "https://www.youtube.com/watch?v=dCb94GjDUA4",
+      keyTakeaway: "Move gently into mild tension (never sharp pain) holding each stretch position calmly for 20–30 seconds per side.",
+    },
   },
 
   // =========================================================================
   // EXTERNAL / FULL GYM MODE EXERCISES
   // =========================================================================
+  // =========================================================================
+  // ABDOMINAL WHEEL, STABILITY BALL & BENCH/FREE-WEIGHT EXPANSION (RIVERSAILS)
+  // =========================================================================
+  {
+    "id": "ab-wheel-rollout",
+    "slug": "ab-wheel-rollout",
+    "name": "Kneeling Abdominal Wheel Rollout",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "push",
+      "pull",
+      "legs",
+      "upper",
+      "lower",
+      "full_body"
+    ],
+    "movementPattern": "Anti-Extension Core Rollout",
+    "primaryMuscles": [
+      "core"
+    ],
+    "secondaryMuscles": [
+      "lats",
+      "front_delts"
+    ],
+    "difficulty": "Intermediate",
+    "defaultSets": 3,
+    "repRange": [
+      8,
+      15
+    ],
+    "defaultRestSeconds": 60,
+    "tempo": "3-1-1-0",
+    "startingWeightKg": 0,
+    "isBodyweight": true,
+    "posture": "core-cable",
+    "hasGeneratedImages": true,
+    "setup": {
+      "attachment": "Condo Gym Abdominal Wheel (Ab Roller) + Thick Floor Mat under knees",
+      "notes": "If full floor rollouts feel heavy on lower back, face a wall 60–80 cm away as a physical range limiter."
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Kneel on a mat gripping both wheel handles directly beneath shoulders, squeeze glutes hard, and tuck your tailbone under (posterior pelvic tilt) into a hollow brace."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Brace abs rigid and slowly roll the wheel forward over 3 seconds, letting hips and shoulders travel forward together — stop BEFORE your lower back ever arches."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Keep arms straight and pull back by actively crunching ribcage toward pelvis while keeping your hollow brace rather than sitting hips backward."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Inhale lightly before rolling out, hiss air out crisply on the return crunch, and re-tuck your pelvis between every rep."
+      }
+    ],
+    "commonMistakes": [
+      "Letting the lumbar spine arch and hips sag downward at full reach (puts painful shear on lower back).",
+      "Bending arms or sitting hips back first before shoulders move."
+    ],
+    "safetyCues": [
+      "Only roll out as far as you can preserve a slight rib-down hollow brace — shorten range rather than sagging."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "stability-ball-stir-the-pot",
+        "reason": "Lower-impact anti-extension stability ball alternative.",
+        "weightFactor": 0
+      },
+      {
+        "exerciseId": "cable-kneeling-crunch",
+        "reason": "Loaded spinal flexion crunch if floor/wheel area is busy.",
+        "weightFactor": 0
+      }
+    ],
+    video: {
+      youtubeId: 'A3uK5TPzHq8',
+      title: "Never Do Ab Wheel Rollouts Like This!",
+      channel: "ATHLEAN-X™",
+      url: "https://www.youtube.com/watch?v=A3uK5TPzHq8",
+      keyTakeaway: "Start in a strong posterior pelvic tilt (\"tuck tailbone & squeeze glutes\"); stop immediately before your lower back ever begins to sag.",
+    },
+  },
+  {
+    "id": "ab-wheel-oblique-rollout",
+    "slug": "ab-wheel-oblique-rollout",
+    "name": "Kneeling Oblique Ab Wheel Rollout",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "legs",
+      "lower",
+      "full_body"
+    ],
+    "movementPattern": "Diagonal Anti-Extension Core",
+    "primaryMuscles": [
+      "core"
+    ],
+    "secondaryMuscles": [
+      "lats",
+      "front_delts"
+    ],
+    "difficulty": "Intermediate",
+    "defaultSets": 3,
+    "repRange": [
+      8,
+      12
+    ],
+    "defaultRestSeconds": 60,
+    "tempo": "3-1-1-0",
+    "startingWeightKg": 0,
+    "isBodyweight": true,
+    "posture": "core-cable",
+    "hasGeneratedImages": true,
+    "setup": {
+      "attachment": "Abdominal Wheel (Ab Roller) + Yoga Mat",
+      "notes": "Alternating ~30° left and ~30° right rollouts hit obliques and serratus without twisting the lumbar spine."
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Kneel in tight posterior pelvic tilt with glutes squeezed, wheel directly under chest, and lock your hips facing straight ahead."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Roll the wheel smoothly forward along a 30° diagonal line toward the left (or right) over 3 seconds while resisting torso twist."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Pull smoothly back to center along the exact same 30° track by firing obliques and abs hard, then switch sides each rep."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Exhale through the return to center, inhale cleanly, and re-lock hips square before rolling the opposite diagonal."
+      }
+    ],
+    "commonMistakes": [
+      "Rolling too wide at 60°–90°, which strains the shoulder joint instead of loading obliques.",
+      "Losing glute squeeze and arching the lower back."
+    ],
+    "safetyCues": [
+      "Use a shallower ~50% reach than straight rollouts until diagonal control feels rock-solid."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "ab-wheel-rollout",
+        "reason": "Straight-ahead kneeling ab wheel progression.",
+        "weightFactor": 0
+      },
+      {
+        "exerciseId": "cable-pallof-press",
+        "reason": "Standing cable anti-rotation oblique builder.",
+        "weightFactor": 0
+      }
+    ],
+    video: {
+      youtubeId: '5CqQa-u4cq0',
+      title: "How to Properly Use an Ab Wheel to Build Your Obliques (Ab Roller Video 1 of 3)",
+      channel: "Mind Pump TV",
+      url: "https://www.youtube.com/watch?v=5CqQa-u4cq0",
+      keyTakeaway: "Maintain locked posterior pelvic tilt while angling ~30° left/right on alternating rollouts to overload obliques safely.",
+    },
+  },
+  {
+    "id": "stability-ball-crunch",
+    "slug": "stability-ball-crunch",
+    "name": "Stability Ball Spinal-Flexion Crunch",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "push",
+      "legs",
+      "lower",
+      "full_body"
+    ],
+    "movementPattern": "Weighted / Extended Spinal Flexion",
+    "primaryMuscles": [
+      "core"
+    ],
+    "secondaryMuscles": [],
+    "difficulty": "Beginner",
+    "defaultSets": 3,
+    "repRange": [
+      12,
+      20
+    ],
+    "defaultRestSeconds": 45,
+    "tempo": "2-0-1-1",
+    "startingWeightKg": 0,
+    "isBodyweight": true,
+    "posture": "core-cable",
+    "hasGeneratedImages": true,
+    "setup": {
+      "attachment": "65 cm Purple or 75 cm Bronze Stability Ball (optional light 2.5–5 kg plate or DB at chest)",
+      "notes": "Curling over the ball allows deeper thoracic extension (~15°) at the bottom than flat floor crunches."
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Sit on the ball and walk feet forward until the ball supports your lower-to-mid back, feet planted wide for balance, fingertips lightly behind ears."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Drape your upper back smoothly backward over the ball curve for a deep abdominal stretch while keeping neck neutral."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Curl your lower ribcage forward toward your pelvis over 1 second (lifting upper torso ~30°–40°) and squeeze abs hard at top for 1 full second."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Exhale forcefully at the peak crunch to flatten the stomach wall; inhale deeply into the stretched drape."
+      }
+    ],
+    "commonMistakes": [
+      "Pulling forward on the back of your head/neck with your hands.",
+      "Rolling hips up and down on the ball instead of flexing the spine cleanly over one stationary pivot."
+    ],
+    "safetyCues": [
+      "Keep eyes focused diagonally upward on the ceiling so cervical spine stays neutral."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "cable-kneeling-crunch",
+        "reason": "Heavy cable-loaded ab flexion.",
+        "weightFactor": 0
+      },
+      {
+        "exerciseId": "bench-decline-reverse-crunch",
+        "reason": "Lower-ab pelvic curl on decline bench.",
+        "weightFactor": 0
+      }
+    ],
+    video: {
+      youtubeId: 'Imui46JTe7s',
+      title: "How To: Ball Crunch",
+      channel: "ScottHermanFitness",
+      url: "https://www.youtube.com/watch?v=Imui46JTe7s",
+      keyTakeaway: "Position lower back over the peak of the ball to pre-stretch abs, then curl ribcage smoothly toward pelvis rather than pulling on neck.",
+    },
+  },
+  {
+    "id": "stability-ball-stir-the-pot",
+    "slug": "stability-ball-stir-the-pot",
+    "name": "Stability Ball Stir-the-Pot Plank",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "pull",
+      "legs",
+      "lower",
+      "full_body"
+    ],
+    "movementPattern": "Dynamic Anti-Extension & Anti-Rotation",
+    "primaryMuscles": [
+      "core"
+    ],
+    "secondaryMuscles": [
+      "front_delts",
+      "glutes"
+    ],
+    "difficulty": "Intermediate",
+    "defaultSets": 3,
+    "repRange": [
+      10,
+      16
+    ],
+    "defaultRestSeconds": 60,
+    "tempo": "Slow Controlled Circles",
+    "startingWeightKg": 0,
+    "isBodyweight": true,
+    "posture": "core-cable",
+    "hasGeneratedImages": true,
+    "setup": {
+      "attachment": "65 cm or 75 cm Stability Ball + Rubber Gym Floor",
+      "notes": "Log total controlled circles (half clockwise, half counter-clockwise) in the reps field."
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Clasp hands together with forearms centered on top of the stability ball, step feet back slightly wider than shoulder width into a rigid straight plank."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Brace glutes and abs at 8/10 tension while slowly circling your forearms forward and out without letting hips sway or dip."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Complete smooth 10–15 cm circles (5–8 clockwise, then 5–8 counter-clockwise) keeping shoulders packed and torso frozen like concrete."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Breathe smoothly behind a tight abdominal brace (\"shield breath\") — never hold breath to dizziness."
+      }
+    ],
+    "commonMistakes": [
+      "Making huge fast circles where hips flop and lower back arches.",
+      "Placing feet together too narrowly, making balance unstable instead of loading core stiffness."
+    ],
+    "safetyCues": [
+      "Widen your foot stance to make the drill easier or narrow feet for an advanced challenge."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "ab-wheel-rollout",
+        "reason": "Linear anti-extension rollout using the abdominal wheel.",
+        "weightFactor": 0
+      },
+      {
+        "exerciseId": "stability-ball-pike",
+        "reason": "Dynamic stability ball lower-ab tuck/pike.",
+        "weightFactor": 0
+      }
+    ],
+    video: {
+      youtubeId: '2_e4I-brfqs',
+      title: "The 3 Best Core Exercises [Do These Every Day]",
+      channel: "Squat University",
+      url: "https://www.youtube.com/watch?v=2_e4I-brfqs",
+      keyTakeaway: "Set forearms on the ball in a rigid plank with squeezed glutes; trace small slow circles keeping torso and pelvis completely frozen.",
+    },
+  },
+  {
+    "id": "stability-ball-back-extension",
+    "slug": "stability-ball-back-extension",
+    "name": "Stability Ball Prone Back Extension",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "pull",
+      "legs",
+      "lower"
+    ],
+    "movementPattern": "Spinal & Hip Extension",
+    "primaryMuscles": [
+      "hamstrings",
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "upper_back",
+      "core"
+    ],
+    "difficulty": "Beginner",
+    "defaultSets": 3,
+    "repRange": [
+      12,
+      18
+    ],
+    "defaultRestSeconds": 60,
+    "tempo": "2-1-1-1",
+    "startingWeightKg": 0,
+    "isBodyweight": true,
+    "posture": "hinge-rdl",
+    "hasGeneratedImages": true,
+    "setup": {
+      "attachment": "65 cm or 75 cm Stability Ball placed with feet braced cleanly against gym baseboard/wall"
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Anchor soles of your shoes firmly against a wall baseboard, drape lower stomach and hips smoothly over the ball with hands lightly behind head or crossed over chest."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Fold torso cleanly forward over the curve of the ball under 2-second control to stretch erectors and glutes."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Squeeze glutes and pull shoulder blades slightly back to lift torso smoothly up until head, spine, and legs form a straight line; pause 1 second."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Exhale gently at the top straight-line squeeze, inhale cleanly as you drape forward."
+      }
+    ],
+    "commonMistakes": [
+      "Hyperextending violently past straight alignment (\"banana back\"), compressing lumbar discs.",
+      "Placing feet on slippery rubber without wall anchor."
+    ],
+    "safetyCues": [
+      "Stop torso rise right at neutral straight-line posture — squeeze glutes first on every rep."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "stability-ball-leg-curl",
+        "reason": "Supine stability ball hamstring bridge curl.",
+        "weightFactor": 0
+      },
+      {
+        "exerciseId": "db-rdl",
+        "reason": "Weighted posterior chain hinge.",
+        "weightFactor": 0
+      }
+    ],
+    video: {
+      youtubeId: 'IWRM3eC2GT0',
+      title: "6 Swiss Ball Back Extension",
+      channel: "ridgelinefitness",
+      url: "https://www.youtube.com/watch?v=IWRM3eC2GT0",
+      keyTakeaway: "Anchor feet against the wall or floor, drape hips over the ball, and lift torso strictly to straight-line alignment without hyperextending.",
+    },
+  },
+  {
+    "id": "stability-ball-wall-squat",
+    "slug": "stability-ball-wall-squat",
+    "name": "Stability Ball Wall Squat",
+    "posture": "squat",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "legs",
+      "lower",
+      "full_body"
+    ],
+    "movementPattern": "Supported Knee-Dominant Squat",
+    "primaryMuscles": [
+      "quads",
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "core"
+    ],
+    "difficulty": "Beginner",
+    "defaultSets": 3,
+    "repRange": [
+      12,
+      16
+    ],
+    "defaultRestSeconds": 60,
+    "tempo": "3-1-1-0",
+    "startingWeightKg": 0,
+    "isPerHand": true,
+    "hasGeneratedImages": true,
+    "setup": {
+      "attachment": "65 cm or 75 cm Stability Ball pinned against smooth gym wall + optional light Dumbbells (0–10 kg/hand)"
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Pin the ball behind your mid/lower back against a smooth wall, walk feet forward ~30–40 cm shoulder-width apart, and brace chest tall."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Roll smoothly down the wall over 3 seconds until thighs sit parallel to the floor and shins remain vertical (~90° knees)."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Pause cleanly 1 second at parallel depth without relaxing tension, then drive upward through full feet back to standing."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Inhale into brace during the descent, exhale crisply on the stand."
+      }
+    ],
+    "commonMistakes": [
+      "Placing feet too close to the wall so heels lift off the floor at depth.",
+      "Bouncing rapidly out of the bottom pause."
+    ],
+    "safetyCues": [
+      "Ideal knee-friendly quad burnout finisher or active-recovery lower squat; hold dumbbells at sides to progress."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "db-goblet-squat",
+        "reason": "Free-standing quad-focused dumbbell squat.",
+        "weightFactor": 1.5
+      },
+      {
+        "exerciseId": "life-fitness-leg-extension",
+        "reason": "Machine quad isolation.",
+        "weightFactor": 3
+      }
+    ],
+    video: {
+      youtubeId: 'dxWQgMpEFjs',
+      title: "Stability Ball:  Wall Squat",
+      channel: "K-State Extension",
+      url: "https://www.youtube.com/watch?v=dxWQgMpEFjs",
+      keyTakeaway: "Pin ball between mid-back and smooth gym wall with feet stepped forward; lower smoothly until thighs reach parallel.",
+    },
+  },
+  {
+    "id": "db-arnold-press",
+    "slug": "db-arnold-press",
+    "name": "Seated Dumbbell Arnold Press",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "push",
+      "upper"
+    ],
+    "movementPattern": "Rotational Vertical Press",
+    "primaryMuscles": [
+      "front_delts",
+      "side_delts"
+    ],
+    "secondaryMuscles": [
+      "triceps",
+      "upper_chest"
+    ],
+    "difficulty": "Intermediate",
+    "defaultSets": 3,
+    "repRange": [
+      8,
+      12
+    ],
+    "defaultRestSeconds": 90,
+    "tempo": "2-0-1-0",
+    "startingWeightKg": 10,
+    "isPerHand": true,
+    "posture": "overhead-press",
+    "hasGeneratedImages": true,
+    "setup": {
+      "benchAngle": "80° High Incline (upright support notch on Adjustable Bench)",
+      "attachment": "Matched Aspire or Gymost Dumbbells (logged weight = per hand)"
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Sit tall against the upright backrest holding dumbbells in front of upper chest with palms facing toward your chin and elbows tucked forward."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Reverse the smooth arc under 2-second control, rotating wrists inward back to palms-facing position right at collarbone height."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Open elbows outward as you press smoothly overhead, rotating palms cleanly forward so thumbs face inward at near-lockout without shrugging."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Exhale through the top press rotation, inhale smoothly as dumbbells return in front of chest."
+      }
+    ],
+    "commonMistakes": [
+      "Clanking dumbbells at the bottom or top, losing deltoid tension.",
+      "Rushing the wrist rotation instead of moving shoulders smoothly through external rotation."
+    ],
+    "safetyCues": [
+      "Choose ~20% lighter dumbbells than standard seated shoulder press to keep rotator cuffs silky."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "db-seated-shoulder-press",
+        "reason": "Heavier scapular-plane dumbbell press.",
+        "weightFactor": 1.2
+      },
+      {
+        "exerciseId": "life-fitness-shoulder-press",
+        "reason": "Guided selectorized overhead press.",
+        "weightFactor": 2.5
+      }
+    ],
+    video: {
+      youtubeId: 'ris9tKqMwgU',
+      title: "Stop F*cking Up The Arnold Press (PROPER FORM!)",
+      channel: "ATHLEAN-X™",
+      url: "https://www.youtube.com/watch?v=ris9tKqMwgU",
+      keyTakeaway: "Start palms facing your chest with elbows forward, then rotate cleanly overhead to pronated grip in a fluid shoulder-friendly arc.",
+    },
+  },
+  {
+    "id": "db-chest-pullover",
+    "slug": "db-chest-pullover",
+    "name": "Flat Bench Dumbbell Pullover",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "push",
+      "pull",
+      "upper"
+    ],
+    "movementPattern": "Overhead Shoulder Extension",
+    "primaryMuscles": [
+      "chest",
+      "lats"
+    ],
+    "secondaryMuscles": [
+      "triceps",
+      "core"
+    ],
+    "difficulty": "Intermediate",
+    "defaultSets": 3,
+    "repRange": [
+      10,
+      15
+    ],
+    "defaultRestSeconds": 75,
+    "tempo": "3-1-1-0",
+    "startingWeightKg": 16,
+    "posture": "flat-press",
+    "hasGeneratedImages": true,
+    "setup": {
+      "benchAngle": "0° Flat Adjustable Bench (lying lengthwise or upper-back across bench)",
+      "attachment": "Single Gymost Dumbbell (14–25 kg) cupped with both palms beneath inner top bell plate"
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Lie firmly along a flat bench with feet planted wide, press one dumbbell vertically above upper chest with both palms flat under the top plates and a fixed 15° elbow bend."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Keep ribcage braced lightly down and lower the dumbbell slowly in a wide overhead arc behind your head over 3 seconds for a deep lat and lower-pec stretch."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Pull strongly downward from lats and lower pecs along the exact same arc, stopping right over upper chest/chin level where peak tension still holds."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Inhale steadily into the deep overhead stretch, exhale crisply on the pull back over your chest."
+      }
+    ],
+    "commonMistakes": [
+      "Pulling the dumbbell past chin height over stomach where vertical gravity tension vanishes.",
+      "Turning the pullover into an elbow-bending skullcrusher."
+    ],
+    "safetyCues": [
+      "Test grip on both inner plates tightly over chest before lowering backward behind your head."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "cable-straight-arm-pulldown",
+        "reason": "Standing constant-tension cable pullover.",
+        "weightFactor": 1
+      },
+      {
+        "exerciseId": "cable-mid-chest-fly",
+        "reason": "Horizontal chest adduction isolation.",
+        "weightFactor": 0.7
+      }
+    ],
+    video: {
+      youtubeId: '5YStMv6m2g8',
+      title: "Dumbbell Pullover: Chest or Back Exercise?",
+      channel: "Muscle & Strength",
+      url: "https://www.youtube.com/watch?v=5YStMv6m2g8",
+      keyTakeaway: "Lie lengthwise or across bench with hips slightly dropped, keeping a slight fixed elbow bend to stretch pecs & lats deeply behind your head.",
+    },
+  },
+  {
+    "id": "db-supinating-curl",
+    "slug": "db-supinating-curl",
+    "name": "Standing Supinating Dumbbell Biceps Curl",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "pull",
+      "upper",
+      "full_body"
+    ],
+    "movementPattern": "Elbow Flexion + Supination",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "difficulty": "Beginner",
+    "defaultSets": 3,
+    "repRange": [
+      8,
+      12
+    ],
+    "defaultRestSeconds": 60,
+    "tempo": "2-0-1-1",
+    "startingWeightKg": 10,
+    "isPerHand": true,
+    "posture": "biceps-curl",
+    "hasGeneratedImages": true,
+    "setup": {
+      "attachment": "Matched Aspire (6–10 kg) or Gymost (12–16 kg) Dumbbells (logged weight = per hand)"
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Stand tall with feet hip-width, abs braced, holding dumbbells alongside outer thighs with palms neutral facing inward."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Lower dumbbells over 2–3 full seconds back down to thighs, rotating smoothly back to neutral at the bottom."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Curl upward while twisting your pinkies outward and up (strong supination) until forearms reach upper biceps squeeze; keep elbows pinned near sides."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Exhale at peak supinated contraction, inhale cleanly during the controlled descent."
+      }
+    ],
+    "commonMistakes": [
+      "Rocking hips and lower back to swing heavy dumbbells upward.",
+      "Skipping active pinky supination at mid-curl."
+    ],
+    "safetyCues": [
+      "Perform seated on a 85° upright bench to eliminate any lower-back body English cleanly."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "db-incline-biceps-curl",
+        "reason": "45° incline curl for stretched long-head biceps bias.",
+        "weightFactor": 0.85
+      },
+      {
+        "exerciseId": "cable-biceps-curl",
+        "reason": "Constant-tension cable curl.",
+        "weightFactor": 1.5
+      }
+    ],
+    video: {
+      youtubeId: 'yTWO2th-RIY',
+      title: "Stop Doing Dumbbell Bicep Curls Like This!",
+      channel: "ATHLEAN-X™",
+      url: "https://www.youtube.com/watch?v=yTWO2th-RIY",
+      keyTakeaway: "Start with neutral palms and twist pinkies strongly upward past 90° elbow flexion to maximize biceps supination torque.",
+    },
+  },
+  {
+    "id": "db-concentration-curl",
+    "slug": "db-concentration-curl",
+    "name": "Seated Bench Dumbbell Concentration Curl",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "pull",
+      "upper"
+    ],
+    "movementPattern": "Strict Unilateral Elbow Flexion",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "difficulty": "Beginner",
+    "defaultSets": 3,
+    "repRange": [
+      10,
+      15
+    ],
+    "defaultRestSeconds": 45,
+    "tempo": "2-0-1-1",
+    "startingWeightKg": 9,
+    "isPerHand": true,
+    "posture": "biceps-curl",
+    "hasGeneratedImages": true,
+    "setup": {
+      "benchAngle": "0° Flat Adjustable Bench edge",
+      "attachment": "Single Aspire 7–10 kg or Gymost 12 kg Dumbbell"
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Sit on the end of a flat bench with legs wide, hinge slightly forward, and press the back of your working upper arm solidly into your inner thigh."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Lower the dumbbell smoothly straight down over 2–3 seconds to full biceps stretch while your upper arm stays glued to your inner leg."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Curl upward toward your shoulder while twisting your pinky up at the top; hold a hard 1-second biceps peak contraction."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Exhale through the peak curl, inhale slowly down; complete all reps on weak arm first before switching."
+      }
+    ],
+    "commonMistakes": [
+      "Pulling torso upright with the back to heave heavier weight.",
+      "Letting elbow slide off the inner thigh."
+    ],
+    "safetyCues": [
+      "Zero momentum allowed — great high-focus finisher when cables are occupied."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "db-incline-biceps-curl",
+        "reason": "Bilateral stretched biceps curl on incline bench.",
+        "weightFactor": 1
+      },
+      {
+        "exerciseId": "cable-biceps-curl",
+        "reason": "Standing low-pulley cable curl.",
+        "weightFactor": 1.6
+      }
+    ],
+    video: {
+      youtubeId: 'Jvj2wV0vOYU',
+      title: "How To: Dumbbell Concentration Curl",
+      channel: "ScottHermanFitness",
+      url: "https://www.youtube.com/watch?v=Jvj2wV0vOYU",
+      keyTakeaway: "Brace back of working triceps firmly inside your thigh so zero body momentum assists the peak biceps contraction.",
+    },
+  },
+  {
+    "id": "db-overhead-triceps-extension",
+    "slug": "db-overhead-triceps-extension",
+    "name": "Seated Bench Dumbbell Overhead Triceps Extension",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "push",
+      "upper"
+    ],
+    "movementPattern": "Overhead Elbow Extension",
+    "primaryMuscles": [
+      "triceps"
+    ],
+    "secondaryMuscles": [
+      "core"
+    ],
+    "difficulty": "Beginner",
+    "defaultSets": 3,
+    "repRange": [
+      10,
+      15
+    ],
+    "defaultRestSeconds": 60,
+    "tempo": "3-1-1-0",
+    "startingWeightKg": 14,
+    "posture": "triceps-overhead",
+    "hasGeneratedImages": true,
+    "setup": {
+      "benchAngle": "80° Upright Adjustable Bench backrest (short pad supports mid-back without blocking dumbbell behind head)",
+      "attachment": "Single Gymost Dumbbell (12–25 kg) cupped with overlapping thumbs/palms under top plate"
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Sit tall against the upright pad, brace ribcage down, cup a single dumbbell underneath its top hex/round head, and press it overhead with elbows pointed forward-upward."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Hinge strictly at the elbows over 3 seconds, lowering the dumbbell cleanly behind your neck until forearms touch biceps for maximum long-head stretch."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Press smoothly straight up through your palms to near-lockout without letting elbows flare wide out to the sides."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Inhale into the deep stretch behind neck, exhale crisply through top extension."
+      }
+    ],
+    "commonMistakes": [
+      "Flaring elbows out 90° and arching lower back violently.",
+      "Setting seat backrest too high so the dumbbell hits the top of the bench pad."
+    ],
+    "safetyCues": [
+      "Use the silver/brown bench on its upright notch so the headrest clears your forearms behind neck."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "cable-overhead-rope-extension",
+        "reason": "Smooth constant cable tension behind neck.",
+        "weightFactor": 0.9
+      },
+      {
+        "exerciseId": "db-lying-skullcrusher",
+        "reason": "Horizontal bench two-dumbbell triceps extension.",
+        "weightFactor": 0.6
+      }
+    ],
+    video: {
+      youtubeId: 'YbX7Wd8jQ-Q',
+      title: "How To: Dumbbell Seated Overhead Tricep Extension",
+      channel: "ScottHermanFitness",
+      url: "https://www.youtube.com/watch?v=YbX7Wd8jQ-Q",
+      keyTakeaway: "Keep elbows pointed forward-upward (not flared wide) while lowering the cupped dumbbell deeply behind your neck for maximum long-head stretch.",
+    },
+  },
+  {
+    "id": "db-step-up",
+    "slug": "db-step-up",
+    "name": "Dumbbell Bench Step-Up",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "legs",
+      "lower",
+      "full_body"
+    ],
+    "movementPattern": "Unilateral Vertical Step",
+    "primaryMuscles": [
+      "quads",
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings",
+      "core"
+    ],
+    "difficulty": "Intermediate",
+    "defaultSets": 3,
+    "repRange": [
+      8,
+      12
+    ],
+    "defaultRestSeconds": 75,
+    "tempo": "3-0-1-0",
+    "startingWeightKg": 10,
+    "isPerHand": true,
+    "posture": "split-squat",
+    "hasGeneratedImages": true,
+    "setup": {
+      "benchAngle": "0° Flat Heavy Bench locked steadily against rubber floor (clear space in front)",
+      "attachment": "Matched Aspire or Gymost Dumbbells at sides (logged weight = per hand)"
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Plant one entire working foot flat near the center of the flat bench, lean torso slightly forward ~15° over lead knee, and hold dumbbells steadily at sides."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Lower yourself back toward the floor over 3 full seconds completely under lead-leg control — tap floor gently rather than crashing down."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Drive strictly through the mid-foot & heel of the top leg to stand smoothly upright on the bench without pushing off the trailing toes."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Exhale through the upward stand, inhale slowly during the 3-second lowering; complete all reps on one leg before switching."
+      }
+    ],
+    "commonMistakes": [
+      "Pushing explosively off the back foot calf on the floor instead of pulling through the lead quad/glute.",
+      "Plopping down rapidly on the eccentric descent."
+    ],
+    "safetyCues": [
+      "Verify the adjustable bench locking pins are completely engaged so the pad stays rigid underfoot."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "db-bulgarian-split-squat",
+        "reason": "Stationary rear-foot elevated split squat.",
+        "weightFactor": 1
+      },
+      {
+        "exerciseId": "db-walking-lunge",
+        "reason": "Floor alternating dumbbell lunge.",
+        "weightFactor": 1
+      }
+    ],
+    video: {
+      youtubeId: '7AtIjR-QqVA',
+      title: "Dumbbell Step Ups - Leg Exercise - Bodybuilding.com",
+      channel: "Bodybuilding.com",
+      url: "https://www.youtube.com/watch?v=7AtIjR-QqVA",
+      keyTakeaway: "Drive almost exclusively through the heel of your elevated foot and control the slow 3-second lowering without pushing off the back toes.",
+    },
+  },
+  {
+    "id": "db-hip-thrust",
+    "slug": "db-hip-thrust",
+    "name": "Bench Dumbbell Hip Thrust",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "legs",
+      "lower",
+      "full_body"
+    ],
+    "movementPattern": "Loaded Horizontal Hip Extension",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings",
+      "core"
+    ],
+    "difficulty": "Beginner",
+    "defaultSets": 3,
+    "repRange": [
+      10,
+      15
+    ],
+    "defaultRestSeconds": 90,
+    "tempo": "2-1-1-1",
+    "startingWeightKg": 20,
+    "posture": "hinge-rdl",
+    "hasGeneratedImages": true,
+    "setup": {
+      "benchAngle": "0° Flat Heavy Bench anchored securely against wall or Smith base",
+      "attachment": "Heavy Gymost 20–30 kg Dumbbell balanced across hip crease (place folded floor mat over thighs for comfort)"
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Place lower shoulder blades across the bench edge, position feet hip-width so shins stand vertical (90° knees) at the top, keep chin gently tucked forward, and rest dumbbell across hip crease."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Pivot cleanly around the bench edge to lower hips under 2-second control while keeping ribs down and torso stiff (hinging as one rigid plank)."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Drive forcefully through heels, tilting pelvis slightly back into a full flat bridge squeeze — hold glutes locked tight for 1 full second."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Exhale crisply into the 1-second top glute squeeze; inhale smoothly during the drop."
+      }
+    ],
+    "commonMistakes": [
+      "Flaring ribs and hyperextending the lower back at top instead of posterior pelvic tuck.",
+      "Placing feet too close (quads dominate) or too far (hamstrings cramp)."
+    ],
+    "safetyCues": [
+      "Brace the adjustable bench flush against the rack/wall so it can never slide backward mid-set."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "cable-glute-kickback",
+        "reason": "Unilateral cable glute isolation.",
+        "weightFactor": 0.4
+      },
+      {
+        "exerciseId": "db-rdl",
+        "reason": "Standing loaded posterior-chain hip hinge.",
+        "weightFactor": 0.8
+      }
+    ],
+    video: {
+      youtubeId: '29OfN4ztW_g',
+      title: "Dumbbell Hip Thrust (FULL TUTORIAL) - Glute Exercises for Beginners",
+      channel: "Mike Dewar | J2FIT Strength & Conditioning",
+      url: "https://www.youtube.com/watch?v=29OfN4ztW_g",
+      keyTakeaway: "Anchor lower shoulder blades just over the bench edge, keep chin tucked gently forward, and lock out glutes hard with vertical shins at top.",
+    },
+  },
+  {
+    "id": "bench-decline-reverse-crunch",
+    "slug": "bench-decline-reverse-crunch",
+    "name": "Decline Bench Reverse Crunch",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "legs",
+      "lower",
+      "pull"
+    ],
+    "movementPattern": "Lower-Ab Pelvic Flexion",
+    "primaryMuscles": [
+      "core"
+    ],
+    "secondaryMuscles": [],
+    "difficulty": "Intermediate",
+    "defaultSets": 3,
+    "repRange": [
+      10,
+      18
+    ],
+    "defaultRestSeconds": 60,
+    "tempo": "2-0-1-1",
+    "startingWeightKg": 0,
+    "isBodyweight": true,
+    "posture": "core-cable",
+    "hasGeneratedImages": true,
+    "setup": {
+      "benchAngle": "Black Adjustable Bench set on light -15° Decline or 0° Flat (grip behind head at top roller pad)",
+      "attachment": "Black Decline/Adjustable Bench with Leg Rollers (hands hold top roller bars securely)"
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Lie face-up with head near the elevated leg-roller end, grip the top roller pad or bench frame firmly overhead, and bend knees slightly with legs raised."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Unroll your lower spine smoothly back onto the bench vertebra-by-vertebra over 2–3 seconds, stopping with legs hovering ~45° before lumbar arches."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Curl knees toward your forehead AND intentionally peel your tailbone/hips up off the pad toward your ribs — hold 1 second squeeze in lower abs."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Exhale forcefully as hips peel off the pad, inhale calmly during the controlled unroll."
+      }
+    ],
+    "commonMistakes": [
+      "Keeping hips glued to the bench and swinging legs up and down (trains hip flexors, not abs).",
+      "Dropping legs all the way down violently and arching lower back."
+    ],
+    "safetyCues": [
+      "Start on the flat 0° setting before angling into the steeper -15° decline."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "stability-ball-pike",
+        "reason": "Stability ball lower-ab pike.",
+        "weightFactor": 0
+      },
+      {
+        "exerciseId": "stability-ball-crunch",
+        "reason": "Full-range thoracic crunch over stability ball.",
+        "weightFactor": 0
+      }
+    ],
+    video: {
+      youtubeId: 'fhrkw1aaP8k',
+      title: "Lower Ab Exercise Mistakes (REVERSE CRUNCH!)",
+      channel: "ATHLEAN-X™",
+      url: "https://www.youtube.com/watch?v=fhrkw1aaP8k",
+      keyTakeaway: "Grip behind head at the top pad and curl knees AND lower spine/pelvis up off the bench instead of merely swinging legs up and down.",
+    },
+  },
+  {
+    "id": "db-shrug",
+    "slug": "db-shrug",
+    "name": "Chest-Supported Incline Dumbbell Shrug",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "pull",
+      "upper"
+    ],
+    "movementPattern": "Scapular Elevation / Upper Back",
+    "primaryMuscles": [
+      "traps",
+      "upper_back"
+    ],
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "difficulty": "Beginner",
+    "defaultSets": 3,
+    "repRange": [
+      12,
+      18
+    ],
+    "defaultRestSeconds": 60,
+    "tempo": "2-1-1-1",
+    "startingWeightKg": 18,
+    "isPerHand": true,
+    "posture": "seated-row",
+    "hasGeneratedImages": true,
+    "setup": {
+      "benchAngle": "30° Low Incline Bench (chest-supported prone stance)",
+      "attachment": "Heavy Gymost Dumbbells (16–30 kg per hand)"
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Lie chest-down on a 30° incline bench with toes braced firmly on the floor and heavy dumbbells hanging straight downward beside the pad."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Allow traps and shoulder blades to glide all the way down and forward over 2 seconds into a deep upper-trap stretch."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Shrug shoulders upward and slightly back toward your ears along the inclined bench angle (not rolling in circles); hold 1 full second at peak squeeze."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Exhale through the top 1-second trap squeeze, inhale into the deep stretched hang."
+      }
+    ],
+    "commonMistakes": [
+      "Rolling shoulders in big circles (adds rotator-cuff grinding with zero extra trap growth).",
+      "Bending elbows into mini curls."
+    ],
+    "safetyCues": [
+      "Using the 30° incline pad aligns perfectly with upper & middle trap fiber orientation without cervical strain."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "db-chest-supported-row",
+        "reason": "Full horizontal incline bench row.",
+        "weightFactor": 0.9
+      },
+      {
+        "exerciseId": "landmine-tbar-row",
+        "reason": "Heavy mid-back and trap compound row.",
+        "weightFactor": 1.4
+      }
+    ],
+    video: {
+      youtubeId: 'VXwCPj1U1a4',
+      title: "Chest Supported Incline Shrug",
+      channel: "Testosterone Nation",
+      url: "https://www.youtube.com/watch?v=VXwCPj1U1a4",
+      keyTakeaway: "Shrug slightly upward and back toward your ears along the fiber line of upper traps while leaning 30° chest-supported on the bench.",
+    },
+  },
+  {
+    "id": "db-front-raise",
+    "slug": "db-front-raise",
+    "name": "Seated Incline Dumbbell Y-Front Raise",
+    "stationId": "dumbbells-benches",
+    "scope": "riversails",
+    "splitTags": [
+      "push",
+      "upper"
+    ],
+    "movementPattern": "Shoulder Flexion / Upper Chest",
+    "primaryMuscles": [
+      "front_delts"
+    ],
+    "secondaryMuscles": [
+      "upper_chest",
+      "side_delts"
+    ],
+    "difficulty": "Beginner",
+    "defaultSets": 3,
+    "repRange": [
+      12,
+      15
+    ],
+    "defaultRestSeconds": 45,
+    "tempo": "2-0-1-1",
+    "startingWeightKg": 6,
+    "isPerHand": true,
+    "posture": "lateral-raise",
+    "hasGeneratedImages": true,
+    "setup": {
+      "benchAngle": "75°–80° High Incline Bench (back anchored against pad to prevent body swing)",
+      "attachment": "Aspire 4–8 kg Dumbbells (logged weight = per hand)"
+    },
+    "steps": [
+      {
+        "phase": "Setup & Brace",
+        "instruction": "Sit tall anchored against the high incline pad holding light dumbbells beside hips with palms neutral or slightly pronated and soft elbow bend."
+      },
+      {
+        "phase": "Eccentric (Lower)",
+        "instruction": "Lower dumbbells smoothly over 2–3 seconds back beside hips without bouncing or letting tension vanish."
+      },
+      {
+        "phase": "Concentric (Drive)",
+        "instruction": "Raise arms forward and slightly outward (~25° Y-angle) until dumbbells reach eye height without shrugging your upper traps."
+      },
+      {
+        "phase": "Breathe & Reset",
+        "instruction": "Exhale smoothly at top shoulder height, inhale during the slow descent."
+      }
+    ],
+    "commonMistakes": [
+      "Swinging heavy weight up using lower-back arch momentum.",
+      "Turning palms downward sharply at top (impingement risk)."
+    ],
+    "safetyCues": [
+      "Use modest weight from the 1–10 kg Aspire tower — front delts already get heavy pressing stimulus."
+    ],
+    "alternatives": [
+      {
+        "exerciseId": "db-lateral-raise",
+        "reason": "Side-delt isolation from the Aspire tower.",
+        "weightFactor": 1
+      },
+      {
+        "exerciseId": "db-arnold-press",
+        "reason": "Compound front & side delt bench press.",
+        "weightFactor": 1.6
+      }
+    ],
+    video: {
+      youtubeId: '-t7fuZ0KhDA',
+      title: "How To: Dumbbell Front Raise",
+      channel: "ScottHermanFitness",
+      url: "https://www.youtube.com/watch?v=-t7fuZ0KhDA",
+      keyTakeaway: "Raise dumbbells smoothly in a slight Y-angle with thumbs slightly up and zero lower-back sway, stopping at eye/shoulder height.",
+    },
+  },
+
   {
     id: 'ext-barbell-back-squat',
     slug: 'ext-barbell-back-squat',
@@ -3126,7 +4805,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Wedge bar securely across upper traps, grip narrow enough to lock upper back tight, unrack cleanly with 2 small steps back, and take a 360Ã‚Â° diaphragmatic brace.',
+          'Wedge bar securely across upper traps, grip narrow enough to lock upper back tight, unrack cleanly with 2 small steps back, and take a 360° diaphragmatic brace.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -3149,6 +4828,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'ext-45-leg-press', reason: 'High-volume quad/glute overload with zero spinal fatigue.', weightFactor: 1.8 },
       { exerciseId: 'smith-squat', reason: 'Riversails Condo Gym guided squat equivalent.', weightFactor: 0.85 },
     ],
+    video: {
+      youtubeId: 'bEv6CCg2BC8',
+      title: "How To Get A Huge Squat With Perfect Technique (Fix Mistakes)",
+      channel: "Jeff Nippard",
+      url: "https://www.youtube.com/watch?v=bEv6CCg2BC8",
+      keyTakeaway: "Brace 360° core breath before descending, track knees over toes, and sink hip crease cleanly below top of knees.",
+    },
   },
   {
     id: 'ext-barbell-bench-press',
@@ -3169,7 +4855,7 @@ export const EXERCISES: Exercise[] = [
     posture: 'flat-press',
     hasGeneratedImages: true,
     setup: {
-      benchAngle: '0Ã‚Â° Competition Flat Bench in Power Rack with safety pins',
+      benchAngle: '0° Competition Flat Bench in Power Rack with safety pins',
       attachment: '20 kg Olympic Barbell + Collars',
     },
     steps: [
@@ -3197,11 +4883,18 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'smith-flat-bench-press', reason: 'Riversails Condo Gym Smith press.', weightFactor: 0.9 },
       { exerciseId: 'db-flat-bench-press', reason: 'Dumbbell horizontal press.', weightFactor: 0.36 },
     ],
+    video: {
+      youtubeId: 'vcBig73ojpE',
+      title: "How To Get A Huge Bench Press with Perfect Technique",
+      channel: "Jeff Nippard",
+      url: "https://www.youtube.com/watch?v=vcBig73ojpE",
+      keyTakeaway: "Retract & depress shoulder blades into the pad, use slight leg drive, and lower barbell with a J-curve touch on lower chest.",
+    },
   },
   {
     id: 'ext-45-leg-press',
     slug: 'ext-45-leg-press',
-    name: '45Ã‚Â° Plate-Loaded Leg Press',
+    name: '45° Plate-Loaded Leg Press',
     stationId: 'ext-leg-press',
     scope: 'external',
     splitTags: ['legs', 'lower'],
@@ -3247,6 +4940,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'smith-squat', reason: 'Riversails Smith Machine quad squat.', weightFactor: 0.45 },
       { exerciseId: 'life-fitness-leg-extension', reason: 'Direct quad isolation.', weightFactor: 0.35 },
     ],
+    video: {
+      youtubeId: 'B6rGDcfyPto',
+      title: "How To Leg Press For Best Quad Growth | Targeting The Muscle Series",
+      channel: "Renaissance Periodization",
+      url: "https://www.youtube.com/watch?v=B6rGDcfyPto",
+      keyTakeaway: "Set feet low/mid on sled without letting lower back or tailbone peel off the pad at bottom depth.",
+    },
   },
   {
     id: 'ext-ez-preacher-curl',
@@ -3297,6 +4997,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'cable-biceps-curl', reason: 'Riversails low-pulley strict curl.', weightFactor: 0.7 },
       { exerciseId: 'db-incline-biceps-curl', reason: 'Stretch-biased biceps curl.', weightFactor: 0.4 },
     ],
+    video: {
+      youtubeId: 'sxA__DoLsgo',
+      title: "EZ Bar Preacher Curl",
+      channel: "Renaissance Periodization",
+      url: "https://www.youtube.com/watch?v=sxA__DoLsgo",
+      keyTakeaway: "Anchor armpits high over the pad edge and control the bottom 15° smoothly without snapping elbows into hyperextension.",
+    },
   },
   {
     id: 'ext-kettlebell-swing',
@@ -3317,7 +5024,7 @@ export const EXERCISES: Exercise[] = [
     posture: 'hinge-rdl',
     hasGeneratedImages: true,
     setup: {
-      attachment: '16Ã¢â‚¬â€œ24 kg Kettlebell placed 30 cm ahead of feet for hike start',
+      attachment: '16–24 kg Kettlebell placed 30 cm ahead of feet for hike start',
     },
     steps: [
       {
@@ -3345,6 +5052,13 @@ export const EXERCISES: Exercise[] = [
     alternatives: [
       { exerciseId: 'db-rdl', reason: 'Controlled posterior chain hip hinge.', weightFactor: 1.1 },
     ],
+    video: {
+      youtubeId: '2gXtvqLa_T8',
+      title: "Correctly Perform Kettlebell Swings!",
+      channel: "Squat University",
+      url: "https://www.youtube.com/watch?v=2gXtvqLa_T8",
+      keyTakeaway: "Make it a crisp hip hinge, not a squat — hike high between thighs and snap hips upright so the bell floats at chest height.",
+    },
   },
   {
     id: 'ext-plate-loaded-iso-row',
@@ -3375,7 +5089,7 @@ export const EXERCISES: Exercise[] = [
       },
       {
         phase: 'Eccentric (Lower)',
-        instruction: 'Extend lever arms slowly forward over 2Ã¢â‚¬â€œ3 seconds to maximize lat & mid-back stretch.',
+        instruction: 'Extend lever arms slowly forward over 2–3 seconds to maximize lat & mid-back stretch.',
       },
       {
         phase: 'Concentric (Drive)',
@@ -3392,6 +5106,13 @@ export const EXERCISES: Exercise[] = [
       { exerciseId: 'life-fitness-seated-row', reason: 'Riversails Optima Seated Row.', weightFactor: 0.8 },
       { exerciseId: 'db-chest-supported-row', reason: 'Riversails Dumbbell Chest-Supported Row.', weightFactor: 0.3 },
     ],
+    video: {
+      youtubeId: 'p8xv01t5mtk',
+      title: "How to do Chest Supported Hammer Strength Row for the Lats",
+      channel: "TylerPath",
+      url: "https://www.youtube.com/watch?v=p8xv01t5mtk",
+      keyTakeaway: "Keep lower sternum braced flat against the chest pad while driving elbows cleanly down toward hips.",
+    },
   },
 ];
 

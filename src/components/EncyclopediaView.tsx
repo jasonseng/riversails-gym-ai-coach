@@ -6,6 +6,7 @@ import {
   Search,
   Sparkles,
   Wrench,
+  Youtube,
 } from 'lucide-react';
 import { getActiveStations, STATION_MAP } from '../data/equipmentInventory';
 import { getAvailableExercises, MUSCLE_LABELS } from '../data/exercises';
@@ -63,7 +64,7 @@ export const EncyclopediaView: React.FC<EncyclopediaViewProps> = ({
         return false;
       }
       if (q) {
-        const hay = `${ex.name} ${ex.movementPattern} ${STATION_MAP[ex.stationId]?.name} ${ex.setup.attachment ?? ''} ${ex.primaryMuscles.join(' ')}`.toLowerCase();
+        const hay = `${ex.name} ${ex.movementPattern} ${STATION_MAP[ex.stationId]?.name} ${ex.setup.attachment ?? ''} ${ex.primaryMuscles.join(' ')} ${ex.video?.channel ?? ''} ${ex.video?.title ?? ''}`.toLowerCase();
         return hay.includes(q);
       }
       return true;
@@ -230,6 +231,11 @@ export const EncyclopediaView: React.FC<EncyclopediaViewProps> = ({
                     {ex.hasGeneratedImages && (
                       <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
                         <Sparkles className="h-2.5 w-2.5" /> Photo Guide
+                      </span>
+                    )}
+                    {ex.video && (
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold text-rose-300">
+                        <Youtube className="h-2.5 w-2.5" /> Video
                       </span>
                     )}
                   </div>
