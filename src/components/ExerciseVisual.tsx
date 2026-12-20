@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Cpu, Maximize2, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Cpu, Maximize2, Pause, Play, Sparkles, X } from 'lucide-react';
 import type { Exercise } from '../types/gym';
 import { BiomechanicalDiagram } from './BiomechanicalDiagram';
 
@@ -41,11 +41,23 @@ export const ExerciseVisual: React.FC<ExerciseVisualProps> = ({ exercise, compac
   const [startStage, setStartStage] = useState<0 | 1 | 2>(exercise.hasGeneratedImages ? 0 : 2);
   const [endStage, setEndStage] = useState<0 | 1 | 2>(exercise.hasGeneratedImages ? 0 : 2);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [activeAnimPhase, setActiveAnimPhase] = useState<'start' | 'end'>('start');
 
   useEffect(() => {
     setStartStage(exercise.hasGeneratedImages ? 0 : 2);
     setEndStage(exercise.hasGeneratedImages ? 0 : 2);
+    setIsAnimating(false);
+    setActiveAnimPhase('start');
   }, [exercise.slug, exercise.hasGeneratedImages]);
+
+  useEffect(() => {
+    if (!isAnimating) return;
+    const id = window.setInterval(() => {
+      setActiveAnimPhase((prev) => (prev === 'start' ? 'end' : 'start'));
+    }, 1100);
+    return () => window.clearInterval(id);
+  }, [isAnimating]);
 
   const panelHeight = compact ? 'h-28 sm:h-32' : 'h-40 sm:h-48';
 
@@ -107,26 +119,85 @@ export const ExerciseVisual: React.FC<ExerciseVisualProps> = ({ exercise, compac
   return (
     <>
       <div className="relative">
-        <div className="flex items-center gap-2">
-          {renderPanel('start', startStage, startThumb, startFull, () =>
-            setStartStage((s) => (s === 0 ? 1 : 2))
-          )}
-          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-emerald-400">
-            <ArrowRight className="h-3.5 w-3.5" />
+        {isAnimating ? (
+          <div className="relative overflow-hidden rounded-xl border border-emerald-500/40 bg-slate-950">
+            <div className={`relative w-full ${compact ? 'h-40 sm:h-48' : 'h-56 sm:h-64'}`}>
+              {startStage < 2 && endStage < 2 ? (
+                <>
+                  <img
+                    src={startStage === 0 ? startThumb : startFull}
+                    alt={`${exercise.name} — Start Position`}
+                    className={`absolute inset-0 h-full w-full object-contain bg-slate-950 transition-opacity duration-300 ${
+                      activeAnimPhase === 'start' ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                  <img
+                    src={endStage === 0 ? endThumb : endFull}
+                    alt={`${exercise.name} — Peak Contraction`}
+                    className={`absolute inset-0 h-full w-full object-contain bg-slate-950 transition-opacity duration-300 ${
+                      activeAnimPhase === 'end' ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                </>
+              ) : (
+                <BiomechanicalDiagram
+                  posture={exercise.posture}
+                  phase={activeAnimPhase}
+                  primaryMuscles={exercise.primaryMuscles}
+                  secondaryMuscles={exercise.secondaryMuscles}
+                  exerciseName={exercise.name}
+                />
+              )}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent px-3 pb-2 pt-6">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider ${
+                    activeAnimPhase === 'start'
+                      ? 'bg-sky-500/25 text-sky-300'
+                      : 'bg-emerald-500/25 text-emerald-300'
+                  }`}
+                >
+                  {activeAnimPhase === 'start' ? '1. Start Position' : '2. Peak Contraction'}
+                </span>
+              </div>
+            </div>
           </div>
-          {renderPanel('end', endStage, endThumb, endFull, () =>
-            setEndStage((s) => (s === 0 ? 1 : 2))
-          )}
-        </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            {renderPanel('start', startStage, startThumb, startFull, () =>
+              setStartStage((s) => (s === 0 ? 1 : 2))
+            )}
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-emerald-400">
+              <ArrowRight className="h-3.5 w-3.5" />
+            </div>
+            {renderPanel('end', endStage, endThumb, endFull, () =>
+              setEndStage((s) => (s === 0 ? 1 : 2))
+            )}
+          </div>
+        )}
 
-        <button
-          type="button"
-          onClick={() => setLightboxOpen(true)}
-          className="absolute right-1.5 top-1.5 flex h-9 w-9 items-center justify-center rounded-lg bg-slate-950/80 text-slate-200 backdrop-blur transition hover:bg-slate-800"
-          aria-label="Expand full-resolution visual comparison"
-        >
-          <Maximize2 className="h-3.5 w-3.5" />
-        </button>
+        <div className="absolute right-1.5 top-1.5 flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setIsAnimating((v) => !v)}
+            className={`flex h-9 items-center gap-1 rounded-lg px-2 text-[11px] font-bold backdrop-blur transition ${
+              isAnimating
+                ? 'bg-emerald-500 text-slate-950'
+                : 'bg-slate-950/80 text-slate-200 hover:bg-slate-800'
+            }`}
+            aria-label={isAnimating ? 'Stop Start to Peak motion loop' : 'Animate Start to Peak motion'}
+          >
+            {isAnimating ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            <span className="hidden sm:inline">{isAnimating ? 'Pause' : 'Motion'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(true)}
+            className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-950/80 text-slate-200 backdrop-blur transition hover:bg-slate-800"
+            aria-label="Expand full-resolution visual comparison"
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
 
       {lightboxOpen && (
