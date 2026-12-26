@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  BookOpen,
   ChevronRight,
   Dumbbell,
   Layers,
@@ -10,8 +11,10 @@ import {
 } from 'lucide-react';
 import { getActiveStations, STATION_MAP } from '../data/equipmentInventory';
 import { getAvailableExercises, MUSCLE_LABELS } from '../data/exercises';
+import { STATION_MANUAL_MAP, STATION_MANUALS } from '../data/stationManuals';
 import type { Exercise, MuscleGroup, StationId } from '../types/gym';
 import { ExerciseVisual } from './ExerciseVisual';
+import { StationManualCard } from './StationManualCard';
 
 interface EncyclopediaViewProps {
   externalGymMode: boolean;
@@ -41,7 +44,7 @@ export const EncyclopediaView: React.FC<EncyclopediaViewProps> = ({
   externalGymMode,
   onSelectExercise,
 }) => {
-  const [browseBy, setBrowseBy] = useState<'station' | 'muscle'>('station');
+  const [browseBy, setBrowseBy] = useState<'station' | 'muscle' | 'manual'>('station');
   const [selectedStation, setSelectedStation] = useState<StationId | 'all'>('all');
   const [selectedMuscle, setSelectedMuscle] = useState<MuscleGroup | 'all'>('all');
   const [search, setSearch] = useState('');
@@ -71,8 +74,32 @@ export const EncyclopediaView: React.FC<EncyclopediaViewProps> = ({
     });
   }, [exercises, browseBy, selectedStation, selectedMuscle, search]);
 
+  const filteredManuals = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return STATION_MANUALS.filter((m) => {
+      if (selectedStation !== 'all' && m.stationId !== selectedStation) return false;
+      if (!q) return true;
+      const hay = [
+        m.title,
+        m.brandReference,
+        m.loadingTip,
+        ...m.setupChecklist,
+        ...m.safetyRules,
+        ...(m.tables?.flatMap((t) => [
+          t.title,
+          ...t.rows.map((r) => `${r.col1} ${r.col2} ${r.col3 ?? ''}`),
+        ]) ?? []),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [search, selectedStation]);
+
   const activeStationObj =
     browseBy === 'station' && selectedStation !== 'all' ? STATION_MAP[selectedStation] : null;
+  const activeStationManual =
+    activeStationObj ? STATION_MANUAL_MAP[activeStationObj.id] ?? null : null;
 
   return (
     <div className="space-y-4 pb-6">
@@ -103,35 +130,49 @@ export const EncyclopediaView: React.FC<EncyclopediaViewProps> = ({
           />
         </div>
 
-        {/* Browse by Machine/Station vs Muscle Group */}
-        <div className="mt-3 grid grid-cols-2 gap-2">
+        {/* Browse by Machine/Station, Muscle Group, or Full Station Manuals */}
+        <div className="mt-3 grid grid-cols-3 gap-1.5">
           <button
             type="button"
             onClick={() => setBrowseBy('station')}
-            className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition ${
+            className={`flex min-h-[40px] items-center justify-center gap-1 rounded-xl px-1.5 text-[11px] font-bold transition ${
               browseBy === 'station'
                 ? 'bg-emerald-500 text-slate-950'
                 : 'bg-slate-900 text-slate-300'
             }`}
           >
-            <Wrench className="h-3.5 w-3.5" /> By Machine / Station
+            <Wrench className="h-3.5 w-3.5 shrink-0" />
+            <span>Station</span>
           </button>
           <button
             type="button"
             onClick={() => setBrowseBy('muscle')}
-            className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition ${
+            className={`flex min-h-[40px] items-center justify-center gap-1 rounded-xl px-1.5 text-[11px] font-bold transition ${
               browseBy === 'muscle'
                 ? 'bg-cyan-400 text-slate-950'
                 : 'bg-slate-900 text-slate-300'
             }`}
           >
-            <Layers className="h-3.5 w-3.5" /> By Muscle Group
+            <Layers className="h-3.5 w-3.5 shrink-0" />
+            <span>Muscle</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setBrowseBy('manual')}
+            className={`flex min-h-[40px] items-center justify-center gap-1 rounded-xl px-1.5 text-[11px] font-bold transition ${
+              browseBy === 'manual'
+                ? 'bg-amber-400 text-slate-950'
+                : 'bg-slate-900 text-slate-300'
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5 shrink-0" />
+            <span>Manuals</span>
           </button>
         </div>
 
         {/* Horizontal Filter Pills */}
         <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
-          {browseBy === 'station' ? (
+          {browseBy === 'station' || browseBy === 'manual' ? (
             <>
               <button
                 type="button"
@@ -144,7 +185,10 @@ export const EncyclopediaView: React.FC<EncyclopediaViewProps> = ({
               >
                 All Stations
               </button>
-              {stations.map((s) => (
+              {(browseBy === 'manual'
+                ? stations.filter((s) => s.scope === 'riversails')
+                : stations
+              ).map((s) => (
                 <button
                   key={s.id}
                   type="button"
@@ -178,37 +222,65 @@ export const EncyclopediaView: React.FC<EncyclopediaViewProps> = ({
         </div>
       </div>
 
-      {/* Selected Station Configuration Guide Card */}
+      {/* Selected Station Configuration Guide Card + Full Manual */}
       {activeStationObj && (
-        <div className="rounded-3xl border border-cyan-500/30 bg-cyan-950/15 p-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
-                Station Configuration Guide
+        <div className="space-y-3">
+          <div className="rounded-3xl border border-cyan-500/30 bg-cyan-950/15 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                  Station Configuration Guide
+                </div>
+                <h3 className="text-sm font-extrabold text-white">{activeStationObj.name}</h3>
               </div>
-              <h3 className="text-sm font-extrabold text-white">{activeStationObj.name}</h3>
+              <Dumbbell className="h-5 w-5 text-cyan-400" />
             </div>
-            <Dumbbell className="h-5 w-5 text-cyan-400" />
-          </div>
-          <p className="mt-1 text-xs text-slate-300">{activeStationObj.description}</p>
-          <div className="mt-2 rounded-xl bg-slate-950/80 px-3 py-2 text-[11px] text-emerald-300">
-            <strong>Increments:</strong> {activeStationObj.weightUnitNote}
-          </div>
-          <div className="mt-2.5 space-y-1">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Ways to Configure This Machine
+            <p className="mt-1 text-xs text-slate-300">{activeStationObj.description}</p>
+            <div className="mt-2 rounded-xl bg-slate-950/80 px-3 py-2 text-[11px] text-emerald-300">
+              <strong>Increments:</strong> {activeStationObj.weightUnitNote}
             </div>
-            {activeStationObj.configurations.map((cfg) => (
-              <div key={cfg} className="text-xs text-slate-200">
-                • {cfg}
+            <div className="mt-2.5 space-y-1">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Ways to Configure This Machine
               </div>
-            ))}
+              {activeStationObj.configurations.map((cfg) => (
+                <div key={cfg} className="text-xs text-slate-200">
+                  • {cfg}
+                </div>
+              ))}
+            </div>
           </div>
+
+          {activeStationManual && <StationManualCard manual={activeStationManual} />}
         </div>
       )}
 
-      {/* Exercise Cards */}
-      <div className="space-y-3">
+      {/* Full Station Manuals Tab */}
+      {browseBy === 'manual' ? (
+        <div className="space-y-3">
+          <div className="rounded-2xl border border-amber-500/25 bg-amber-950/15 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-100">
+            Online-researched setup &amp; safety manuals for all <strong>8 Riversails stations</strong> — covering exact pulley heights, bench angles, cam/pivot alignment, McGill/ACE core rules, Zone 2 cardio posture, and the Impulse IT7004 stretch sequence.
+          </div>
+          {filteredManuals.map((manual, i) => (
+            <StationManualCard
+              key={manual.stationId}
+              manual={manual}
+              defaultExpanded={i === 0 || selectedStation !== 'all'}
+              onViewStationExercises={() => {
+                setSelectedStation(manual.stationId);
+                setBrowseBy('station');
+              }}
+            />
+          ))}
+          {filteredManuals.length === 0 && (
+            <div className="rounded-3xl border border-slate-800 bg-slate-900/50 p-8 text-center text-xs text-slate-400">
+              No station manuals matched your search. Clear the filter or select All Stations.
+            </div>
+          )}
+        </div>
+      ) : (
+        /* Exercise Cards */
+        <div className="space-y-3">
         {filteredExercises.map((ex) => {
           const st = STATION_MAP[ex.stationId];
           return (
@@ -270,6 +342,7 @@ export const EncyclopediaView: React.FC<EncyclopediaViewProps> = ({
           </div>
         )}
       </div>
+      )}
     </div>
   );
 };
