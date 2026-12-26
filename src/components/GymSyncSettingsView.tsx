@@ -28,6 +28,7 @@ import {
   testSheetsConnection,
 } from '../services/sheetsSync';
 import { exportFullJsonBackup, exportLogsToCsv, importJsonBackup } from '../services/storage';
+import { forceRefreshApp } from '../services/pwaRefresh';
 import type {
   AICoachingFeedback,
   AppSettings,
@@ -87,7 +88,20 @@ export const GymSyncSettingsView: React.FC<GymSyncSettingsViewProps> = ({
   const [offlineReady, setOfflineReady] = useState(false);
   const [downloadingGuides, setDownloadingGuides] = useState(false);
   const [guidesDownloadMsg, setGuidesDownloadMsg] = useState('');
+  const [refreshingApp, setRefreshingApp] = useState(false);
+  const [bodyweightDraft, setBodyweightDraft] = useState(() => String(settings.bodyweightKg));
+  const [sessionMinsDraft, setSessionMinsDraft] = useState(() =>
+    String(settings.profile.sessionDurationMinutes)
+  );
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setBodyweightDraft(String(settings.bodyweightKg));
+  }, [settings.bodyweightKg]);
+
+  useEffect(() => {
+    setSessionMinsDraft(String(settings.profile.sessionDurationMinutes));
+  }, [settings.profile.sessionDurationMinutes]);
 
   const realActiveLogs = logs.filter((l) => !l.deleted && !l.id.startsWith('demo_'));
   const pendingSets = realActiveLogs.filter((l) =>
@@ -103,11 +117,17 @@ export const GymSyncSettingsView: React.FC<GymSyncSettingsViewProps> = ({
     const checkOffline = async () => {
       try {
         if (!('caches' in window)) return;
-        const cache = await caches.open('riversails-gym-ai-shell-v3');
-        const keys = await cache.keys();
-        const hasBundle = keys.some(
-          (req) => req.url.includes('/assets/') && req.url.endsWith('.js')
-        );
+        const cacheNames = await caches.keys();
+        const shellCaches = cacheNames.filter((k) => k.startsWith('riversails-gym-ai-shell-'));
+        let hasBundle = false;
+        for (const name of shellCaches) {
+          const cache = await caches.open(name);
+          const keys = await cache.keys();
+          if (keys.some((req) => req.url.includes('/assets/') && req.url.endsWith('.js'))) {
+            hasBundle = true;
+            break;
+          }
+        }
         if (active) setOfflineReady(hasBundle || Boolean(navigator.serviceWorker?.controller));
       } catch {
         // ignore
@@ -155,7 +175,7 @@ export const GymSyncSettingsView: React.FC<GymSyncSettingsViewProps> = ({
     setDownloadingGuides(true);
     setGuidesDownloadMsg('');
     try {
-      const cache = await caches.open('riversails-gym-ai-media-v3');
+      const cache = await caches.open('riversails-gym-ai-media-v5');
       const base = import.meta.env.BASE_URL || './';
       const photoSlugs = EXERCISES.filter((e) => e.hasGeneratedImages).map((e) => e.slug);
       const urls = photoSlugs.flatMap((slug) => [
@@ -221,7 +241,7 @@ export const GymSyncSettingsView: React.FC<GymSyncSettingsViewProps> = ({
         <p className="text-xs text-slate-400">
           Workouts save immediately to IndexedDB + localStorage and launch cleanly even with zero condo basement signal.
         </p>
-        <div className="flex items-center justify-between gap-2 pt-0.5">
+        <div className="flex flex-col gap-2 pt-0.5 sm:flex-row">
           <button
             type="button"
             disabled={downloadingGuides}
@@ -235,6 +255,25 @@ export const GymSyncSettingsView: React.FC<GymSyncSettingsViewProps> = ({
             ) : (
               <>
                 <WifiOff className="h-3.5 w-3.5" /> Download All Exercise Guides Offline
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            disabled={refreshingApp}
+            onClick={() => {
+              setRefreshingApp(true);
+              void forceRefreshApp();
+            }}
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-950/30 px-3 text-xs font-bold text-emerald-300 disabled:opacity-50"
+          >
+            {refreshingApp ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Updating...
+              </>
+            ) : (
+              <>
+                <RefreshCw className="h-3.5 w-3.5" /> Refresh &amp; Update App Shell
               </>
             )}
           </button>
@@ -324,30 +363,102 @@ export const GymSyncSettingsView: React.FC<GymSyncSettingsViewProps> = ({
           </div>
         </div>
 
-        <div>
-          <div className="mb-1 text-[10px] font-bold uppercase text-slate-400">
-            Default Session Length
-          </div>
-          <div className="grid grid-cols-4 gap-1.5">
-            {([20, 35, 50, 65] as SessionDurationMinutes[]).map((mins) => (
-              <button
-                key={mins}
-                type="button"
-                onClick={() =>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-[10px] font-bold uppercase text-slate-400">
+              Default Session Length (min)
+            </label>
+            <div className="grid grid-cols-4 gap-1">
+              {([20, 35, 50, 65] as SessionDurationMinutes[]).map((mins) => (
+                <button
+                  key={mins}
+                  type="button"
+                  onClick={() =>
+                    onUpdateSettings({
+                      ...settings,
+                      profile: { ...settings.profile, sessionDurationMinutes: mins },
+                    })
+                  }
+                  className={`min-h-[40px] rounded-xl text-xs font-bold ${
+                    settings.profile.sessionDurationMinutes === mins
+                      ? 'bg-emerald-500 text-slate-950'
+                      : 'bg-slate-900 text-slate-300'
+                  }`}
+                >
+                  {mins}m
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={sessionMinsDraft}
+              onFocus={(e) => e.currentTarget.select()}
+              onChange={(e) => {
+                const raw = e.target.value.replace(/[^\d]/g, '');
+                setSessionMinsDraft(raw);
+                const parsed = Number(raw);
+                if (raw && !Number.isNaN(parsed) && parsed >= 10 && parsed <= 180) {
                   onUpdateSettings({
                     ...settings,
-                    profile: { ...settings.profile, sessionDurationMinutes: mins },
-                  })
+                    profile: { ...settings.profile, sessionDurationMinutes: parsed },
+                  });
                 }
-                className={`min-h-[40px] rounded-xl text-xs font-bold ${
-                  settings.profile.sessionDurationMinutes === mins
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'bg-slate-900 text-slate-300'
-                }`}
-              >
-                {mins} min
-              </button>
-            ))}
+              }}
+              onBlur={() => {
+                const parsed = Number(sessionMinsDraft);
+                const clamped =
+                  !sessionMinsDraft || Number.isNaN(parsed)
+                    ? settings.profile.sessionDurationMinutes
+                    : Math.min(180, Math.max(10, Math.round(parsed)));
+                setSessionMinsDraft(String(clamped));
+                if (clamped !== settings.profile.sessionDurationMinutes) {
+                  onUpdateSettings({
+                    ...settings,
+                    profile: { ...settings.profile, sessionDurationMinutes: clamped },
+                  });
+                }
+              }}
+              placeholder="Custom (10–180)"
+              className="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-base font-bold text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-[10px] font-bold uppercase text-slate-400">
+              Bodyweight (kg)
+            </label>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={bodyweightDraft}
+              onFocus={(e) => e.currentTarget.select()}
+              onChange={(e) => {
+                const raw = e.target.value.replace(',', '.');
+                if (!/^\d*\.?\d*$/.test(raw)) return;
+                setBodyweightDraft(raw);
+                const parsed = Number(raw);
+                if (raw && !Number.isNaN(parsed) && parsed >= 25 && parsed <= 250) {
+                  onUpdateSettings({ ...settings, bodyweightKg: parsed });
+                }
+              }}
+              onBlur={() => {
+                const parsed = Number(bodyweightDraft);
+                const clamped =
+                  !bodyweightDraft || Number.isNaN(parsed)
+                    ? settings.bodyweightKg
+                    : Math.min(250, Math.max(25, parsed));
+                setBodyweightDraft(String(clamped));
+                if (clamped !== settings.bodyweightKg) {
+                  onUpdateSettings({ ...settings, bodyweightKg: clamped });
+                }
+              }}
+              placeholder="e.g. 75"
+              className="min-h-[42px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-base font-bold text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+            />
+            <p className="mt-1 text-[10px] text-slate-500">
+              Used for bodyweight tonnage &amp; AI strength ratios.
+            </p>
           </div>
         </div>
 
@@ -451,8 +562,40 @@ export const GymSyncSettingsView: React.FC<GymSyncSettingsViewProps> = ({
             className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
           />
           <div className="mt-1 flex items-center justify-between text-[10px] text-slate-500">
-            <span>Model: {settings.geminiModel}</span>
             <span>Excluded from builds &amp; JSON backups</span>
+          </div>
+          <div className="mt-2.5 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-bold text-slate-300">Gemini Model</label>
+              <div className="flex gap-1">
+                {(['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-pro'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => onUpdateSettings({ ...settings, geminiModel: m })}
+                    className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                      settings.geminiModel === m
+                        ? 'bg-cyan-400 text-slate-950'
+                        : 'bg-slate-800 text-slate-300'
+                    }`}
+                  >
+                    {m.replace('gemini-', '')}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <input
+              type="text"
+              value={settings.geminiModel}
+              onChange={(e) => onUpdateSettings({ ...settings, geminiModel: e.target.value })}
+              onBlur={() => {
+                if (!settings.geminiModel.trim()) {
+                  onUpdateSettings({ ...settings, geminiModel: 'gemini-3.8-flash' });
+                }
+              }}
+              placeholder="gemini-2.5-flash"
+              className="min-h-[42px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-base font-mono text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+            />
           </div>
         </div>
 

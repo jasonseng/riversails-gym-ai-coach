@@ -22,7 +22,7 @@ export const MUSCLE_LABELS: Record<MuscleGroup, string> = {
 
 export const EXERCISES: Exercise[] = [
   // =========================================================================
-  // PUSH Ã¢â‚¬â€ CHEST, SHOULDERS & TRICEPS (RIVERSAILS)
+  // PUSH — CHEST, SHOULDERS & TRICEPS (RIVERSAILS)
   // =========================================================================
   {
     id: 'smith-incline-bench-press',
@@ -78,7 +78,7 @@ export const EXERCISES: Exercise[] = [
     ],
     safetyCues: [
       'Always set the BH orange safety stops just below chest touch height.',
-      'Keep wrists stacked straight over elbows Ã¢â‚¬â€ avoid excessive wrist extension.',
+      'Keep wrists stacked straight over elbows — avoid excessive wrist extension.',
     ],
     alternatives: [
       {
@@ -128,7 +128,7 @@ export const EXERCISES: Exercise[] = [
       pulleyLevel: 'Yellow cam arm locked in Position 1 (Chest Press)',
       benchAngle: 'Backrest upright against pad',
       attachment: 'Dual horizontal / neutral machine handles',
-      notes: 'Life Fitness Optima stack moves in ~6.8 kg (15 lb) steps Ã¢â‚¬â€ push reps to 12 before stepping up.',
+      notes: 'Life Fitness Optima stack moves in ~6.8 kg (15 lb) steps — push reps to 12 before stepping up.',
     },
     steps: [
       {
@@ -159,7 +159,7 @@ export const EXERCISES: Exercise[] = [
     ],
     safetyCues: [
       'Verify the yellow cam pin clicks fully into Position 1 before loading heavy weight.',
-      'Keep head neutral against the pad Ã¢â‚¬â€ avoid craning your neck forward.',
+      'Keep head neutral against the pad — avoid craning your neck forward.',
     ],
     alternatives: [
       {
@@ -245,7 +245,7 @@ export const EXERCISES: Exercise[] = [
     alternatives: [
       {
         exerciseId: 'life-fitness-shoulder-press',
-        reason: 'Guided overhead press on Life Fitness Optima (Position 3) Ã¢â‚¬â€ zero kick-up fatigue.',
+        reason: 'Guided overhead press on Life Fitness Optima (Position 3) — zero kick-up fatigue.',
         weightFactor: 2.2,
       },
       {
@@ -399,7 +399,7 @@ export const EXERCISES: Exercise[] = [
     ],
     safetyCues: [
       'Use light enough load that your upper arm stays glued vertically to your torso.',
-      'Keep wrists neutral Ã¢â‚¬â€ do not curl wrists downward at lockout.',
+      'Keep wrists neutral — do not curl wrists downward at lockout.',
     ],
     alternatives: [
       {
@@ -1124,7 +1124,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Flaring elbows wide out to the sides.', 'Arching lower back excessively instead of bracing abs.'],
-    safetyCues: ['Step smoothly back to the stack to release the rope Ã¢â‚¬â€ never let it yank overhead.'],
+    safetyCues: ['Step smoothly back to the stack to release the rope — never let it yank overhead.'],
     alternatives: [
       { exerciseId: 'cable-triceps-rope-pushdown', reason: 'Elbow-friendly high-pulley pushdown.', weightFactor: 1.15 },
       { exerciseId: 'db-lying-skullcrusher', reason: 'Free-weight long-head triceps builder on flat bench.', weightFactor: 0.7 },
@@ -1312,7 +1312,7 @@ export const EXERCISES: Exercise[] = [
   },
 
   // =========================================================================
-  // PULL Ã¢â‚¬â€ LATS, UPPER BACK, REAR DELTS & BICEPS (RIVERSAILS)
+  // PULL — LATS, UPPER BACK, REAR DELTS & BICEPS (RIVERSAILS)
   // =========================================================================
   {
     id: 'life-fitness-lat-pulldown',
@@ -1484,7 +1484,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Lifting chest off the pad to jerk heavier dumbbells up.', 'Curling wrists instead of pulling elbows back.'],
-    safetyCues: ['Eliminates spinal shear Ã¢â‚¬â€ ideal after heavy squats or RDLs.'],
+    safetyCues: ['Eliminates spinal shear — ideal after heavy squats or RDLs.'],
     alternatives: [
       { exerciseId: 'life-fitness-seated-row', reason: 'Selectorized seated row on Optima.', weightFactor: 2.8 },
       { exerciseId: 'db-one-arm-row', reason: 'Heavy unilateral bench-supported row using 20–30 kg DBs.', weightFactor: 1.25 },
@@ -1601,7 +1601,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Using too much weight and leaning way back.', 'Letting elbows lead behind wrists instead of rotating hands back.'],
-    safetyCues: ['Essential shoulder-health balancer for all pressing days Ã¢â‚¬â€ prioritize crisp rear-delt & rotator cuff squeeze.'],
+    safetyCues: ['Essential shoulder-health balancer for all pressing days — prioritize crisp rear-delt & rotator cuff squeeze.'],
     alternatives: [
       { exerciseId: 'db-rear-delt-fly', reason: 'Chest-supported bench rear delt isolation when cables are busy.', weightFactor: 0.5 },
     ],
@@ -2060,7 +2060,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Swinging shoulders backward.', 'Cutting the bottom stretch short.'],
-    safetyCues: ['Zero wrist strain Ã¢â‚¬â€ great alternative when straight-bar curls irritate forearms.'],
+    safetyCues: ['Zero wrist strain — great alternative when straight-bar curls irritate forearms.'],
     alternatives: [
       { exerciseId: 'db-hammer-curl', reason: 'Free-weight neutral hammer curl.', weightFactor: 0.8 },
       { exerciseId: 'cable-biceps-curl', reason: 'Supinated cable bar curl.', weightFactor: 1.1 },
@@ -2118,7 +2118,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Swinging elbows forward in front of the ribs, losing the incline stretch benefit.', 'Going too heavy.'],
-    safetyCues: ['Choose 20% lighter dumbbells than standing curls Ã¢â‚¬â€ strict form yields huge stimulus.'],
+    safetyCues: ['Choose 20% lighter dumbbells than standing curls — strict form yields huge stimulus.'],
     alternatives: [
       { exerciseId: 'cable-biceps-curl', reason: 'Constant tension from low pulley.', weightFactor: 1.6 },
       { exerciseId: 'db-hammer-curl', reason: 'Standing neutral biceps & brachialis curl.', weightFactor: 1.2 },
@@ -2300,7 +2300,7 @@ export const EXERCISES: Exercise[] = [
       'Rounding the lower back trying to touch the floor past your natural hamstring range.',
       'Bending knees too much and turning the hinge into a squat.',
     ],
-    safetyCues: ['Stop lowering the instant your hips stop moving backward Ã¢â‚¬â€ that is your exact hamstring limit.'],
+    safetyCues: ['Stop lowering the instant your hips stop moving backward — that is your exact hamstring limit.'],
     alternatives: [
       { exerciseId: 'db-rdl', reason: 'Free-weight dumbbell RDL using 16–30 kg pairs when Smith is busy.', weightFactor: 0.36 },
       { exerciseId: 'life-fitness-leg-curl', reason: 'Seated hamstring isolation with zero spinal loading.', weightFactor: 0.75 },
@@ -2472,7 +2472,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Leaving the thigh lap pad loose so hips pop upward.', 'Pointing toes heavily so calves take over.'],
-    safetyCues: ['Seated leg curls train hamstrings at long muscle lengths Ã¢â‚¬â€ clinically superior for hamstring growth.'],
+    safetyCues: ['Seated leg curls train hamstrings at long muscle lengths — clinically superior for hamstring growth.'],
     alternatives: [
       { exerciseId: 'db-rdl', reason: 'Hip-hinge hamstring builder using dumbbells.', weightFactor: 0.45 },
       { exerciseId: 'smith-rdl', reason: 'Heavy Smith hip hinge.', weightFactor: 1.3 },
@@ -2644,7 +2644,7 @@ export const EXERCISES: Exercise[] = [
         instruction: 'Inhale on descent, exhale through the drive; rest 30s between legs if heart rate spikes.',
       },
     ],
-    commonMistakes: ['Narrow tightrope stance causing constant wobbling Ã¢â‚¬â€ keep feet hip-width apart laterally.'],
+    commonMistakes: ['Narrow tightrope stance causing constant wobbling — keep feet hip-width apart laterally.'],
     safetyCues: ['You can hold a single dumbbell in the opposite hand and lightly steady your free hand on the rack if balancing is tough.'],
     alternatives: [
       { exerciseId: 'smith-bulgarian-split-squat', reason: 'Zero balance limitation on BH Smith rails.', weightFactor: 2.6 },
@@ -2760,7 +2760,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Bouncing rapidly out of the bottom using Achilles tendon elasticity instead of calf muscle.', 'Rolling onto outer pinky toes.'],
-    safetyCues: ['The 2-second stretched pause transforms calf hypertrophy Ã¢â‚¬â€ resist rushing reps.'],
+    safetyCues: ['The 2-second stretched pause transforms calf hypertrophy — resist rushing reps.'],
     alternatives: [
       { exerciseId: 'db-single-leg-calf-raise', reason: 'Unilateral deficit calf raise using one dumbbell & plate.', weightFactor: 0.25 },
     ],
@@ -2982,7 +2982,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Bowing forward at the hips with a flat back (works hip flexors, not abs).', 'Pulling down with arms.'],
-    safetyCues: ['Hips stay completely frozen in space Ã¢â‚¬â€ only the spine flexes and extends.'],
+    safetyCues: ['Hips stay completely frozen in space — only the spine flexes and extends.'],
     alternatives: [
       { exerciseId: 'cable-pallof-press', reason: 'Spine-neutral anti-rotation core work.', weightFactor: 0.5 },
       { exerciseId: 'stability-ball-pike', reason: 'Bodyweight stability ball ab burner.', weightFactor: 0 },
@@ -3137,7 +3137,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Setup & Brace',
         instruction:
-          'Set incline to 10–12% and walking speed to 4.8–5.5 km/h; stand completely tall with arms swinging naturally Ã¢â‚¬â€ do NOT hang on the front handrails.',
+          'Set incline to 10–12% and walking speed to 4.8–5.5 km/h; stand completely tall with arms swinging naturally — do NOT hang on the front handrails.',
       },
       {
         phase: 'Eccentric (Lower)',
@@ -4927,7 +4927,7 @@ export const EXERCISES: Exercise[] = [
       {
         phase: 'Concentric (Drive)',
         instruction:
-          'Press smoothly upward through full foot to ~95% extension Ã¢â‚¬â€ NEVER snap knees into hard hyperextension.',
+          'Press smoothly upward through full foot to ~95% extension — NEVER snap knees into hard hyperextension.',
       },
       {
         phase: 'Breathe & Reset',
@@ -4992,7 +4992,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     commonMistakes: ['Dropping rapidly into elbow lockout at the bottom.', 'Lifting shoulders off the pad.'],
-    safetyCues: ['Never snap into straight-arm bottom under heavy load Ã¢â‚¬â€ control the final 15 degrees carefully.'],
+    safetyCues: ['Never snap into straight-arm bottom under heavy load — control the final 15 degrees carefully.'],
     alternatives: [
       { exerciseId: 'cable-biceps-curl', reason: 'Riversails low-pulley strict curl.', weightFactor: 0.7 },
       { exerciseId: 'db-incline-biceps-curl', reason: 'Stretch-biased biceps curl.', weightFactor: 0.4 },

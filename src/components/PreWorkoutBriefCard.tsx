@@ -57,12 +57,17 @@ export const PreWorkoutBriefCard: React.FC<PreWorkoutBriefCardProps> = ({
 }) => {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [aiLoading, setAiLoading] = useState(false);
+  const [customMinsDraft, setCustomMinsDraft] = useState(() => String(sessionDurationMinutes));
   const [aiBrief, setAiBrief] = useState<{
     coachNote: string;
     topFocus: string;
     weightSelectionTip: string;
   } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    setCustomMinsDraft(String(sessionDurationMinutes));
+  }, [sessionDurationMinutes]);
 
   // Cancel in-flight Gemini brief & clear stale brief whenever split changes
   useEffect(() => {
@@ -105,51 +110,84 @@ export const PreWorkoutBriefCard: React.FC<PreWorkoutBriefCardProps> = ({
 
   return (
     <section className="overflow-hidden rounded-3xl border border-cyan-500/25 bg-[#101824]">
-      {/* Compact Session Controls (Duration + Readiness Feel) */}
-      <div className="grid grid-cols-2 gap-2.5 border-b border-slate-800/80 px-3.5 py-3">
-        <div>
-          <div className="mb-1.5 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            <Clock className="h-3 w-3 text-cyan-400" /> Time Available
+      {/* Compact Session Controls (Duration + Custom Minutes + Readiness Feel) */}
+      <div className="space-y-2.5 border-b border-slate-800/80 px-3.5 py-3">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="flex items-center gap-1">
+                <Clock className="h-3 w-3 text-cyan-400" /> Time Available
+              </span>
+              <span className="font-mono text-cyan-300">{sessionDurationMinutes}m</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <div className="grid flex-1 grid-cols-4 gap-1">
+                {DURATION_OPTIONS.map((mins) => (
+                  <button
+                    key={mins}
+                    type="button"
+                    onClick={() => onChangeDuration(mins)}
+                    className={`min-h-[38px] rounded-xl text-[11px] font-extrabold transition ${
+                      sessionDurationMinutes === mins
+                        ? 'bg-cyan-400 text-slate-950'
+                        : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                    }`}
+                  >
+                    {mins}m
+                  </button>
+                ))}
+              </div>
+              <input
+                type="text"
+                inputMode="numeric"
+                aria-label="Custom session minutes"
+                value={customMinsDraft}
+                onFocus={(e) => e.currentTarget.select()}
+                onChange={(e) => {
+                  const raw = e.target.value.replace(/[^\d]/g, '');
+                  setCustomMinsDraft(raw);
+                  const parsed = Number(raw);
+                  if (raw && !Number.isNaN(parsed) && parsed >= 10 && parsed <= 180) {
+                    onChangeDuration(parsed);
+                  }
+                }}
+                onBlur={() => {
+                  const parsed = Number(customMinsDraft);
+                  const clamped =
+                    !customMinsDraft || Number.isNaN(parsed)
+                      ? sessionDurationMinutes
+                      : Math.min(180, Math.max(10, Math.round(parsed)));
+                  setCustomMinsDraft(String(clamped));
+                  if (clamped !== sessionDurationMinutes) onChangeDuration(clamped);
+                }}
+                placeholder="min"
+                className="min-h-[38px] w-14 rounded-xl border border-slate-700 bg-slate-950 px-1.5 text-center font-mono text-base font-bold text-cyan-200 placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+              />
+            </div>
           </div>
-          <div className="grid grid-cols-4 gap-1">
-            {DURATION_OPTIONS.map((mins) => (
-              <button
-                key={mins}
-                type="button"
-                onClick={() => onChangeDuration(mins)}
-                className={`min-h-[38px] rounded-xl text-[11px] font-extrabold transition ${
-                  sessionDurationMinutes === mins
-                    ? 'bg-cyan-400 text-slate-950'
-                    : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
-                }`}
-              >
-                {mins}m
-              </button>
-            ))}
-          </div>
-        </div>
 
-        <div>
-          <div className="mb-1.5 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            <Gauge className="h-3 w-3 text-emerald-400" /> How You Feel
-          </div>
-          <div className="grid grid-cols-3 gap-1">
-            {FEEL_OPTIONS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => onChangeReadinessFeel(f.id)}
-                className={`min-h-[38px] rounded-xl text-[11px] font-extrabold transition ${
-                  readinessFeel === f.id
-                    ? f.id === 'tired'
-                      ? 'bg-amber-400 text-slate-950'
-                      : 'bg-emerald-500 text-slate-950'
-                    : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
+          <div>
+            <div className="mb-1.5 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <Gauge className="h-3 w-3 text-emerald-400" /> How You Feel
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              {FEEL_OPTIONS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => onChangeReadinessFeel(f.id)}
+                  className={`min-h-[38px] rounded-xl text-[11px] font-extrabold transition ${
+                    readinessFeel === f.id
+                      ? f.id === 'tired'
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-emerald-500 text-slate-950'
+                      : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

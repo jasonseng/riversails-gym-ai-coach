@@ -1,25 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeft,
+  ArrowLeftRight,
+  ArrowRight,
   BookOpen,
   CalendarDays,
   Check,
   CheckCircle2,
-  ChevronRight,
   Cloud,
   CloudOff,
   Dumbbell,
   Flame,
+  Keyboard,
   Loader2,
   Play,
   Plus,
+  RefreshCw,
   RotateCcw,
   Settings2,
+  SlidersHorizontal,
   Sparkles,
+  Trash2,
   Undo2,
   Video,
   X,
   Zap,
+  ZoomOut,
 } from 'lucide-react';
 import { AlternativeModal } from './components/AlternativeModal';
 import { EncyclopediaView } from './components/EncyclopediaView';
@@ -45,6 +52,7 @@ import {
   SPLIT_DEFINITIONS,
 } from './engine/dailyPlanner';
 import { getPostWorkoutReview } from './services/geminiCoach';
+import { forceRefreshApp } from './services/pwaRefresh';
 import { isRecordPendingForDestination, syncToGoogleSheets } from './services/sheetsSync';
 import {
   clearLastStorageError,
@@ -108,10 +116,24 @@ function createFreshDraft(
     readinessFeel,
     sessionDurationMinutes: duration,
     swaps: {},
+    removedSlots: {},
     endedSlots: {},
     extraExerciseIds: [],
+    extraExerciseOverrides: {},
   };
 }
+
+const UI_SCALE_CYCLE: Array<'standard' | 'comfort' | 'compact'> = [
+  'standard',
+  'comfort',
+  'compact',
+];
+
+const UI_SCALE_LABELS: Record<'standard' | 'comfort' | 'compact', string> = {
+  standard: '100%',
+  comfort: '92%',
+  compact: '84%',
+};
 
 /**
  * Isolated elapsed workout timer displayed only inside the active Workout Mode bar
@@ -168,9 +190,16 @@ export function App() {
     const saved = loadActiveDraft();
     const today = getTodayDateKey();
     const initialSettings = loadSettings();
+    const initLogs = loadLoggedSets();
     if (saved) {
-      // Preserve an active workout even across midnight so the user never loses mid-session state!
-      if (saved.status === 'active' || saved.dateKey === today) {
+      const savedSetCount = initLogs.filter(
+        (l) => !l.deleted && l.sessionId === saved.sessionId
+      ).length;
+      const isToday = saved.dateKey === today;
+      const isStaleEmptyActive = saved.status === 'active' && !isToday && savedSetCount === 0;
+
+      // Never reopen an empty abandoned workout from an earlier day; keep active ones WITH logged sets!
+      if (!isStaleEmptyActive && (isToday || (saved.status === 'active' && savedSetCount > 0))) {
         return {
           ...saved,
           status: saved.status ?? 'planned',
@@ -178,11 +207,12 @@ export function App() {
           readinessFeel: saved.readinessFeel ?? 'normal',
           sessionDurationMinutes:
             saved.sessionDurationMinutes ?? initialSettings.profile.sessionDurationMinutes,
+          removedSlots: saved.removedSlots ?? {},
+          extraExerciseOverrides: saved.extraExerciseOverrides ?? {},
           endedSlots: saved.endedSlots ?? {},
         };
       }
     }
-    const initLogs = loadLoggedSets();
     return createFreshDraft(
       recommendTodaysSplit(initLogs, initialSettings.profile).split,
       initialSettings.profile.sessionDurationMinutes
@@ -201,7 +231,20 @@ export function App() {
   const [finishingWorkout, setFinishingWorkout] = useState(false);
   const [showAddExerciseModal, setShowAddExerciseModal] = useState(false);
   const [addSearch, setAddSearch] = useState('');
+  const [addCustomWeight, setAddCustomWeight] = useState('');
+  const [addCustomSets, setAddCustomSets] = useState('');
   const [lastLoggedSetId, setLastLoggedSetId] = useState<string | null>(null);
+
+  // Mobile UX: Update prompt, Refresh spinner, Virtual keyboard focus, Exit menu, Inline lineup edit
+  const [swUpdateReady, setSwUpdateReady] = useState(false);
+  const [refreshingApp, setRefreshingApp] = useState(false);
+  const [isInputFocused, setIsInputFocused] = useState(false);
+  const [showExitMenu, setShowExitMenu] = useState(false);
+  const [expandedPlanSlotId, setExpandedPlanSlotId] = useState<string | null>(null);
+  const [planWeightDraft, setPlanWeightDraft] = useState('');
+  const [planSetsDraft, setPlanSetsDraft] = useState('');
+  const [planMinRepDraft, setPlanMinRepDraft] = useState('');
+  const [planMaxRepDraft, setPlanMaxRepDraft] = useState('');
 
   // Sync state + serialization lock (Fixes P0-01 race condition!)
   const [syncing, setSyncing] = useState(false);
@@ -233,6 +276,72 @@ export function App() {
   useEffect(() => {
     saveRestTimer(restTimer);
   }, [restTimer]);
+
+  // Apply 1-tap UI zoom/scale density on root <html>
+  useEffect(() => {
+    document.documentElement.dataset.uiScale = settings.uiScale ?? 'standard';
+  }, [settings.uiScale]);
+
+  // Listen for Service Worker update notifications
+  useEffect(() => {
+    const onSwUpdate = () => setSwUpdateReady(true);
+    window.addEventListener('rs-sw-update-ready', onSwUpdate);
+    return () => window.removeEventListener('rs-sw-update-ready', onSwUpdate);
+  }, []);
+
+  // Track mobile virtual keyboard input focus so fixed bottom bars never crowd typing
+  useEffect(() => {
+    const isTextEntry = (el: EventTarget | null): boolean => {
+      if (!(el instanceof HTMLElement)) return false;
+      if (el.tagName === 'TEXTAREA') return true;
+      if (el.tagName === 'INPUT') {
+        const type = (el as HTMLInputElement).type.toLowerCase();
+        return !['checkbox', 'radio', 'file', 'range', 'button', 'submit', 'reset'].includes(type);
+      }
+      return false;
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      if (isTextEntry(e.target)) setIsInputFocused(true);
+    };
+    const onFocusOut = () => {
+      window.setTimeout(() => {
+        setIsInputFocused(isTextEntry(document.activeElement));
+      }, 60);
+    };
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
+    return () => {
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
+    };
+  }, []);
+
+  // Auto-reset abandoned empty active session when returning on a new day
+  useEffect(() => {
+    const checkStaleDay = () => {
+      if (document.visibilityState !== 'visible') return;
+      const today = getTodayDateKey();
+      const setCount = displayedLogs.filter(
+        (l) => !l.deleted && l.sessionId === draft.sessionId
+      ).length;
+      if (draft.status === 'active' && draft.dateKey !== today && setCount === 0) {
+        setRestTimer(null);
+        setShowExitMenu(false);
+        setDraft(
+          createFreshDraft(recommended.split, settings.profile.sessionDurationMinutes, 'normal')
+        );
+      }
+    };
+    document.addEventListener('visibilitychange', checkStaleDay);
+    return () => document.removeEventListener('visibilitychange', checkStaleDay);
+  }, [
+    draft.status,
+    draft.dateKey,
+    draft.sessionId,
+    displayedLogs,
+    recommended.split,
+    settings.profile.sessionDurationMinutes,
+  ]);
 
   // Optional Screen Wake Lock during active Workout Mode (P1-07)
   useEffect(() => {
@@ -284,6 +393,7 @@ export function App() {
   const plannedExercises = useMemo<PlannedExercise[]>(() => {
     const base = buildDailyWorkoutPlan(draft.split, settings.externalGymMode, priorLogs, {
       swaps: draft.swaps,
+      removedSlots: draft.removedSlots,
       sessionDurationMinutes: draft.sessionDurationMinutes,
       readinessFeel: draft.readinessFeel,
       profile: settings.profile,
@@ -292,24 +402,38 @@ export function App() {
     (draft.extraExerciseIds ?? []).forEach((exId, idx) => {
       const ex = EXERCISE_MAP[exId];
       if (!ex) return;
+      const slotId = `extra_${idx}_${ex.id}`;
+      if (draft.removedSlots?.[slotId]) return;
       const prog = computeDoubleProgressionTarget(ex.id, priorLogs);
+      const ov = draft.extraExerciseOverrides?.[ex.id];
+      const swap = draft.swaps?.[slotId];
+      const activeEx =
+        swap?.toExerciseId && EXERCISE_MAP[swap.toExerciseId]
+          ? EXERCISE_MAP[swap.toExerciseId]
+          : ex;
       extras.push({
-        slotId: `extra_${idx}_${ex.id}`,
-        exerciseId: ex.id,
-        targetWeightKg: prog.targetWeightKg,
-        sets: ex.defaultSets,
-        repRange: prog.repRange,
-        restSeconds: ex.defaultRestSeconds,
-        tempo: ex.tempo,
-        progressionNote: `Added finisher · ${prog.progressionNote}`,
-        requiresCalibration: prog.requiresCalibration,
+        slotId,
+        exerciseId: activeEx.id,
+        targetWeightKg:
+          swap?.customWeightKg ?? ov?.customWeightKg ?? prog.targetWeightKg,
+        sets: swap?.customSets ?? ov?.customSets ?? activeEx.defaultSets,
+        repRange: swap?.customRepRange ?? ov?.customRepRange ?? prog.repRange,
+        restSeconds: activeEx.defaultRestSeconds,
+        tempo: swap?.customTempo ?? activeEx.tempo,
+        progressionNote: swap?.reason
+          ? `Swapped: ${swap.reason}`
+          : `Added finisher · ${prog.progressionNote}`,
+        swappedFromId: swap && swap.toExerciseId !== ex.id ? ex.id : undefined,
+        requiresCalibration: swap?.requiresCalibration ?? prog.requiresCalibration,
       });
     });
     return [...base, ...extras];
   }, [
     draft.split,
     draft.swaps,
+    draft.removedSlots,
     draft.extraExerciseIds,
+    draft.extraExerciseOverrides,
     draft.sessionDurationMinutes,
     draft.readinessFeel,
     settings.externalGymMode,
@@ -377,6 +501,8 @@ export function App() {
   };
 
   const handleSwitchSplit = (split: SplitType) => {
+    setExpandedPlanSlotId(null);
+    setShowExitMenu(false);
     if (draft.status === 'active' && todaysSets.length > 0 && draft.split !== split) {
       // Switching splits mid-workout creates a clean planned session for the new split
       setDraft(createFreshDraft(split, draft.sessionDurationMinutes, draft.readinessFeel));
@@ -386,7 +512,10 @@ export function App() {
       ...prev,
       split,
       swaps: {},
+      removedSlots: {},
       endedSlots: {},
+      extraExerciseIds: [],
+      extraExerciseOverrides: {},
       activeSlotIndex: 0,
       status: prev.status === 'completed' ? 'planned' : prev.status,
       reviewId: prev.status === 'completed' ? undefined : prev.reviewId,
@@ -394,6 +523,8 @@ export function App() {
   };
 
   const handleStartWorkout = () => {
+    setExpandedPlanSlotId(null);
+    setShowExitMenu(false);
     setDraft((prev) => ({
       ...prev,
       status: 'active',
@@ -404,6 +535,8 @@ export function App() {
   const handleStartNewSession = () => {
     setRestTimer(null);
     setLastLoggedSetId(null);
+    setShowExitMenu(false);
+    setExpandedPlanSlotId(null);
     setDraft(
       createFreshDraft(
         recommended.split,
@@ -411,6 +544,103 @@ export function App() {
         'normal'
       )
     );
+  };
+
+  const handleDiscardSessionSets = () => {
+    if (!demoMode) {
+      setLogs((prev) => {
+        const next = prev.filter((l) => l.sessionId !== draft.sessionId);
+        saveLoggedSets(next);
+        return next;
+      });
+    }
+    handleStartNewSession();
+  };
+
+  const handleCycleUiScale = () => {
+    const cur = settings.uiScale ?? 'standard';
+    const idx = UI_SCALE_CYCLE.indexOf(cur);
+    const next = UI_SCALE_CYCLE[(idx + 1) % UI_SCALE_CYCLE.length];
+    handleUpdateSettings({ ...settings, uiScale: next });
+  };
+
+  const handleTriggerRefresh = () => {
+    if (refreshingApp) return;
+    setRefreshingApp(true);
+    void forceRefreshApp();
+  };
+
+  const openInlinePlanEditor = (plan: PlannedExercise) => {
+    if (expandedPlanSlotId === plan.slotId) {
+      setExpandedPlanSlotId(null);
+      return;
+    }
+    setExpandedPlanSlotId(plan.slotId);
+    setPlanWeightDraft(String(plan.targetWeightKg));
+    setPlanSetsDraft(String(plan.sets));
+    setPlanMinRepDraft(String(plan.repRange[0]));
+    setPlanMaxRepDraft(String(plan.repRange[1]));
+  };
+
+  const applyInlinePlanOverride = (
+    plan: PlannedExercise,
+    overrides: { weightKg?: number; sets?: number; minRep?: number; maxRep?: number }
+  ) => {
+    const nextWeight =
+      overrides.weightKg !== undefined && Number.isFinite(overrides.weightKg)
+        ? Math.max(0, overrides.weightKg)
+        : plan.targetWeightKg;
+    const nextSets =
+      overrides.sets !== undefined && Number.isFinite(overrides.sets)
+        ? Math.min(8, Math.max(1, Math.round(overrides.sets)))
+        : plan.sets;
+    const rawMin =
+      overrides.minRep !== undefined && Number.isFinite(overrides.minRep)
+        ? Math.max(1, Math.round(overrides.minRep))
+        : plan.repRange[0];
+    const rawMax =
+      overrides.maxRep !== undefined && Number.isFinite(overrides.maxRep)
+        ? Math.max(rawMin, Math.round(overrides.maxRep))
+        : Math.max(rawMin, plan.repRange[1]);
+
+    setDraft((prev) => ({
+      ...prev,
+      swaps: {
+        ...prev.swaps,
+        [plan.slotId]: {
+          ...(prev.swaps[plan.slotId] ?? { toExerciseId: plan.exerciseId }),
+          toExerciseId: prev.swaps[plan.slotId]?.toExerciseId ?? plan.exerciseId,
+          customWeightKg: nextWeight,
+          customSets: nextSets,
+          customRepRange: [rawMin, rawMax],
+          reason: prev.swaps[plan.slotId]?.reason,
+        },
+      },
+    }));
+  };
+
+  const handleRemovePlanSlot = (slotId: string) => {
+    if (plannedExercises.length <= 1) return;
+    setExpandedPlanSlotId(null);
+    setDraft((prev) => ({
+      ...prev,
+      removedSlots: {
+        ...(prev.removedSlots ?? {}),
+        [slotId]: true,
+      },
+    }));
+  };
+
+  const handleResetPlanCustomizations = () => {
+    setExpandedPlanSlotId(null);
+    setDraft((prev) => ({
+      ...prev,
+      swaps: {},
+      removedSlots: {},
+      extraExerciseIds: [],
+      extraExerciseOverrides: {},
+      endedSlots: {},
+    }));
   };
 
   const handleLogSet = (payload: {
@@ -480,28 +710,17 @@ export function App() {
         exerciseName: payload.exercise.name,
       });
     }
-
-    // Auto-advance to the next incomplete exercise when all sets of current slot are done
-    const currentPlan = plannedExercises[safeActiveIndex];
-    if (currentPlan && currentPlan.slotId === payload.slotId) {
-      const nextCompletedCount = getSetsForSlot(currentPlan).length + 1;
-      if (nextCompletedCount >= currentPlan.sets) {
-        const nextIdx = plannedExercises.findIndex(
-          (p, i) =>
-            i > safeActiveIndex &&
-            !(draft.endedSlots ?? {})[p.slotId] &&
-            getSetsForSlot(p).length < p.sets
-        );
-        if (nextIdx !== -1) {
-          setDraft((prev) => ({ ...prev, activeSlotIndex: nextIdx }));
-        }
-      }
-    }
   };
 
   const handleEditSet = (
     setId: string,
-    updates: { actualWeightKg: number; actualReps: number; rpe: number; safetyFlag: SetSafetyFlag }
+    updates: {
+      actualWeightKg: number;
+      actualReps: number;
+      rpe: number;
+      safetyFlag: SetSafetyFlag;
+      notes: string;
+    }
   ) => {
     setLogs((prev) => {
       const next = prev.map((s) =>
@@ -712,6 +931,21 @@ export function App() {
   const activeSplitDef = SPLIT_DEFINITIONS[draft.split];
   const activePlan = plannedExercises[safeActiveIndex];
   const activeExercise = activePlan ? EXERCISE_MAP[activePlan.exerciseId] : undefined;
+  const nextIncompleteIdx = plannedExercises.findIndex(
+    (p, i) =>
+      i > safeActiveIndex &&
+      !(draft.endedSlots ?? {})[p.slotId] &&
+      getSetsForSlot(p).length < p.sets
+  );
+  const nextExerciseObj =
+    nextIncompleteIdx !== -1 ? EXERCISE_MAP[plannedExercises[nextIncompleteIdx].exerciseId] : undefined;
+  const isStaleDatedActiveSession =
+    draft.status === 'active' && draft.dateKey !== getTodayDateKey() && todaysSets.length > 0;
+  const hasPlanCustomizations =
+    Object.keys(draft.swaps ?? {}).length > 0 ||
+    Object.keys(draft.removedSlots ?? {}).length > 0 ||
+    (draft.extraExerciseIds?.length ?? 0) > 0;
+  const currentUiScale = settings.uiScale ?? 'standard';
   const progressPct =
     totalPrescribedSets > 0
       ? Math.min(100, Math.round((todaysSets.length / totalPrescribedSets) * 100))
@@ -719,65 +953,120 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#0b0f14] text-slate-100">
-      {/* Sticky Mobile Top Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b0f14]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-md items-center justify-between px-4 py-2.5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-950 shadow-lg shadow-emerald-500/20">
-              <Dumbbell className="h-5 w-5 stroke-[2.5]" />
+      {/* Sticky Mobile Top Header with Safe Area, 1-Tap Zoom-Out & Refresh */}
+      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b0f14]/95 pt-[max(0.625rem,env(safe-area-inset-top))] backdrop-blur-md">
+        <div className="mx-auto flex max-w-md items-center justify-between gap-2 px-3 pb-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-950 shadow-lg shadow-emerald-500/20">
+              <Dumbbell className="h-4 w-4 stroke-[2.5]" />
             </div>
-            <div>
-              <h1 className="text-sm font-extrabold tracking-tight text-white">
-                Riversails Gym AI Coach
+            <div className="min-w-0">
+              <h1 className="truncate text-[13px] font-extrabold tracking-tight text-white">
+                Riversails AI Coach
               </h1>
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold">
+              <div className="flex items-center gap-1 truncate text-[10px] font-semibold">
                 <span
                   className={settings.externalGymMode ? 'text-purple-300' : 'text-emerald-400'}
                 >
-                  {settings.externalGymMode ? 'External Gym' : 'Riversails Condo'}
+                  {settings.externalGymMode ? 'External Gym' : 'Riversails'}
                 </span>
                 {demoMode && (
                   <>
                     <span className="text-slate-600">•</span>
-                    <span className="text-amber-300">DEMO MODE</span>
+                    <span className="text-amber-300">DEMO</span>
                   </>
                 )}
               </div>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('settings')}
-            className={`flex min-h-[38px] items-center gap-1 rounded-full border px-3 text-[11px] font-bold transition ${
-              demoMode
-                ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
-                : pendingSyncCount === 0
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                : 'border-amber-500/30 bg-amber-500/10 text-amber-300'
-            }`}
-          >
-            {demoMode ? (
-              <>Demo</>
-            ) : pendingSyncCount === 0 ? (
-              <>
-                <Cloud className="h-3.5 w-3.5" /> Synced
-              </>
-            ) : (
-              <>
-                <CloudOff className="h-3.5 w-3.5" /> {pendingSyncCount} local
-              </>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {isInputFocused && (
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => (document.activeElement as HTMLElement | null)?.blur()}
+                aria-label="Hide keyboard"
+                className="flex min-h-[36px] items-center gap-1 rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2.5 text-[10px] font-bold text-cyan-200 sm:hidden"
+              >
+                <Keyboard className="h-3.5 w-3.5" /> Done
+              </button>
             )}
-          </button>
+            <button
+              type="button"
+              onClick={handleCycleUiScale}
+              title={`Interface zoom (${UI_SCALE_LABELS[currentUiScale]}) — tap to zoom out or reset`}
+              aria-label={`Change interface zoom scale, currently ${UI_SCALE_LABELS[currentUiScale]}`}
+              className="flex min-h-[36px] items-center gap-1 rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 text-[10px] font-bold text-slate-200 active:scale-95"
+            >
+              <ZoomOut className="h-3.5 w-3.5 text-cyan-400" />
+              <span>{UI_SCALE_LABELS[currentUiScale]}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleTriggerRefresh}
+              disabled={refreshingApp}
+              title="Refresh & update app shell (keeps all logs)"
+              aria-label="Refresh and update app"
+              className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition active:scale-95 ${
+                swUpdateReady
+                  ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300'
+                  : 'border-slate-700/80 bg-slate-900/90 text-slate-200'
+              }`}
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshingApp ? 'animate-spin' : ''}`} />
+              {swUpdateReady && (
+                <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#0b0f14]" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('settings')}
+              className={`flex min-h-[36px] items-center gap-1 rounded-full border px-2.5 text-[10px] font-bold transition ${
+                demoMode
+                  ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
+                  : pendingSyncCount === 0
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                  : 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+              }`}
+            >
+              {demoMode ? (
+                <>Demo</>
+              ) : pendingSyncCount === 0 ? (
+                <>
+                  <Cloud className="h-3.5 w-3.5" /> Synced
+                </>
+              ) : (
+                <>
+                  <CloudOff className="h-3.5 w-3.5" /> {pendingSyncCount}
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Main Mobile-First Container (Generous pb-44 when Rest Timer is active so Finish never overlaps!) */}
+      {/* Main Mobile-First Container (Generous pb-48 when Rest Timer is active so Finish never overlaps!) */}
       <main
         className={`mx-auto max-w-md px-3.5 pt-3 ${
-          restTimer ? 'pb-48' : 'pb-28'
+          isInputFocused ? 'pb-16 sm:pb-28' : restTimer ? 'pb-48' : 'pb-28'
         }`}
       >
+        {/* Non-intrusive App Update Ready Banner */}
+        {swUpdateReady && (
+          <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-emerald-500/45 bg-emerald-950/35 px-3.5 py-2.5 text-xs text-emerald-200">
+            <span className="font-semibold">
+              New app update ready — refresh keeps all saved logs.
+            </span>
+            <button
+              type="button"
+              onClick={handleTriggerRefresh}
+              className="shrink-0 rounded-lg bg-emerald-400 px-3 py-1.5 text-[11px] font-extrabold text-slate-950"
+            >
+              Refresh Now
+            </button>
+          </div>
+        )}
         {/* Global Demo Mode Banner */}
         {demoMode && (
           <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-amber-500/40 bg-amber-950/30 px-3.5 py-2.5 text-xs text-amber-200">
@@ -818,6 +1107,32 @@ export function App() {
 
         {activeTab === 'today' && (
           <div className="space-y-3.5">
+            {/* Stale Previous-Day Active Session Banner */}
+            {isStaleDatedActiveSession && (
+              <div className="space-y-2 rounded-2xl border border-amber-500/45 bg-amber-950/30 p-3.5 text-xs text-amber-100">
+                <div className="font-bold text-amber-200">
+                  Open session from {draft.dateKey} ({todaysSets.length} sets logged)
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={finishingWorkout}
+                    onClick={() => void handleFinishWorkout()}
+                    className="min-h-[38px] rounded-xl bg-emerald-500 px-3 text-[11px] font-extrabold text-slate-950"
+                  >
+                    Finish &amp; Save Review
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleStartNewSession}
+                    className="min-h-[38px] rounded-xl border border-slate-600 bg-slate-900 px-3 text-[11px] font-bold text-white"
+                  >
+                    Start Fresh Session Today
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* ==================== STATE 1: COMPLETED SESSION SUMMARY ==================== */}
             {draft.status === 'completed' && (
               <section className="rounded-3xl border border-emerald-500/45 bg-gradient-to-br from-emerald-950/45 via-[#101924] to-[#0e141d] p-4 space-y-3">
@@ -834,18 +1149,25 @@ export function App() {
                     {todaysVolumeKg.toLocaleString()} kg lifting tonnage
                   </p>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <button
                     type="button"
                     onClick={() => void handleFinishWorkout()}
-                    className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl bg-emerald-500 text-xs font-extrabold text-slate-950"
+                    className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-2xl bg-emerald-500 px-3 text-xs font-extrabold text-slate-950"
                   >
                     <Sparkles className="h-4 w-4" /> View Review
                   </button>
                   <button
                     type="button"
+                    onClick={() => setDraft((prev) => ({ ...prev, status: 'active' }))}
+                    className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-2xl border border-cyan-500/40 bg-cyan-950/30 px-3 text-xs font-bold text-cyan-200"
+                  >
+                    <Play className="h-3.5 w-3.5" /> Resume / Edit Sets
+                  </button>
+                  <button
+                    type="button"
                     onClick={handleStartNewSession}
-                    className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl border border-slate-700 bg-slate-900 text-xs font-bold text-white"
+                    className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-2xl border border-slate-700 bg-slate-900 px-3 text-xs font-bold text-white"
                   >
                     <RotateCcw className="h-4 w-4" /> New Session
                   </button>
@@ -958,56 +1280,205 @@ export function App() {
                   defaultExpanded={false}
                 />
 
-                {/* Compact Upcoming Exercise Preview List (Tap to jump straight in or swap) */}
+                {/* Customizable Upcoming Exercise Preview List (Tap to key in kg/sets/reps before starting!) */}
                 <section className="rounded-3xl border border-slate-800 bg-[#121923] p-3.5">
-                  <div className="mb-2 flex items-center justify-between px-1">
+                  <div className="mb-2 flex items-center justify-between gap-2 px-1">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Today&apos;s Lineup ({plannedExercises.length} Exercises)
+                      Today&apos;s Lineup ({plannedExercises.length})
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowAddExerciseModal(true)}
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-slate-800 px-2.5 text-[11px] font-bold text-emerald-300"
-                    >
-                      <Plus className="h-3.5 w-3.5" /> Add
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      {hasPlanCustomizations && (
+                        <button
+                          type="button"
+                          onClick={handleResetPlanCustomizations}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-slate-800/80 px-2.5 text-[11px] font-bold text-slate-300"
+                        >
+                          <RotateCcw className="h-3 w-3" /> Reset Plan
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setShowAddExerciseModal(true)}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-slate-800 px-2.5 text-[11px] font-bold text-emerald-300"
+                      >
+                        <Plus className="h-3.5 w-3.5" /> Add
+                      </button>
+                    </div>
+                  </div>
+                  <div className="mb-2 px-1 text-[10px] text-slate-500">
+                    Tap any lift to edit target weight, sets, reps, swap, or start directly.
                   </div>
                   <div className="space-y-2">
                     {plannedExercises.map((plan, idx) => {
                       const ex = EXERCISE_MAP[plan.exerciseId];
                       if (!ex) return null;
+                      const isExpanded = expandedPlanSlotId === plan.slotId;
                       return (
-                        <button
+                        <div
                           key={plan.slotId}
-                          type="button"
-                          onClick={() => {
-                            setDraft((prev) => ({
-                              ...prev,
-                              status: 'active',
-                              activeSlotIndex: idx,
-                            }));
-                          }}
-                          className="flex w-full items-center justify-between gap-2 rounded-2xl border border-slate-800/80 bg-slate-950/65 p-3 text-left transition hover:border-emerald-500/40"
+                          className={`overflow-hidden rounded-2xl border transition ${
+                            isExpanded
+                              ? 'border-cyan-500/50 bg-slate-950/90'
+                              : 'border-slate-800/80 bg-slate-950/65 hover:border-emerald-500/40'
+                          }`}
                         >
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-800 text-[10px] font-extrabold text-emerald-300">
-                                {idx + 1}
-                              </span>
-                              <span className="truncate text-xs font-bold text-white">
-                                {ex.name}
-                              </span>
+                          <button
+                            type="button"
+                            onClick={() => openInlinePlanEditor(plan)}
+                            className="flex w-full items-center justify-between gap-2 p-3 text-left"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-800 text-[10px] font-extrabold text-emerald-300">
+                                  {idx + 1}
+                                </span>
+                                <span className="truncate text-xs font-bold text-white">
+                                  {ex.name}
+                                </span>
+                              </div>
+                              <div className="mt-0.5 pl-6 text-[11px] text-slate-400">
+                                {STATION_MAP[ex.stationId]?.shortName} ·{' '}
+                                <span className="font-semibold text-emerald-300">
+                                  {plan.sets} × {plan.repRange[0]}–{plan.repRange[1]} @{' '}
+                                  {plan.targetWeightKg} kg
+                                </span>
+                              </div>
                             </div>
-                            <div className="mt-0.5 pl-6 text-[11px] text-slate-400">
-                              {STATION_MAP[ex.stationId]?.shortName} ·{' '}
-                              <span className="font-semibold text-emerald-300">
-                                {plan.sets} × {plan.repRange[0]}–{plan.repRange[1]} @{' '}
-                                {plan.targetWeightKg} kg
-                              </span>
+                            <SlidersHorizontal
+                              className={`h-4 w-4 shrink-0 ${
+                                isExpanded ? 'text-cyan-400' : 'text-slate-500'
+                              }`}
+                            />
+                          </button>
+
+                          {isExpanded && (
+                            <div className="space-y-2.5 border-t border-slate-800/80 bg-[#0d141d] p-3">
+                              <div className="grid grid-cols-4 gap-1.5">
+                                <label className="text-[10px] font-bold uppercase text-slate-400">
+                                  Target kg
+                                  <input
+                                    type="text"
+                                    inputMode="decimal"
+                                    value={planWeightDraft}
+                                    onFocus={(e) => e.currentTarget.select()}
+                                    onChange={(e) => {
+                                      const raw = e.target.value.replace(',', '.');
+                                      if (!/^\d*\.?\d*$/.test(raw)) return;
+                                      setPlanWeightDraft(raw);
+                                      const val = Number(raw);
+                                      if (raw && !Number.isNaN(val) && val >= 0) {
+                                        applyInlinePlanOverride(plan, { weightKg: val });
+                                      }
+                                    }}
+                                    className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-700 bg-slate-950 px-2 text-center font-mono text-base font-bold text-white focus:border-emerald-400 focus:outline-none"
+                                  />
+                                </label>
+                                <label className="text-[10px] font-bold uppercase text-slate-400">
+                                  Sets
+                                  <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    value={planSetsDraft}
+                                    onFocus={(e) => e.currentTarget.select()}
+                                    onChange={(e) => {
+                                      const raw = e.target.value.replace(/[^\d]/g, '');
+                                      setPlanSetsDraft(raw);
+                                      const val = Number(raw);
+                                      if (raw && !Number.isNaN(val) && val >= 1 && val <= 8) {
+                                        applyInlinePlanOverride(plan, { sets: val });
+                                      }
+                                    }}
+                                    className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-700 bg-slate-950 px-2 text-center font-mono text-base font-bold text-emerald-300 focus:border-emerald-400 focus:outline-none"
+                                  />
+                                </label>
+                                <label className="text-[10px] font-bold uppercase text-slate-400">
+                                  Min Rep
+                                  <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    value={planMinRepDraft}
+                                    onFocus={(e) => e.currentTarget.select()}
+                                    onChange={(e) => {
+                                      const raw = e.target.value.replace(/[^\d]/g, '');
+                                      setPlanMinRepDraft(raw);
+                                      const val = Number(raw);
+                                      if (raw && !Number.isNaN(val) && val >= 1) {
+                                        applyInlinePlanOverride(plan, { minRep: val });
+                                      }
+                                    }}
+                                    className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-700 bg-slate-950 px-2 text-center font-mono text-base font-bold text-white focus:border-cyan-400 focus:outline-none"
+                                  />
+                                </label>
+                                <label className="text-[10px] font-bold uppercase text-slate-400">
+                                  Max Rep
+                                  <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    value={planMaxRepDraft}
+                                    onFocus={(e) => e.currentTarget.select()}
+                                    onChange={(e) => {
+                                      const raw = e.target.value.replace(/[^\d]/g, '');
+                                      setPlanMaxRepDraft(raw);
+                                      const val = Number(raw);
+                                      if (raw && !Number.isNaN(val) && val >= 1) {
+                                        applyInlinePlanOverride(plan, { maxRep: val });
+                                      }
+                                    }}
+                                    className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-700 bg-slate-950 px-2 text-center font-mono text-base font-bold text-white focus:border-cyan-400 focus:outline-none"
+                                  />
+                                </label>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setSwapTarget({
+                                      slotId: plan.slotId,
+                                      exercise: ex,
+                                      currentWeightKg: plan.targetWeightKg,
+                                      currentRepRange: plan.repRange,
+                                    })
+                                  }
+                                  className="flex min-h-[38px] items-center gap-1 rounded-xl border border-amber-500/40 bg-amber-500/15 px-2.5 text-[11px] font-bold text-amber-200"
+                                >
+                                  <ArrowLeftRight className="h-3.5 w-3.5" /> Swap
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setDetailExercise(ex)}
+                                  className="flex min-h-[38px] items-center gap-1 rounded-xl bg-slate-800 px-2.5 text-[11px] font-bold text-cyan-300"
+                                >
+                                  <BookOpen className="h-3.5 w-3.5" /> Guide
+                                </button>
+                                {plannedExercises.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemovePlanSlot(plan.slotId)}
+                                    className="flex min-h-[38px] items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-950/25 px-2.5 text-[11px] font-bold text-rose-300"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" /> Remove
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setExpandedPlanSlotId(null);
+                                    setShowExitMenu(false);
+                                    setDraft((prev) => ({
+                                      ...prev,
+                                      status: 'active',
+                                      activeSlotIndex: idx,
+                                    }));
+                                  }}
+                                  className="ml-auto flex min-h-[38px] items-center gap-1 rounded-xl bg-emerald-500 px-3 text-[11px] font-extrabold text-slate-950"
+                                >
+                                  Train This Lift <ArrowRight className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
                             </div>
-                          </div>
-                          <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" />
-                        </button>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
@@ -1018,9 +1489,9 @@ export function App() {
             {/* ==================== STATE 3: DEDICATED ACTIVE WORKOUT MODE (Fixes P1-07!) ==================== */}
             {draft.status === 'active' && activePlan && activeExercise && (
               <>
-                {/* Compact Active Workout HUD */}
+                {/* Compact Active Workout HUD with Clear Exit & Escape Options */}
                 <section className="rounded-2xl border border-emerald-500/35 bg-[#101824] p-3">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="rounded-lg bg-emerald-500/20 px-2 py-0.5 text-[11px] font-extrabold uppercase text-emerald-300">
                         {activeSplitDef.shortLabel}
@@ -1044,10 +1515,26 @@ export function App() {
                       )}
                       <button
                         type="button"
-                        onClick={() => setDraft((prev) => ({ ...prev, status: 'planned' }))}
-                        className="min-h-[36px] rounded-xl bg-slate-800 px-2.5 text-[11px] font-bold text-slate-300"
+                        onClick={() => {
+                          setShowExitMenu(false);
+                          setDraft((prev) => ({ ...prev, status: 'planned' }));
+                        }}
+                        className="flex min-h-[36px] items-center gap-1 rounded-xl bg-slate-800 px-2.5 text-[11px] font-bold text-slate-200"
                       >
-                        Overview
+                        <ArrowLeft className="h-3.5 w-3.5" /> Plan
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (todaysSets.length === 0) {
+                            handleStartNewSession();
+                          } else {
+                            setShowExitMenu((v) => !v);
+                          }
+                        }}
+                        className="min-h-[36px] rounded-xl border border-rose-500/40 bg-rose-950/35 px-2.5 text-[11px] font-bold text-rose-200"
+                      >
+                        Exit / New
                       </button>
                     </div>
                   </div>
@@ -1057,6 +1544,50 @@ export function App() {
                       style={{ width: `${progressPct}%` }}
                     />
                   </div>
+
+                  {showExitMenu && (
+                    <div className="mt-2.5 space-y-2 rounded-xl border border-rose-500/35 bg-slate-950/90 p-2.5 text-xs">
+                      <div className="font-bold text-white">
+                        Exit this workout ({todaysSets.length} sets logged)?
+                      </div>
+                      <div className="grid grid-cols-1 gap-1.5">
+                        <button
+                          type="button"
+                          disabled={finishingWorkout}
+                          onClick={() => {
+                            setShowExitMenu(false);
+                            void handleFinishWorkout();
+                          }}
+                          className="min-h-[40px] rounded-xl bg-emerald-500 px-3 text-[11px] font-extrabold text-slate-950"
+                        >
+                          Finish &amp; Review ({todaysSets.length} sets)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleStartNewSession}
+                          className="min-h-[40px] rounded-xl border border-cyan-500/40 bg-cyan-950/30 px-3 text-[11px] font-bold text-cyan-200"
+                        >
+                          New Session (Keep {todaysSets.length} Logged Sets)
+                        </button>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            onClick={handleDiscardSessionSets}
+                            className="min-h-[38px] rounded-xl border border-rose-500/50 bg-rose-950/40 px-2.5 text-[11px] font-bold text-rose-200"
+                          >
+                            Discard Today&apos;s {todaysSets.length} Sets
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setShowExitMenu(false)}
+                            className="min-h-[38px] rounded-xl bg-slate-800 px-2.5 text-[11px] font-bold text-slate-300"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </section>
 
                 {/* SINGLE ACTIVE EXERCISE CARD — Zero scrolling needed to log! */}
@@ -1067,6 +1598,16 @@ export function App() {
                   exercise={activeExercise}
                   loggedSetsForExercise={getSetsForSlot(activePlan)}
                   isEndedEarly={Boolean((draft.endedSlots ?? {})[activePlan.slotId])}
+                  nextExerciseName={nextExerciseObj?.name}
+                  onAdvanceNextExercise={
+                    nextIncompleteIdx !== -1
+                      ? () =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            activeSlotIndex: nextIncompleteIdx,
+                          }))
+                      : undefined
+                  }
                   onLogSet={handleLogSet}
                   onEditSet={handleEditSet}
                   onDeleteSet={handleDeleteSet}
@@ -1181,7 +1722,7 @@ export function App() {
                   </div>
                 </section>
 
-                {/* Finish Workout & Get Coaching Review CTA */}
+                {/* Finish Workout / Exit Plan CTA */}
                 <section className="rounded-3xl border border-cyan-500/30 bg-gradient-to-r from-emerald-950/40 to-cyan-950/40 p-4">
                   <div className="flex items-center justify-between text-xs text-slate-300">
                     <span className="font-bold text-white">Done for today?</span>
@@ -1190,22 +1731,35 @@ export function App() {
                       {todaysVolumeKg.toLocaleString()} kg
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    disabled={todaysSets.length === 0 || finishingWorkout}
-                    onClick={() => void handleFinishWorkout()}
-                    className="mt-2.5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 text-sm font-extrabold text-slate-950 shadow-xl shadow-emerald-500/20 transition active:scale-[0.98] disabled:opacity-40"
-                  >
-                    {finishingWorkout ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" /> Generating Coaching Review...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="h-4 w-4" /> Finish Workout &amp; Get Coaching Review
-                      </>
-                    )}
-                  </button>
+                  {todaysSets.length === 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowExitMenu(false);
+                        setDraft((prev) => ({ ...prev, status: 'planned' }));
+                      }}
+                      className="mt-2.5 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 px-4 text-sm font-extrabold text-slate-200 transition active:scale-[0.98]"
+                    >
+                      <ArrowLeft className="h-4 w-4" /> Exit Workout Mode / Change Plan
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={finishingWorkout}
+                      onClick={() => void handleFinishWorkout()}
+                      className="mt-2.5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 text-sm font-extrabold text-slate-950 shadow-xl shadow-emerald-500/20 transition active:scale-[0.98] disabled:opacity-40"
+                    >
+                      {finishingWorkout ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" /> Generating Coaching Review...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="h-4 w-4" /> Finish Workout &amp; Get Coaching Review
+                        </>
+                      )}
+                    </button>
+                  )}
                 </section>
               </>
             )}
@@ -1302,10 +1856,11 @@ export function App() {
         )}
       </main>
 
-      {/* Isolated, Drift-Free Rest Timer Bar (Fixes P2-16) */}
+      {/* Isolated, Drift-Free Rest Timer Bar (Shifts compactly when typing on mobile) */}
       <RestTimerBar
         timer={restTimer}
         soundEnabled={settings.restSoundEnabled}
+        compactForKeyboard={isInputFocused}
         onAdjust={(delta) =>
           setRestTimer((prev) => {
             if (!prev) return null;
@@ -1321,8 +1876,12 @@ export function App() {
         onDismiss={() => setRestTimer(null)}
       />
 
-      {/* Mobile Bottom Navigation Bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800/90 bg-[#0b0f14]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
+      {/* Mobile Bottom Navigation Bar (Auto-hidden on mobile while typing in an input!) */}
+      <nav
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-slate-800/90 bg-[#0b0f14]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md ${
+          isInputFocused ? 'hidden sm:block' : ''
+        }`}
+      >
         <div className="mx-auto grid max-w-md grid-cols-5 px-1.5 py-1.5">
           {[
             { id: 'today' as TabId, label: 'Today', icon: Flame },
@@ -1396,7 +1955,7 @@ export function App() {
           onClick={() => setShowAddExerciseModal(false)}
         >
           <div
-            className="flex max-h-[82vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-slate-800 bg-[#0e141d] sm:rounded-3xl"
+            className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-slate-800 bg-[#0e141d] pb-[env(safe-area-inset-bottom)] sm:rounded-3xl sm:pb-0"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3.5">
@@ -1417,14 +1976,37 @@ export function App() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="border-b border-slate-800 p-3">
+            <div className="space-y-2 border-b border-slate-800 p-3">
               <input
                 type="text"
                 value={addSearch}
                 onChange={(e) => setAddSearch(e.target.value)}
                 placeholder="Search treadmill, stretch, face pull, pike..."
-                className="min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-xs text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-base text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
               />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={addCustomWeight}
+                  onChange={(e) => {
+                    const raw = e.target.value.replace(',', '.');
+                    if (/^\d*\.?\d*$/.test(raw)) setAddCustomWeight(raw);
+                  }}
+                  placeholder="Optional start kg"
+                  className="min-h-[40px] w-full rounded-xl border border-slate-800 bg-slate-950 px-3 text-base text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                />
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={addCustomSets}
+                  onChange={(e) =>
+                    setAddCustomSets(e.target.value.replace(/[^\d]/g, ''))
+                  }
+                  placeholder="Optional sets (1–8)"
+                  className="min-h-[40px] w-full rounded-xl border border-slate-800 bg-slate-950 px-3 text-base text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
             </div>
             <div className="flex-1 space-y-2 overflow-y-auto p-3">
               {getAvailableExercises(settings.externalGymMode)
@@ -1444,12 +2026,33 @@ export function App() {
                     key={ex.id}
                     type="button"
                     onClick={() => {
+                      const wParsed = addCustomWeight ? Number(addCustomWeight) : undefined;
+                      const sParsed = addCustomSets ? Number(addCustomSets) : undefined;
                       setDraft((prev) => ({
                         ...prev,
                         extraExerciseIds: [...(prev.extraExerciseIds ?? []), ex.id],
+                        extraExerciseOverrides:
+                          (wParsed !== undefined && Number.isFinite(wParsed)) ||
+                          (sParsed !== undefined && Number.isFinite(sParsed) && sParsed >= 1)
+                            ? {
+                                ...(prev.extraExerciseOverrides ?? {}),
+                                [ex.id]: {
+                                  customWeightKg:
+                                    wParsed !== undefined && Number.isFinite(wParsed)
+                                      ? Math.max(0, wParsed)
+                                      : undefined,
+                                  customSets:
+                                    sParsed !== undefined && Number.isFinite(sParsed)
+                                      ? Math.min(8, Math.max(1, Math.round(sParsed)))
+                                      : undefined,
+                                },
+                              }
+                            : prev.extraExerciseOverrides,
                       }));
                       setShowAddExerciseModal(false);
                       setAddSearch('');
+                      setAddCustomWeight('');
+                      setAddCustomSets('');
                     }}
                     className="flex min-h-[52px] w-full items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/70 p-3 text-left hover:border-emerald-500/40"
                   >

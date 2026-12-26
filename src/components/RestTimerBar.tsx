@@ -5,6 +5,7 @@ import type { PersistedRestTimer } from '../services/storage';
 interface RestTimerBarProps {
   timer: PersistedRestTimer | null;
   soundEnabled: boolean;
+  compactForKeyboard?: boolean;
   onAdjust: (deltaSeconds: number) => void;
   onDismiss: () => void;
 }
@@ -43,6 +44,7 @@ function computeRemaining(endAtMs: number): number {
 export const RestTimerBar: React.FC<RestTimerBarProps> = ({
   timer,
   soundEnabled,
+  compactForKeyboard = false,
   onAdjust,
   onDismiss,
 }) => {
@@ -93,7 +95,11 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
 
   return (
     <div
-      className="fixed inset-x-0 bottom-[76px] z-40 mx-auto max-w-md px-3"
+      className={`fixed inset-x-0 z-40 mx-auto max-w-md px-3 transition-all ${
+        compactForKeyboard
+          ? 'bottom-2 sm:bottom-[76px]'
+          : 'bottom-[calc(76px+env(safe-area-inset-bottom))]'
+      }`}
       role="status"
       aria-live="polite"
     >
@@ -112,25 +118,35 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
             style={{ width: `${pct}%` }}
           />
         </div>
-        <div className="flex items-center justify-between gap-2 px-3 py-2">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <div
+          className={`flex items-center justify-between gap-2 px-3 ${
+            compactForKeyboard ? 'py-1.5 sm:py-2' : 'py-2'
+          }`}
+        >
+          <div className="flex min-w-0 items-center gap-2">
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                done ? 'bg-emerald-400 text-slate-950' : 'bg-cyan-500/20 text-cyan-300'
-              }`}
+              className={`flex shrink-0 items-center justify-center rounded-xl ${
+                compactForKeyboard ? 'h-8 w-8 sm:h-10 sm:w-10' : 'h-10 w-10'
+              } ${done ? 'bg-emerald-400 text-slate-950' : 'bg-cyan-500/20 text-cyan-300'}`}
             >
-              <Timer className="h-5 w-5" />
+              <Timer className={compactForKeyboard ? 'h-4 w-4 sm:h-5 sm:w-5' : 'h-5 w-5'} />
             </div>
             <div className="min-w-0">
               <div className="flex items-baseline gap-1.5">
-                <span className="font-mono text-lg font-extrabold text-white">
+                <span
+                  className={`font-mono font-extrabold text-white ${
+                    compactForKeyboard ? 'text-base sm:text-lg' : 'text-lg'
+                  }`}
+                >
                   {done ? 'GO!' : `${mins}:${secs.toString().padStart(2, '0')}`}
                 </span>
                 <span className="text-[11px] font-semibold text-slate-400">
-                  {done ? 'Rest complete' : 'Rest Timer'}
+                  {done ? 'Rest complete' : 'Rest'}
                 </span>
               </div>
-              <div className="truncate text-[11px] text-slate-400">{timer.exerciseName}</div>
+              {!compactForKeyboard && (
+                <div className="truncate text-[11px] text-slate-400">{timer.exerciseName}</div>
+              )}
             </div>
           </div>
 
@@ -139,7 +155,9 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
               type="button"
               onClick={() => onAdjust(-15)}
               aria-label="Subtract 15 seconds"
-              className="flex min-h-[44px] items-center gap-0.5 rounded-xl bg-slate-800 px-2.5 text-xs font-bold text-slate-200 active:scale-95"
+              className={`flex items-center gap-0.5 rounded-xl bg-slate-800 px-2.5 text-xs font-bold text-slate-200 active:scale-95 ${
+                compactForKeyboard ? 'min-h-[36px] sm:min-h-[44px]' : 'min-h-[44px]'
+              }`}
             >
               <Minus className="h-3.5 w-3.5" />
               15s
@@ -148,7 +166,9 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
               type="button"
               onClick={() => onAdjust(15)}
               aria-label="Add 15 seconds"
-              className="flex min-h-[44px] items-center gap-0.5 rounded-xl bg-slate-800 px-2.5 text-xs font-bold text-slate-200 active:scale-95"
+              className={`flex items-center gap-0.5 rounded-xl bg-slate-800 px-2.5 text-xs font-bold text-slate-200 active:scale-95 ${
+                compactForKeyboard ? 'min-h-[36px] sm:min-h-[44px]' : 'min-h-[44px]'
+              }`}
             >
               <Plus className="h-3.5 w-3.5" />
               15s
@@ -157,7 +177,9 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
               type="button"
               onClick={onDismiss}
               aria-label="Dismiss rest timer"
-              className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 active:scale-95"
+              className={`flex items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 active:scale-95 ${
+                compactForKeyboard ? 'h-9 w-9 sm:h-11 sm:w-11' : 'h-11 w-11'
+              }`}
             >
               <X className="h-4 w-4" />
             </button>

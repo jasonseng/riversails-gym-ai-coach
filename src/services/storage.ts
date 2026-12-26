@@ -33,6 +33,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   defaultSplitCycle: ['push', 'pull', 'legs', 'upper', 'lower'],
   restSoundEnabled: true,
   wakeLockEnabled: true,
+  uiScale: 'standard',
   bodyweightKg: 75,
   profile: {
     goal: 'hypertrophy',
@@ -65,6 +66,7 @@ export interface ActiveDraft {
     {
       toExerciseId: string;
       customWeightKg?: number;
+      customSets?: number;
       customRepRange?: [number, number];
       customTempo?: string;
       reason?: string;
@@ -72,7 +74,17 @@ export interface ActiveDraft {
     }
   >;
   extraExerciseIds?: string[];
+  extraExerciseOverrides?: Record<
+    string,
+    {
+      customWeightKg?: number;
+      customSets?: number;
+      customRepRange?: [number, number];
+    }
+  >;
+  removedSlots?: Record<string, boolean>;
   endedSlots?: Record<string, string>;
+  sessionNote?: string;
 }
 
 let lastStorageError: string | null = null;

@@ -21,7 +21,7 @@ export type MuscleGroup =
 
 export type SplitType = 'push' | 'pull' | 'legs' | 'upper' | 'lower' | 'full_body';
 
-export type SessionDurationMinutes = 20 | 35 | 50 | 65;
+export type SessionDurationMinutes = number;
 
 export type ReadinessFeel = 'fresh' | 'normal' | 'tired';
 
@@ -320,6 +320,7 @@ export interface AppSettings {
   defaultSplitCycle: SplitType[];
   restSoundEnabled: boolean;
   wakeLockEnabled: boolean;
+  uiScale?: 'standard' | 'comfort' | 'compact';
   bodyweightKg: number;
   profile: UserTrainingProfile;
 }

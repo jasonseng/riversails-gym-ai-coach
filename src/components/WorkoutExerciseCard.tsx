@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeftRight,
+  ArrowRight,
   BookOpen,
   Camera,
   Check,
@@ -12,7 +13,6 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
-  MessageSquarePlus,
   Minus,
   Plus,
   RotateCcw,
@@ -50,11 +50,19 @@ interface WorkoutExerciseCardProps {
   }) => void;
   onEditSet?: (
     setId: string,
-    updates: { actualWeightKg: number; actualReps: number; rpe: number; safetyFlag: SetSafetyFlag }
+    updates: {
+      actualWeightKg: number;
+      actualReps: number;
+      rpe: number;
+      safetyFlag: SetSafetyFlag;
+      notes: string;
+    }
   ) => void;
   onDeleteSet: (setId: string) => void;
   onAddExtraRest?: (seconds: number) => void;
   onEndExercise?: () => void;
+  nextExerciseName?: string;
+  onAdvanceNextExercise?: () => void;
   onOpenSwap: () => void;
   onRevertSwap?: () => void;
   onOpenFullGuide: () => void;
@@ -91,6 +99,8 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
   onDeleteSet,
   onAddExtraRest,
   onEndExercise,
+  nextExerciseName,
+  onAdvanceNextExercise,
   onOpenSwap,
   onRevertSwap,
   onOpenFullGuide,
@@ -106,23 +116,31 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
   const setGuidance = computeSetWeightGuidance(exercise, plan, loggedSetsForExercise);
 
   const [weightKg, setWeightKg] = useState<number>(setGuidance.recommendedWeightKg);
+  const [weightInput, setWeightInput] = useState<string>(() =>
+    String(setGuidance.recommendedWeightKg)
+  );
   const [reps, setReps] = useState<number>(setGuidance.recommendedReps);
+  const [repsInput, setRepsInput] = useState<string>(() =>
+    String(setGuidance.recommendedReps)
+  );
   const [rpe, setRpe] = useState<number>(8);
   const [safetyFlag, setSafetyFlag] = useState<SetSafetyFlag>('clean');
   const [notes, setNotes] = useState<string>('');
-  const [showNotes, setShowNotes] = useState<boolean>(false);
   const [showSteps, setShowSteps] = useState<boolean>(false);
   const [showVisual, setShowVisual] = useState<boolean>(true);
   const [editingSetId, setEditingSetId] = useState<string | null>(null);
-  const [editWeight, setEditWeight] = useState<number>(0);
-  const [editReps, setEditReps] = useState<number>(0);
-  const [editRpe, setEditRpe] = useState<number>(8);
+  const [editWeightInput, setEditWeightInput] = useState<string>('0');
+  const [editRepsInput, setEditRepsInput] = useState<string>('0');
+  const [editRpeInput, setEditRpeInput] = useState<string>('8');
+  const [editNotes, setEditNotes] = useState<string>('');
   const [editFlag, setEditFlag] = useState<SetSafetyFlag>('clean');
 
   // Auto-sync pre-filled logger after every set or swap; reset RPE to 8 after an RPE 10 set!
   useEffect(() => {
     setWeightKg(setGuidance.recommendedWeightKg);
+    setWeightInput(String(setGuidance.recommendedWeightKg));
     setReps(setGuidance.recommendedReps);
+    setRepsInput(String(setGuidance.recommendedReps));
     const lastLogged = loggedSetsForExercise[loggedSetsForExercise.length - 1];
     if (!lastLogged || lastLogged.rpe >= 9.5) {
       setRpe(8);
@@ -137,6 +155,26 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
     setGuidance.recommendedWeightKg,
     setGuidance.recommendedReps,
   ]);
+
+  const setWeightBoth = (next: number) => {
+    const clean = Math.max(0, Math.round(next * 100) / 100);
+    setWeightKg(clean);
+    setWeightInput(String(clean));
+  };
+
+  const setRepsBoth = (next: number) => {
+    const clean = Math.max(0, Math.round(next));
+    setReps(clean);
+    setRepsInput(String(clean));
+  };
+
+  const quickDetailChips = exercise.isCardio
+    ? ['Incline 10%', 'Speed 5.0 km/h', 'Zone 2', 'HR 135 bpm']
+    : exercise.stationId === 'bh-dual-cable'
+    ? ['High notch', 'Mid notch', 'Low notch', 'Micro-pin']
+    : exercise.isBodyweight
+    ? ['Strict pause', 'Tempo 3-1-1', 'Full ROM']
+    : ['Seat 3', 'Bench 30°', 'Paused rep', 'Micro-pin'];
 
   const handleConfirmSet = () => {
     // Save exact displayed recommended targetWeightKg & recommendedReps (fixes P1-11 mismatch!)
@@ -158,28 +196,43 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
       restBonusSeconds: setGuidance.recommendedRestBonusSeconds,
     });
     setNotes('');
-    setShowNotes(false);
     setSafetyFlag('clean');
   };
 
   const startEditing = (s: LoggedSet) => {
     setEditingSetId(s.id);
-    setEditWeight(s.actualWeightKg);
-    setEditReps(s.actualReps);
-    setEditRpe(s.rpe);
+    setEditWeightInput(String(s.actualWeightKg));
+    setEditRepsInput(String(s.actualReps));
+    setEditRpeInput(String(s.rpe));
+    setEditNotes(s.notes ?? '');
     setEditFlag(s.safetyFlag ?? 'clean');
   };
 
   const commitEdit = () => {
     if (!editingSetId || !onEditSet) return;
+    const parsedW = Number(editWeightInput);
+    const parsedReps = Number(editRepsInput);
+    const parsedRpe = Number(editRpeInput);
     onEditSet(editingSetId, {
-      actualWeightKg: editWeight,
-      actualReps: editReps,
-      rpe: editRpe,
+      actualWeightKg:
+        !editWeightInput || Number.isNaN(parsedW) ? 0 : Math.max(0, Math.round(parsedW * 100) / 100),
+      actualReps:
+        !editRepsInput || Number.isNaN(parsedReps) ? 0 : Math.max(0, Math.round(parsedReps)),
+      rpe:
+        !editRpeInput || Number.isNaN(parsedRpe)
+          ? 8
+          : Math.min(10, Math.max(1, Math.round(parsedRpe * 2) / 2)),
       safetyFlag: editFlag,
+      notes: editNotes.trim(),
     });
     setEditingSetId(null);
   };
+
+  const confirmBtnLabel = exercise.isCardio
+    ? `Log Block ${nextSetNum} (${reps} min @ Lvl ${weightKg} · RPE ${rpe})`
+    : exercise.isBodyweight
+    ? `Log Set ${nextSetNum} (${weightKg > 0 ? `BW+${weightKg} kg` : 'BW'} × ${reps} @ RPE ${rpe})`
+    : `Log Set ${nextSetNum} (${weightKg} kg × ${reps} @ RPE ${rpe})`;
 
   const isSafetyExit = setGuidance.actionType === 'safety-exit';
 
@@ -352,8 +405,8 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    setWeightKg(setGuidance.recommendedWeightKg);
-                    setReps(setGuidance.recommendedReps);
+                    setWeightBoth(setGuidance.recommendedWeightKg);
+                    setRepsBoth(setGuidance.recommendedReps);
                   }}
                   className="min-h-[34px] rounded-lg bg-emerald-500 px-2.5 text-[11px] font-extrabold text-slate-950"
                 >
@@ -408,7 +461,7 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
           )}
         </div>
 
-        {/* Weight & Reps Steppers (44px+ Thumb Targets, Allows 0 Reps for Failed Attempts!) */}
+        {/* Weight & Reps Steppers (Free-Text String Drafts + Fine Chips!) */}
         <div className="grid grid-cols-2 gap-2.5">
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-2">
             <div className="text-center text-[10px] font-semibold uppercase tracking-wide text-slate-400">
@@ -418,60 +471,111 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
                 ? 'Weight (kg/hand)'
                 : 'Weight (kg)'}
             </div>
-            <div className="mt-1 flex items-center justify-between">
+            <div className="mt-1 flex items-center justify-between gap-1">
               <button
                 type="button"
-                onClick={() => setWeightKg((w) => stepAvailableWeight(w, exercise.stationId, -1))}
+                onClick={() => setWeightBoth(stepAvailableWeight(weightKg, exercise.stationId, -1))}
                 aria-label="Decrease weight"
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-800 text-white active:scale-95"
+                className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-white active:scale-95"
               >
                 <Minus className="h-4 w-4" />
               </button>
               <input
-                type="number"
+                type="text"
                 inputMode="decimal"
-                step="0.5"
-                value={weightKg}
-                onChange={(e) => setWeightKg(Math.max(0, Number(e.target.value) || 0))}
-                className="w-16 bg-transparent text-center font-mono text-base font-extrabold text-white focus:outline-none"
+                aria-label="Weight value"
+                value={weightInput}
+                onFocus={(e) => e.currentTarget.select()}
+                onChange={(e) => {
+                  const raw = e.target.value.replace(',', '.');
+                  if (!/^\d*\.?\d*$/.test(raw)) return;
+                  setWeightInput(raw);
+                  if (raw !== '' && raw !== '.') {
+                    const parsed = Number(raw);
+                    if (!Number.isNaN(parsed) && parsed >= 0) {
+                      setWeightKg(parsed);
+                    }
+                  }
+                }}
+                onBlur={() => {
+                  if (!weightInput || weightInput === '.') {
+                    setWeightBoth(0);
+                  } else {
+                    const parsed = Number(weightInput);
+                    setWeightBoth(Number.isNaN(parsed) ? weightKg : parsed);
+                  }
+                }}
+                className="h-11 w-full min-w-0 rounded-xl border border-slate-700 bg-slate-900 px-1 text-center font-mono text-base font-extrabold text-white focus:border-emerald-400 focus:outline-none"
               />
               <button
                 type="button"
-                onClick={() => setWeightKg((w) => stepAvailableWeight(w, exercise.stationId, 1))}
+                onClick={() => setWeightBoth(stepAvailableWeight(weightKg, exercise.stationId, 1))}
                 aria-label="Increase weight"
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-800 text-white active:scale-95"
+                className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-white active:scale-95"
               >
                 <Plus className="h-4 w-4" />
               </button>
             </div>
+            {!exercise.isCardio && (
+              <div className="mt-1.5 grid grid-cols-4 gap-1">
+                {[-2.5, -0.5, 0.5, 2.5].map((delta) => (
+                  <button
+                    key={delta}
+                    type="button"
+                    onClick={() => setWeightBoth(weightKg + delta)}
+                    className="min-h-[28px] rounded-lg bg-slate-900 text-[10px] font-bold text-slate-300 hover:bg-slate-800 active:scale-95"
+                  >
+                    {delta > 0 ? `+${delta}` : delta}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-2">
             <div className="text-center text-[10px] font-semibold uppercase tracking-wide text-slate-400">
               {exercise.isCardio ? 'Duration (min)' : 'Reps Completed'}
             </div>
-            <div className="mt-1 flex items-center justify-between">
+            <div className="mt-1 flex items-center justify-between gap-1">
               <button
                 type="button"
-                onClick={() => setReps((r) => Math.max(0, r - 1))}
+                onClick={() => setRepsBoth(reps - 1)}
                 aria-label="Decrease reps"
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-800 text-white active:scale-95"
+                className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-white active:scale-95"
               >
                 <Minus className="h-4 w-4" />
               </button>
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={0}
-                value={reps}
-                onChange={(e) => setReps(Math.max(0, Number(e.target.value) || 0))}
-                className="w-14 bg-transparent text-center font-mono text-base font-extrabold text-emerald-300 focus:outline-none"
+                aria-label={exercise.isCardio ? 'Duration minutes' : 'Reps completed'}
+                value={repsInput}
+                onFocus={(e) => e.currentTarget.select()}
+                onChange={(e) => {
+                  const raw = e.target.value.replace(/[^\d]/g, '');
+                  setRepsInput(raw);
+                  if (raw !== '') {
+                    const parsed = Number(raw);
+                    if (!Number.isNaN(parsed) && parsed >= 0) {
+                      setReps(parsed);
+                    }
+                  }
+                }}
+                onBlur={() => {
+                  if (!repsInput) {
+                    setRepsBoth(0);
+                  } else {
+                    const parsed = Number(repsInput);
+                    setRepsBoth(Number.isNaN(parsed) ? reps : parsed);
+                  }
+                }}
+                className="h-11 w-full min-w-0 rounded-xl border border-slate-700 bg-slate-900 px-1 text-center font-mono text-base font-extrabold text-emerald-300 focus:border-emerald-400 focus:outline-none"
               />
               <button
                 type="button"
-                onClick={() => setReps((r) => r + 1)}
+                onClick={() => setRepsBoth(reps + 1)}
                 aria-label="Increase reps"
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-800 text-white active:scale-95"
+                className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-white active:scale-95"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -511,14 +615,14 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
           </div>
         </div>
 
-        {/* Safety & Form Quality Row + Form Note Button (All >= 44px!) */}
-        <div className="mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        {/* Safety & Form Quality Row */}
+        <div className="mt-2.5 grid grid-cols-4 gap-1.5">
           {SAFETY_FLAGS.map((flag) => (
             <button
               key={flag.id}
               type="button"
               onClick={() => setSafetyFlag(flag.id)}
-              className={`min-h-[44px] shrink-0 rounded-xl border px-3 text-[11px] font-bold transition ${
+              className={`min-h-[40px] rounded-xl border px-1.5 text-[11px] font-bold transition ${
                 safetyFlag === flag.id
                   ? flag.activeClass
                   : 'border-slate-800 bg-slate-900/80 text-slate-400'
@@ -527,39 +631,63 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
               {flag.label}
             </button>
           ))}
-          <button
-            type="button"
-            onClick={() => setShowNotes((n) => !n)}
-            className={`ml-auto flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl border px-3 text-[11px] font-bold ${
-              showNotes || notes
-                ? 'border-cyan-500/50 bg-cyan-500/15 text-cyan-300'
-                : 'border-slate-800 bg-slate-900/80 text-slate-300'
-            }`}
-          >
-            <MessageSquarePlus className="h-3.5 w-3.5" />
-            Note
-          </button>
         </div>
 
-        {showNotes && (
+        {/* Always-Accessible Specific Details Input (Seat, Pin, Incline/Speed, Form Note) */}
+        <div className="mt-2.5 space-y-1.5">
+          <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Specific Details (seat, pin, incline/speed, or form note)
+          </label>
           <input
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="e.g. Smooth 3s eccentric, slight shoulder tightness..."
-            className="mt-2 min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-xs text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+            placeholder={
+              exercise.isCardio
+                ? 'e.g. Incline 10%, Speed 5.0 km/h, HR 135...'
+                : 'e.g. Seat 3, pin 4, smooth 3s eccentric, slight tightness...'
+            }
+            className="min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-base text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
           />
-        )}
+          <div className="flex flex-wrap gap-1">
+            {quickDetailChips.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                onClick={() =>
+                  setNotes((prev) => (prev.trim() ? `${prev.trim()}, ${chip}` : chip))
+                }
+                className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[10px] font-semibold text-cyan-200 hover:border-cyan-500/40"
+              >
+                + {chip}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {/* Primary One-Handed Confirm Tap */}
         <button
           type="button"
           onClick={handleConfirmSet}
-          className="mt-3 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 transition active:scale-[0.98]"
+          className="mt-3 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 transition active:scale-[0.98]"
         >
-          <Check className="h-5 w-5 stroke-[3]" />
-          Log Set {nextSetNum} ({weightKg} kg × {reps} @ RPE {rpe})
+          <Check className="h-5 w-5 shrink-0 stroke-[3]" />
+          <span className="truncate">{confirmBtnLabel}</span>
         </button>
+
+        {/* Manual Next-Exercise Advance Button (No forced auto-jump on last set!) */}
+        {loggedSetsForExercise.length >= plan.sets && onAdvanceNextExercise && nextExerciseName && (
+          <button
+            type="button"
+            onClick={onAdvanceNextExercise}
+            className="mt-2 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border border-cyan-400/50 bg-cyan-950/35 px-3 text-xs font-extrabold text-cyan-200 transition active:scale-[0.98]"
+          >
+            <span className="truncate">
+              All {plan.sets} Sets Logged · Next: {nextExerciseName}
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0" />
+          </button>
+        )}
       </div>
 
       {/* Logged Sets with Inline Edit & Delete */}
@@ -576,39 +704,75 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
                   className="space-y-2 rounded-xl border border-cyan-500/40 bg-slate-900 p-2.5 text-xs"
                 >
                   <div className="grid grid-cols-3 gap-1.5">
-                    <label className="text-[10px] text-slate-400">
+                    <label className="text-[10px] font-bold text-slate-400">
                       kg
                       <input
-                        type="number"
-                        step="0.5"
-                        value={editWeight}
-                        onChange={(e) => setEditWeight(Math.max(0, Number(e.target.value) || 0))}
-                        className="mt-0.5 min-h-[38px] w-full rounded-lg bg-slate-950 px-2 font-mono font-bold text-white"
+                        type="text"
+                        inputMode="decimal"
+                        value={editWeightInput}
+                        onFocus={(e) => e.currentTarget.select()}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(',', '.');
+                          if (/^\d*\.?\d*$/.test(raw)) setEditWeightInput(raw);
+                        }}
+                        className="mt-0.5 min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-2 font-mono text-base font-bold text-white"
                       />
                     </label>
-                    <label className="text-[10px] text-slate-400">
+                    <label className="text-[10px] font-bold text-slate-400">
                       Reps
                       <input
-                        type="number"
-                        min={0}
-                        value={editReps}
-                        onChange={(e) => setEditReps(Math.max(0, Number(e.target.value) || 0))}
-                        className="mt-0.5 min-h-[38px] w-full rounded-lg bg-slate-950 px-2 font-mono font-bold text-emerald-300"
+                        type="text"
+                        inputMode="numeric"
+                        value={editRepsInput}
+                        onFocus={(e) => e.currentTarget.select()}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(/[^\d]/g, '');
+                          setEditRepsInput(raw);
+                        }}
+                        className="mt-0.5 min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-2 font-mono text-base font-bold text-emerald-300"
                       />
                     </label>
-                    <label className="text-[10px] text-slate-400">
-                      RPE
+                    <label className="text-[10px] font-bold text-slate-400">
+                      RPE (1–10)
                       <input
-                        type="number"
-                        step="0.5"
-                        min={5}
-                        max={10}
-                        value={editRpe}
-                        onChange={(e) => setEditRpe(Math.min(10, Math.max(5, Number(e.target.value) || 8)))}
-                        className="mt-0.5 min-h-[38px] w-full rounded-lg bg-slate-950 px-2 font-mono font-bold text-amber-300"
+                        type="text"
+                        inputMode="decimal"
+                        value={editRpeInput}
+                        onFocus={(e) => e.currentTarget.select()}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(',', '.');
+                          if (/^\d*\.?\d*$/.test(raw)) setEditRpeInput(raw);
+                        }}
+                        className="mt-0.5 min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-2 font-mono text-base font-bold text-amber-300"
                       />
                     </label>
                   </div>
+                  <div className="grid grid-cols-4 gap-1">
+                    {SAFETY_FLAGS.map((flag) => (
+                      <button
+                        key={flag.id}
+                        type="button"
+                        onClick={() => setEditFlag(flag.id)}
+                        className={`min-h-[32px] rounded-lg border px-1 text-[10px] font-bold ${
+                          editFlag === flag.id
+                            ? flag.activeClass
+                            : 'border-slate-700 bg-slate-950 text-slate-400'
+                        }`}
+                      >
+                        {flag.label}
+                      </button>
+                    ))}
+                  </div>
+                  <label className="block text-[10px] font-bold text-slate-400">
+                    Notes / Details
+                    <input
+                      type="text"
+                      value={editNotes}
+                      onChange={(e) => setEditNotes(e.target.value)}
+                      placeholder="Seat, pin, incline/speed, or form note..."
+                      className="mt-0.5 min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 text-base text-white placeholder-slate-500"
+                    />
+                  </label>
                   <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"
@@ -631,20 +795,27 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
                   key={s.id}
                   className="flex items-center justify-between rounded-xl bg-slate-900/90 px-2.5 py-1.5 text-xs"
                 >
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500/20 text-[11px] font-bold text-emerald-300">
-                      {s.setNumber}
-                    </span>
-                    <span className="font-bold text-white">{s.actualWeightKg} kg</span>
-                    <span className="text-slate-500">×</span>
-                    <span className="font-bold text-emerald-300">{s.actualReps}</span>
-                    <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
-                      RPE {s.rpe}
-                    </span>
-                    {s.safetyFlag && s.safetyFlag !== 'clean' && (
-                      <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-300">
-                        {s.safetyFlag === 'form_breakdown' ? 'Form' : s.safetyFlag}
+                  <div className="min-w-0 flex-1 pr-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500/20 text-[11px] font-bold text-emerald-300">
+                        {s.setNumber}
                       </span>
+                      <span className="font-bold text-white">{s.actualWeightKg} kg</span>
+                      <span className="text-slate-500">×</span>
+                      <span className="font-bold text-emerald-300">{s.actualReps}</span>
+                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                        RPE {s.rpe}
+                      </span>
+                      {s.safetyFlag && s.safetyFlag !== 'clean' && (
+                        <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-300">
+                          {s.safetyFlag === 'form_breakdown' ? 'Form' : s.safetyFlag}
+                        </span>
+                      )}
+                    </div>
+                    {s.notes && (
+                      <div className="mt-1 pl-7 text-[11px] leading-snug text-cyan-200/90">
+                        {s.notes}
+                      </div>
                     )}
                   </div>
                   <div className="flex items-center gap-1">

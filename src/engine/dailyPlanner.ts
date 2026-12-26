@@ -677,12 +677,14 @@ export interface BuildPlanOptions {
     {
       toExerciseId: string;
       customWeightKg?: number;
+      customSets?: number;
       customRepRange?: [number, number];
       customTempo?: string;
       reason?: string;
       requiresCalibration?: boolean;
     }
   >;
+  removedSlots?: Record<string, boolean>;
   sessionDurationMinutes?: SessionDurationMinutes;
   readinessFeel?: ReadinessFeel;
   profile?: UserTrainingProfile;
@@ -705,15 +707,15 @@ export function buildDailyWorkoutPlan(
   const readiness: ReadinessFeel = options.readinessFeel ?? 'normal';
   const experience = options.profile?.experience ?? 'intermediate';
 
-  // Trim exercise list cleanly for shorter sessions (20m / 35m)
+  // Trim exercise list cleanly for shorter sessions (supports custom durations too)
   let selectedIds = [...fullIds];
-  if (duration === 20) {
+  if (duration <= 25) {
     selectedIds = fullIds.slice(0, Math.min(3, fullIds.length));
-  } else if (duration === 35) {
+  } else if (duration <= 40) {
     selectedIds = fullIds.slice(0, Math.min(4, fullIds.length));
   }
 
-  return selectedIds
+  const built = selectedIds
     .map((origId, idx) => {
       const slotId = `slot_${idx}_${origId}`;
       const swap = options.swaps?.[slotId] ?? options.swaps?.[origId];
@@ -725,15 +727,15 @@ export function buildDailyWorkoutPlan(
       const prog = computeDoubleProgressionTarget(activeId, logs);
       const targetWeightKg =
         swap?.customWeightKg !== undefined
-          ? roundToAvailableWeight(swap.customWeightKg, ex.stationId, 'nearest')
+          ? Math.max(0, swap.customWeightKg)
           : prog.targetWeightKg;
 
       let sets = ex.defaultSets;
-      if (duration === 20) {
+      if (duration <= 25) {
         sets = Math.min(3, sets);
-      } else if (duration === 35 && idx >= 2) {
+      } else if (duration <= 40 && idx >= 2) {
         sets = Math.max(2, sets - 1);
-      } else if (duration === 65 && idx === 0 && readiness === 'fresh') {
+      } else if (duration >= 60 && idx === 0 && readiness === 'fresh') {
         sets = Math.min(5, sets + 1);
       }
 
@@ -743,6 +745,16 @@ export function buildDailyWorkoutPlan(
 
       if (readiness === 'tired') {
         sets = Math.max(2, sets - 1);
+      }
+
+      // Explicit user-edited set count always overrides default scaling
+      if (
+        typeof swap?.customSets === 'number' &&
+        Number.isFinite(swap.customSets) &&
+        swap.customSets >= 1 &&
+        swap.customSets <= 8
+      ) {
+        sets = Math.round(swap.customSets);
       }
 
       const notes: string[] = [];
@@ -764,7 +776,7 @@ export function buildDailyWorkoutPlan(
         restSeconds: ex.defaultRestSeconds,
         tempo: swap?.customTempo ?? ex.tempo,
         progressionNote: notes.join(' · '),
-        swappedFromId: swap ? origId : undefined,
+        swappedFromId: swap && swap.toExerciseId !== origId ? origId : undefined,
         aiSwapReason: swap?.reason,
         requiresCalibration: swap?.requiresCalibration ?? prog.requiresCalibration,
         largeJumpWarning: prog.largeJumpWarning,
@@ -772,6 +784,10 @@ export function buildDailyWorkoutPlan(
       return plan;
     })
     .filter((x): x is PlannedExercise => x !== null);
+
+  if (!options.removedSlots) return built;
+  const filtered = built.filter((p) => !options.removedSlots?.[p.slotId]);
+  return filtered.length > 0 ? filtered : built;
 }
 
 /**

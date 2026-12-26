@@ -43,7 +43,7 @@ export const PostWorkoutReviewModal: React.FC<PostWorkoutReviewModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-emerald-500/35 bg-[#0c141d] sm:rounded-3xl"
+        className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-emerald-500/35 bg-[#0c141d] pb-[env(safe-area-inset-bottom)] sm:rounded-3xl sm:pb-0"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between border-b border-slate-800 px-4 pb-3 pt-4">
