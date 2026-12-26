@@ -89,6 +89,56 @@ export interface ExerciseVideoReference {
   keyTakeaway: string;
 }
 
+export type FormVerdict =
+  | 'Dialed In'
+  | 'Solid Form'
+  | 'Minor Tune-Up'
+  | 'Fix Priority Cue';
+
+export interface FormCheckMetrics {
+  estimatedReps: number;
+  framesAnalyzed: number;
+  landmarkVisibilityPct: number;
+  primaryAngleLabel: string;
+  minPrimaryAngleDeg: number | null;
+  maxPrimaryAngleDeg: number | null;
+  romDegrees: number | null;
+  symmetryDiffDeg: number | null;
+  torsoAlignmentDeg: number | null;
+  tempoSecondsPerRep: number | null;
+}
+
+export interface FormCheckPhaseBreakdown {
+  setupAndStart: string;
+  eccentricAndDepth: string;
+  concentricAndLockout: string;
+}
+
+export interface FormCheckReport {
+  id: string;
+  createdAt: string;
+  exerciseId: string;
+  exerciseName: string;
+  stationName: string;
+  captureMode: 'camera' | 'upload';
+  durationSec: number;
+  source: 'hybrid-gemini-vision' | 'gemini-vision' | 'offline-pose';
+  modelUsed: string;
+  fallbackReason?: string;
+  overallScore: number;
+  verdict: FormVerdict;
+  metrics: FormCheckMetrics;
+  cameraAngleFeedback: string;
+  equipmentSetupCheck: string;
+  phaseBreakdown: FormCheckPhaseBreakdown;
+  whatLookedGood: string[];
+  priorityFixes: string[];
+  nextSetCue: string;
+  startSnapshotUrl?: string;
+  depthSnapshotUrl?: string;
+  peakSnapshotUrl?: string;
+}
+
 export type BiomechPosture =
   | 'incline-press'
   | 'flat-press'

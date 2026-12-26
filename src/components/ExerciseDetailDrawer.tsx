@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  Camera,
   CheckCircle2,
   ExternalLink,
   Play,
@@ -18,11 +19,13 @@ import { ExerciseVisual } from './ExerciseVisual';
 interface ExerciseDetailDrawerProps {
   exercise: Exercise | null;
   onClose: () => void;
+  onOpenFormCheck?: (exercise: Exercise) => void;
 }
 
 export const ExerciseDetailDrawer: React.FC<ExerciseDetailDrawerProps> = ({
   exercise,
   onClose,
+  onOpenFormCheck,
 }) => {
   const [playInlineVideo, setPlayInlineVideo] = useState(false);
 
@@ -70,6 +73,19 @@ export const ExerciseDetailDrawer: React.FC<ExerciseDetailDrawerProps> = ({
         <div className="flex-1 space-y-4 overflow-y-auto p-4">
           {/* Dual-Panel Start -> Peak Visual */}
           <ExerciseVisual exercise={exercise} />
+
+          {onOpenFormCheck && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenFormCheck(exercise);
+              }}
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/15 px-4 text-xs font-extrabold text-emerald-300 transition hover:bg-emerald-500/25"
+            >
+              <Camera className="h-4 w-4" /> Record or Upload Clip for AI Form Check
+            </button>
+          )}
 
           {/* Verified YouTube Form Video Reference */}
           {exercise.video && (

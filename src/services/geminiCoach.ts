@@ -14,12 +14,18 @@ import type {
   AICoachingFeedback,
   Exercise,
   ExerciseReviewBreakdown,
+  FormCheckReport,
+  FormVerdict,
   LoggedSet,
   SplitType,
   StationAvailabilityState,
   StationId,
   UserTrainingProfile,
 } from '../types/gym';
+import {
+  buildOfflinePoseAssessment,
+  type AnalyzedVideoData,
+} from '../engine/poseAnalyzer';
 
 export interface LiveSwapRecommendation {
   recommendedExerciseId: string;
@@ -49,6 +55,7 @@ async function callGeminiJson<T>(
   prompt: string,
   options?: {
     responseSchema?: Record<string, unknown>;
+    extraParts?: Array<Record<string, unknown>>;
     timeoutMs?: number;
     signal?: AbortSignal;
     maxRetries?: number;
@@ -77,12 +84,16 @@ async function callGeminiJson<T>(
         generationConfig.responseSchema = options.responseSchema;
       }
 
+      const parts: Array<Record<string, unknown>> = [
+        { text: prompt },
+        ...(options?.extraParts ?? []),
+      ];
       const response = await fetch(buildGeminiEndpoint(model, apiKey), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
+          contents: [{ parts }],
           generationConfig,
         }),
       });
@@ -1010,5 +1021,187 @@ Return JSON with concise coaching commentary matching the locked targets.`;
     improvementAndNextTargets: `Next ${split.toUpperCase()} session: follow the unified Riversails plate/pin targets below (100% synced with your next-day workout planner).`,
     nextTargets: nextTargetsComputed,
     synced: false,
+  };
+}
+
+/**
+ * Evaluates a recorded/uploaded set clip using Hybrid Pose Telemetry + Gemini Multimodal Vision,
+ * falling back cleanly to deterministic on-device pose assessment when offline or without an API key.
+ */
+export async function analyzeExerciseFormWithGemini(params: {
+  exercise: Exercise;
+  analyzed: AnalyzedVideoData;
+  captureMode: 'camera' | 'upload';
+  apiKey: string;
+  model: string;
+  userNotes?: string;
+  signal?: AbortSignal;
+}): Promise<FormCheckReport> {
+  const { exercise, analyzed, captureMode, apiKey, model, userNotes, signal } = params;
+  const station = STATION_MAP[exercise.stationId];
+  const offlineFallback = buildOfflinePoseAssessment(exercise, analyzed);
+  const reportId = `fc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  let fallbackReason: string | undefined;
+
+  if (apiKey.trim() && analyzed.visionFramesBase64.length > 0) {
+    const prompt = [
+      `You are the Riversails Condominium Gym AI Biomechanics & Strength Form Coach.`,
+      `Evaluate the user's technique strictly from the ${analyzed.visionFramesBase64.length} sequential keyframe photos attached and the measured pose telemetry below.`,
+      ``,
+      `EXERCISE: ${exercise.name} (${exercise.movementPattern})`,
+      `CONDO GYM STATION: ${station?.name ?? exercise.stationId} — ${station?.brandModel ?? ''}`,
+      `SETUP REFERENCE: Bench="${exercise.setup.benchAngle ?? 'N/A'}" | Seat="${exercise.setup.seatHeight ?? 'N/A'}" | Pulley/Rack="${exercise.setup.pulleyLevel ?? 'N/A'}" | Attachment="${exercise.setup.attachment ?? 'N/A'}"`,
+      `TARGET STEPS: ${exercise.steps.map((s) => `${s.phase}: ${s.instruction}`).join(' | ')}`,
+      `KNOWN MISTAKES TO WATCH: ${exercise.commonMistakes.join(' ; ')}`,
+      `SAFETY CUES: ${exercise.safetyCues.join(' ; ')}`,
+      userNotes?.trim() ? `USER NOTE/CONCERN: ${userNotes.trim()}` : '',
+      ``,
+      `ON-DEVICE MEDIAPIPE TELEMETRY:`,
+      `- Duration: ${analyzed.durationSec}s | Est. Reps: ${analyzed.metrics.estimatedReps} | Avg Tempo: ${analyzed.metrics.tempoSecondsPerRep ?? 'N/A'}s/rep`,
+      `- ${analyzed.metrics.primaryAngleLabel}: min=${analyzed.metrics.minPrimaryAngleDeg ?? 'N/A'}°, max=${analyzed.metrics.maxPrimaryAngleDeg ?? 'N/A'}°, ROM=${analyzed.metrics.romDegrees ?? 'N/A'}°`,
+      `- L/R Symmetry Diff: ${analyzed.metrics.symmetryDiffDeg ?? 'N/A'}° | Joint Visibility: ${analyzed.metrics.landmarkVisibilityPct}%`,
+      ``,
+      `FRAMES ATTACHED IN CHRONOLOGICAL ORDER:`,
+      analyzed.visionFramesBase64
+        .map((f, idx) => `Frame ${idx + 1}: ${f.label} at ${f.timestampSec}s`)
+        .join('\n'),
+      ``,
+      `RULES: Be honest — if camera angle, lighting, or body obstruction hides any joint, state that clearly in cameraAngleFeedback instead of guessing. Give practical cues specific to this Riversails machine/equipment.`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const extraParts: Array<Record<string, unknown>> = analyzed.visionFramesBase64.map((f) => ({
+      inline_data: {
+        mime_type: 'image/jpeg',
+        data: f.base64Jpeg,
+      },
+    }));
+
+    const formSchema = {
+      type: 'OBJECT',
+      properties: {
+        overallScore: { type: 'NUMBER' },
+        verdict: {
+          type: 'STRING',
+          enum: ['Dialed In', 'Solid Form', 'Minor Tune-Up', 'Fix Priority Cue'],
+        },
+        cameraAngleFeedback: { type: 'STRING' },
+        equipmentSetupCheck: { type: 'STRING' },
+        phaseBreakdown: {
+          type: 'OBJECT',
+          properties: {
+            setupAndStart: { type: 'STRING' },
+            eccentricAndDepth: { type: 'STRING' },
+            concentricAndLockout: { type: 'STRING' },
+          },
+          required: ['setupAndStart', 'eccentricAndDepth', 'concentricAndLockout'],
+        },
+        whatLookedGood: { type: 'ARRAY', items: { type: 'STRING' } },
+        priorityFixes: { type: 'ARRAY', items: { type: 'STRING' } },
+        nextSetCue: { type: 'STRING' },
+      },
+      required: [
+        'overallScore',
+        'verdict',
+        'cameraAngleFeedback',
+        'equipmentSetupCheck',
+        'phaseBreakdown',
+        'whatLookedGood',
+        'priorityFixes',
+        'nextSetCue',
+      ],
+    };
+
+    try {
+      const aiRes = await callGeminiJson<{
+        overallScore: number;
+        verdict: FormVerdict;
+        cameraAngleFeedback: string;
+        equipmentSetupCheck: string;
+        phaseBreakdown: {
+          setupAndStart: string;
+          eccentricAndDepth: string;
+          concentricAndLockout: string;
+        };
+        whatLookedGood: string[];
+        priorityFixes: string[];
+        nextSetCue: string;
+      }>(apiKey, model, prompt, {
+        responseSchema: formSchema,
+        extraParts,
+        timeoutMs: 28000,
+        signal,
+        maxRetries: 1,
+      });
+
+      const score = Math.min(100, Math.max(35, Math.round(aiRes.overallScore || offlineFallback.overallScore)));
+      const source =
+        analyzed.poseEngineStatus === 'mediapipe-ready' ? 'hybrid-gemini-vision' : 'gemini-vision';
+
+      return {
+        id: reportId,
+        createdAt: new Date().toISOString(),
+        exerciseId: exercise.id,
+        exerciseName: exercise.name,
+        stationName: station?.shortName ?? exercise.stationId,
+        captureMode,
+        durationSec: analyzed.durationSec,
+        source,
+        modelUsed: model,
+        overallScore: score,
+        verdict: aiRes.verdict || offlineFallback.verdict,
+        metrics: analyzed.metrics,
+        cameraAngleFeedback: aiRes.cameraAngleFeedback || offlineFallback.cameraAngleFeedback,
+        equipmentSetupCheck: aiRes.equipmentSetupCheck || offlineFallback.equipmentSetupCheck,
+        phaseBreakdown: aiRes.phaseBreakdown || offlineFallback.phaseBreakdown,
+        whatLookedGood:
+          Array.isArray(aiRes.whatLookedGood) && aiRes.whatLookedGood.length > 0
+            ? aiRes.whatLookedGood
+            : offlineFallback.whatLookedGood,
+        priorityFixes:
+          Array.isArray(aiRes.priorityFixes) && aiRes.priorityFixes.length > 0
+            ? aiRes.priorityFixes
+            : offlineFallback.priorityFixes,
+        nextSetCue: aiRes.nextSetCue || offlineFallback.nextSetCue,
+        startSnapshotUrl: analyzed.startSnapshotUrl,
+        depthSnapshotUrl: analyzed.depthSnapshotUrl,
+        peakSnapshotUrl: analyzed.peakSnapshotUrl,
+      };
+    } catch (err) {
+      fallbackReason =
+        err instanceof Error
+          ? `${err.message} — used on-device pose analysis`
+          : 'Gemini unavailable — used on-device pose analysis';
+    }
+  } else {
+    fallbackReason = apiKey.trim()
+      ? 'No decodable keyframes extracted'
+      : 'On-device pose coach (add Gemini API key in Gym & Sync for visual AI critique)';
+  }
+
+  return {
+    id: reportId,
+    createdAt: new Date().toISOString(),
+    exerciseId: exercise.id,
+    exerciseName: exercise.name,
+    stationName: station?.shortName ?? exercise.stationId,
+    captureMode,
+    durationSec: analyzed.durationSec,
+    source: 'offline-pose',
+    modelUsed: apiKey.trim() ? `${model} (offline pose fallback)` : 'MediaPipe Pose + Biomechanics Coach',
+    fallbackReason,
+    overallScore: offlineFallback.overallScore,
+    verdict: offlineFallback.verdict,
+    metrics: analyzed.metrics,
+    cameraAngleFeedback: offlineFallback.cameraAngleFeedback,
+    equipmentSetupCheck: offlineFallback.equipmentSetupCheck,
+    phaseBreakdown: offlineFallback.phaseBreakdown,
+    whatLookedGood: offlineFallback.whatLookedGood,
+    priorityFixes: offlineFallback.priorityFixes,
+    nextSetCue: offlineFallback.nextSetCue,
+    startSnapshotUrl: analyzed.startSnapshotUrl,
+    depthSnapshotUrl: analyzed.depthSnapshotUrl,
+    peakSnapshotUrl: analyzed.peakSnapshotUrl,
   };
 }

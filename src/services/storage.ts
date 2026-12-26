@@ -1,6 +1,7 @@
 import type {
   AICoachingFeedback,
   AppSettings,
+  FormCheckReport,
   LoggedSet,
   ReadinessFeel,
   SessionDurationMinutes,
@@ -21,6 +22,7 @@ const KEYS = {
   ACTIVE_DRAFT: 'rs_active_session_draft_v2',
   REST_TIMER: 'rs_rest_timer_v1',
   DEMO_MODE: 'rs_demo_mode_v1',
+  FORM_CHECKS: 'rs_form_checks_v1',
 } as const;
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -263,6 +265,19 @@ export function saveDemoMode(enabled: boolean): void {
   lsSet(KEYS.DEMO_MODE, enabled);
 }
 
+const MAX_FORM_CHECK_REPORTS = 20;
+
+export function loadFormCheckReports(): FormCheckReport[] {
+  return lsGet<FormCheckReport[]>(KEYS.FORM_CHECKS, []);
+}
+
+export function saveFormCheckReports(reports: FormCheckReport[]): boolean {
+  const trimmed = [...reports]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, MAX_FORM_CHECK_REPORTS);
+  return lsSet(KEYS.FORM_CHECKS, trimmed);
+}
+
 /**
  * Hydrates from IndexedDB whenever IndexedDB has newer data than localStorage
  * (fixing stale nonempty localStorage overwriting newer IndexedDB records).
@@ -271,19 +286,22 @@ export async function hydrateFromIndexedDbIfNeeded(): Promise<{
   logs: LoggedSet[];
   sessions: WorkoutSessionRecord[];
   feedback: AICoachingFeedback[];
+  formChecks: FormCheckReport[];
   draft: ActiveDraft | null;
   settings: AppSettings;
 }> {
   let logs = loadLoggedSets();
   let sessions = loadSessions();
   let feedback = loadFeedbackHistory();
+  let formChecks = loadFormCheckReports();
   let draft = loadActiveDraft();
   let settings = loadSettings();
 
-  const [idbLogs, idbSessions, idbFb, idbDraft, idbSettings] = await Promise.all([
+  const [idbLogs, idbSessions, idbFb, idbFormChecks, idbDraft, idbSettings] = await Promise.all([
     idbGetWrapped<LoggedSet[]>(KEYS.LOGS),
     idbGetWrapped<WorkoutSessionRecord[]>(KEYS.SESSIONS),
     idbGetWrapped<AICoachingFeedback[]>(KEYS.FEEDBACK),
+    idbGetWrapped<FormCheckReport[]>(KEYS.FORM_CHECKS),
     idbGetWrapped<ActiveDraft | null>(KEYS.ACTIVE_DRAFT),
     idbGetWrapped<AppSettings>(KEYS.SETTINGS),
   ]);
@@ -308,6 +326,14 @@ export async function hydrateFromIndexedDbIfNeeded(): Promise<{
     feedback = idbFb.data;
     lsSet(KEYS.FEEDBACK, feedback);
   }
+  if (
+    idbFormChecks &&
+    (idbFormChecks.updatedAt > lsGetTs(KEYS.FORM_CHECKS) ||
+      (formChecks.length === 0 && idbFormChecks.data.length > 0))
+  ) {
+    formChecks = idbFormChecks.data;
+    lsSet(KEYS.FORM_CHECKS, formChecks);
+  }
   if (idbDraft && idbDraft.updatedAt > lsGetTs(KEYS.ACTIVE_DRAFT)) {
     draft = idbDraft.data;
     lsSet(KEYS.ACTIVE_DRAFT, draft);
@@ -321,7 +347,7 @@ export async function hydrateFromIndexedDbIfNeeded(): Promise<{
     lsSet(KEYS.SETTINGS, settings);
   }
 
-  return { logs, sessions, feedback, draft, settings };
+  return { logs, sessions, feedback, formChecks, draft, settings };
 }
 
 /**

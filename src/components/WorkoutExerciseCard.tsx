@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowLeftRight,
   BookOpen,
+  Camera,
   Check,
   ChevronDown,
   ChevronUp,
@@ -57,6 +58,7 @@ interface WorkoutExerciseCardProps {
   onOpenSwap: () => void;
   onRevertSwap?: () => void;
   onOpenFullGuide: () => void;
+  onOpenFormCheck?: () => void;
 }
 
 const COARSE_EFFORT_BUTTONS: Array<{
@@ -92,6 +94,7 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
   onOpenSwap,
   onRevertSwap,
   onOpenFullGuide,
+  onOpenFormCheck,
 }) => {
   const station = STATION_MAP[exercise.stationId];
   const nextSetNum = loggedSetsForExercise.length + 1;
@@ -263,6 +266,16 @@ export const WorkoutExerciseCard: React.FC<WorkoutExerciseCardProps> = ({
             >
               {showVisual ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
+            {onOpenFormCheck && (
+              <button
+                type="button"
+                onClick={onOpenFormCheck}
+                aria-label="Open video form check"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 text-[11px] font-bold text-emerald-300"
+              >
+                <Camera className="h-3.5 w-3.5" /> Form
+              </button>
+            )}
             <button
               type="button"
               onClick={onOpenFullGuide}

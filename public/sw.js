@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'riversails-gym-ai-';
-const STATIC_CACHE = `${CACHE_PREFIX}shell-v3`;
-const MEDIA_CACHE = `${CACHE_PREFIX}media-v3`;
+const STATIC_CACHE = `${CACHE_PREFIX}shell-v4`;
+const MEDIA_CACHE = `${CACHE_PREFIX}media-v4`;
 const FALLBACK_ASSETS = [
   './',
   './index.html',

@@ -17,6 +17,7 @@ import {
   Settings2,
   Sparkles,
   Undo2,
+  Video,
   X,
   Zap,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ import { AlternativeModal } from './components/AlternativeModal';
 import { EncyclopediaView } from './components/EncyclopediaView';
 import { ExerciseDetailDrawer } from './components/ExerciseDetailDrawer';
 import { prefetchExerciseThumbs } from './components/ExerciseVisual';
+import { FormCheckView } from './components/FormCheckView';
 import { GymSyncSettingsView } from './components/GymSyncSettingsView';
 import { PostWorkoutReviewModal } from './components/PostWorkoutReviewModal';
 import { PreWorkoutBriefCard } from './components/PreWorkoutBriefCard';
@@ -52,12 +54,14 @@ import {
   loadActiveDraft,
   loadDemoMode,
   loadFeedbackHistory,
+  loadFormCheckReports,
   loadLoggedSets,
   loadRestTimer,
   loadSettings,
   saveActiveDraft,
   saveDemoMode,
   saveFeedbackHistory,
+  saveFormCheckReports,
   saveLoggedSets,
   saveRestTimer,
   saveSettings,
@@ -68,6 +72,7 @@ import type {
   AICoachingFeedback,
   AppSettings,
   Exercise,
+  FormCheckReport,
   LoggedSet,
   PlannedExercise,
   ReadinessFeel,
@@ -76,7 +81,7 @@ import type {
   SplitType,
 } from './types/gym';
 
-type TabId = 'today' | 'encyclopedia' | 'schedule' | 'settings';
+type TabId = 'today' | 'encyclopedia' | 'formcheck' | 'schedule' | 'settings';
 
 const SPLIT_TABS: SplitType[] = ['push', 'pull', 'legs', 'upper', 'lower', 'full_body'];
 
@@ -141,6 +146,10 @@ export function App() {
   const [feedbackHistory, setFeedbackHistory] = useState<AICoachingFeedback[]>(() =>
     loadFeedbackHistory()
   );
+  const [formCheckReports, setFormCheckReports] = useState<FormCheckReport[]>(() =>
+    loadFormCheckReports()
+  );
+  const [formCheckExerciseId, setFormCheckExerciseId] = useState<string>('smith-incline-bench-press');
   const [demoMode, setDemoMode] = useState<boolean>(() => loadDemoMode());
   const demoLogs = useMemo(() => (demoMode ? generateSampleHistoryLogs() : []), [demoMode]);
 
@@ -207,6 +216,7 @@ export function App() {
     void hydrateFromIndexedDbIfNeeded().then((hydrated) => {
       if (hydrated.logs.length > 0) setLogs(hydrated.logs);
       if (hydrated.feedback.length > 0) setFeedbackHistory(hydrated.feedback);
+      if (hydrated.formChecks.length > 0) setFormCheckReports(hydrated.formChecks);
     });
   }, []);
 
@@ -1091,6 +1101,10 @@ export function App() {
                       : undefined
                   }
                   onOpenFullGuide={() => setDetailExercise(activeExercise)}
+                  onOpenFormCheck={() => {
+                    setFormCheckExerciseId(activeExercise.id);
+                    setActiveTab('formcheck');
+                  }}
                 />
 
                 {/* Collapsible Exercise Queue (Tap any station to switch immediately!) */}
@@ -1205,6 +1219,33 @@ export function App() {
           />
         )}
 
+        {activeTab === 'formcheck' && (
+          <FormCheckView
+            selectedExerciseId={formCheckExerciseId}
+            externalGymMode={settings.externalGymMode}
+            geminiApiKey={settings.geminiApiKey}
+            geminiModel={settings.geminiModel}
+            soundEnabled={settings.restSoundEnabled}
+            reports={formCheckReports}
+            onSelectExerciseId={(id) => setFormCheckExerciseId(id)}
+            onSaveReport={(rep) => {
+              setFormCheckReports((prev) => {
+                const next = [rep, ...prev.filter((r) => r.id !== rep.id)].slice(0, 20);
+                saveFormCheckReports(next);
+                return next;
+              });
+            }}
+            onDeleteReport={(id) => {
+              setFormCheckReports((prev) => {
+                const next = prev.filter((r) => r.id !== id);
+                saveFormCheckReports(next);
+                return next;
+              });
+            }}
+            onOpenExerciseGuide={(ex) => setDetailExercise(ex)}
+          />
+        )}
+
         {activeTab === 'schedule' && (
           <ScheduleProgressView
             recoveryList={recoveryList}
@@ -1250,6 +1291,8 @@ export function App() {
               saveLoggedSets([]);
               setFeedbackHistory([]);
               saveFeedbackHistory([]);
+              setFormCheckReports([]);
+              saveFormCheckReports([]);
               setRestTimer(null);
               setDraft(
                 createFreshDraft('push', settings.profile.sessionDurationMinutes, 'normal')
@@ -1280,12 +1323,13 @@ export function App() {
 
       {/* Mobile Bottom Navigation Bar */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800/90 bg-[#0b0f14]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
-        <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
+        <div className="mx-auto grid max-w-md grid-cols-5 px-1.5 py-1.5">
           {[
             { id: 'today' as TabId, label: 'Today', icon: Flame },
             { id: 'encyclopedia' as TabId, label: 'Guides', icon: BookOpen },
+            { id: 'formcheck' as TabId, label: 'Form', icon: Video },
             { id: 'schedule' as TabId, label: 'Schedule', icon: CalendarDays },
-            { id: 'settings' as TabId, label: 'Gym & Sync', icon: Settings2 },
+            { id: 'settings' as TabId, label: 'Sync', icon: Settings2 },
           ].map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -1310,6 +1354,10 @@ export function App() {
       <ExerciseDetailDrawer
         exercise={detailExercise}
         onClose={() => setDetailExercise(null)}
+        onOpenFormCheck={(ex) => {
+          setFormCheckExerciseId(ex.id);
+          setActiveTab('formcheck');
+        }}
       />
 
       {swapTarget && (
