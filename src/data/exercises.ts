@@ -3517,6 +3517,7 @@ export const EXERCISES: Exercise[] = [
     isCardio: true,
     posture: 'seated-row',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       notes: 'Impulse IT7004 Stretch Trainer by the pool window pillar next to the stability balls (IMG_6024). Follow the 7-position placard on the upright.',
     },
@@ -3676,6 +3677,7 @@ export const EXERCISES: Exercise[] = [
     "isBodyweight": true,
     "posture": "core-cable",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "attachment": "Abdominal Wheel (Ab Roller) + Yoga Mat",
       "notes": "Alternating ~30° left and ~30° right rollouts hit obliques and serratus without twisting the lumbar spine."
@@ -3754,6 +3756,7 @@ export const EXERCISES: Exercise[] = [
     "isBodyweight": true,
     "posture": "core-cable",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "attachment": "65 cm Purple or 75 cm Bronze Stability Ball (optional light 2.5–5 kg plate or DB at chest)",
       "notes": "Curling over the ball allows deeper thoracic extension (~15°) at the bottom than flat floor crunches."
@@ -3835,6 +3838,7 @@ export const EXERCISES: Exercise[] = [
     "isBodyweight": true,
     "posture": "core-cable",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "attachment": "65 cm or 75 cm Stability Ball + Rubber Gym Floor",
       "notes": "Log total controlled circles (half clockwise, half counter-clockwise) in the reps field."
@@ -3916,6 +3920,7 @@ export const EXERCISES: Exercise[] = [
     "isBodyweight": true,
     "posture": "hinge-rdl",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "attachment": "65 cm or 75 cm Stability Ball placed with feet braced cleanly against gym baseboard/wall"
     },
@@ -3995,6 +4000,7 @@ export const EXERCISES: Exercise[] = [
     "startingWeightKg": 0,
     "isPerHand": true,
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "attachment": "65 cm or 75 cm Stability Ball pinned against smooth gym wall + optional light Dumbbells (0–10 kg/hand)"
     },
