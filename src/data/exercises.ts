@@ -1816,6 +1816,7 @@ export const EXERCISES: Exercise[] = [
     isBodyweight: true,
     posture: 'pull-up',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       pulleyLevel: 'Integrated top multi-grip pull-up bar on BH Fitness Station (IMG_6032)',
       attachment: 'Wide Pronated, Neutral Parallel, or Underhand Chin-Up handles (log 0 kg or added DB kg)',
@@ -2460,6 +2461,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '3-0-1-1',
     startingWeightKg: 41,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'leg-curl',
     setup: {
       seatHeight: 'Backrest aligned with pivot; pull yellow pin to raise lever arm forward to extended start',
@@ -2519,6 +2521,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 20,
     posture: 'squat',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       attachment: 'Single Heavy Gymost Dumbbell (16–30 kg) cupped vertically under top bell',
       notes: 'Optional: elevate heels on two 2.5 kg plates from the BH rack for deeper quad knee travel.',
@@ -2577,6 +2580,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'hinge-rdl',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       attachment: 'Matched Gymost Dumbbells (14–30 kg per hand)',
     },
@@ -2971,6 +2975,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-0-1-1',
     startingWeightKg: 20,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'core-cable',
     setup: {
       pulleyLevel: 'BH High Pulley Level 01',
