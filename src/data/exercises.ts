@@ -4080,6 +4080,7 @@ export const EXERCISES: Exercise[] = [
     "isPerHand": true,
     "posture": "overhead-press",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "benchAngle": "80° High Incline (upright support notch on Adjustable Bench)",
       "attachment": "Matched Aspire or Gymost Dumbbells (logged weight = per hand)"
@@ -4160,6 +4161,7 @@ export const EXERCISES: Exercise[] = [
     "startingWeightKg": 16,
     "posture": "flat-press",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "benchAngle": "0° Flat Adjustable Bench (lying lengthwise or upper-back across bench)",
       "attachment": "Single Gymost Dumbbell (14–25 kg) cupped with both palms beneath inner top bell plate"
@@ -4239,6 +4241,7 @@ export const EXERCISES: Exercise[] = [
     "isPerHand": true,
     "posture": "biceps-curl",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "attachment": "Matched Aspire (6–10 kg) or Gymost (12–16 kg) Dumbbells (logged weight = per hand)"
     },
@@ -4316,6 +4319,7 @@ export const EXERCISES: Exercise[] = [
     "isPerHand": true,
     "posture": "biceps-curl",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "benchAngle": "0° Flat Adjustable Bench edge",
       "attachment": "Single Aspire 7–10 kg or Gymost 12 kg Dumbbell"
@@ -4393,6 +4397,7 @@ export const EXERCISES: Exercise[] = [
     "startingWeightKg": 14,
     "posture": "triceps-overhead",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "benchAngle": "80° Upright Adjustable Bench backrest (short pad supports mid-back without blocking dumbbell behind head)",
       "attachment": "Single Gymost Dumbbell (12–25 kg) cupped with overlapping thumbs/palms under top plate"
@@ -4474,6 +4479,7 @@ export const EXERCISES: Exercise[] = [
     "isPerHand": true,
     "posture": "split-squat",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "benchAngle": "0° Flat Heavy Bench locked steadily against rubber floor (clear space in front)",
       "attachment": "Matched Aspire or Gymost Dumbbells at sides (logged weight = per hand)"
@@ -4553,6 +4559,7 @@ export const EXERCISES: Exercise[] = [
     "startingWeightKg": 20,
     "posture": "hinge-rdl",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "benchAngle": "0° Flat Heavy Bench anchored securely against wall or Smith base",
       "attachment": "Heavy Gymost 20–30 kg Dumbbell balanced across hip crease (place folded floor mat over thighs for comfort)"
@@ -4630,6 +4637,7 @@ export const EXERCISES: Exercise[] = [
     "isBodyweight": true,
     "posture": "core-cable",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "benchAngle": "Black Adjustable Bench set on light -15° Decline or 0° Flat (grip behind head at top roller pad)",
       "attachment": "Black Decline/Adjustable Bench with Leg Rollers (hands hold top roller bars securely)"
