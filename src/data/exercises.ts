@@ -522,6 +522,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 34,
     posture: 'seated-machine-press',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       seatHeight: 'Seat lowered 1–2 notches from Flat so handles track across upper pecs',
       pulleyLevel: 'Yellow cam arm locked in Position 2 (Incline Press)',
@@ -582,6 +583,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 27,
     posture: 'overhead-press',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       seatHeight: 'Seat lowered so overhead grips start at ear/chin level',
       pulleyLevel: 'Yellow cam arm locked in Position 3 (Shoulder Press)',
@@ -638,6 +640,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '3-1-1-0',
     startingWeightKg: 50,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'flat-press',
     setup: {
       benchAngle: '0° Flat Bench centered beneath BH Smith guide rail',
@@ -699,6 +702,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'incline-press',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       benchAngle: '30° Low Incline on Adjustable Bench',
       attachment: 'Matched Gymost Dumbbells (logged weight = per hand)',
@@ -758,6 +762,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'flat-press',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       benchAngle: '0° Flat Adjustable Bench',
       attachment: 'Gymost Dumbbells (12–30 kg pairs, logged per hand)',
@@ -817,6 +822,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'cable-fly',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       pulleyLevel: 'BH Dual Columns Level 08 (mid-chest height)',
       attachment: 'Pair of Single D-Handles',
@@ -875,6 +881,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'cable-fly',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       pulleyLevel: 'BH Dual Columns Level 15 (low position)',
       attachment: 'Pair of Single D-Handles',
@@ -933,6 +940,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'incline-press',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       benchAngle: '30° Incline Bench',
       attachment: 'Aspire 6–10 kg or Gymost 12–14 kg Dumbbells (per hand)',
