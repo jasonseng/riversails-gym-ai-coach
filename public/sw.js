@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'riversails-gym-ai-';
-const STATIC_CACHE = `${CACHE_PREFIX}shell-v6`;
+const STATIC_CACHE = `${CACHE_PREFIX}shell-v7`;
 const MEDIA_CACHE = `${CACHE_PREFIX}media-v5`;
 const FALLBACK_ASSETS = [
   './',
@@ -104,6 +104,14 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => caches.match('./index.html').then((c) => c || caches.match(request)))
+    );
+    return;
+  }
+
+  const isVideo = url.pathname.endsWith('.mp4') || url.pathname.endsWith('.webm');
+  if (isVideo && request.headers.has('range')) {
+    event.respondWith(
+      caches.match(request.url).then((cached) => cached || fetch(request))
     );
     return;
   }

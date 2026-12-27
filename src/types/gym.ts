@@ -187,6 +187,7 @@ export interface Exercise {
   safetyCues: string[];
   alternatives: ExerciseAlternative[];
   hasGeneratedImages?: boolean;
+  hasDemoVideo?: boolean;
   posture: BiomechPosture;
   video?: ExerciseVideoReference;
 }

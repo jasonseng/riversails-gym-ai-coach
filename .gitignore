@@ -14,6 +14,7 @@ dist-ssr/
 *.heic
 *.MP4
 *.mp4
+!public/exercises/videos/*.mp4
 reference-photos/
 
 # Editor / OS

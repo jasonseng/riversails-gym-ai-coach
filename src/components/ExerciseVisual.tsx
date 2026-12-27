@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Cpu, Maximize2, Pause, Play, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Cpu, Film, Maximize2, Pause, Play, Sparkles, X } from 'lucide-react';
 import type { Exercise } from '../types/gym';
 import { BiomechanicalDiagram } from './BiomechanicalDiagram';
 
@@ -36,6 +36,7 @@ export const ExerciseVisual: React.FC<ExerciseVisualProps> = ({ exercise, compac
   const endThumb = `${base}exercises/thumbs/${exercise.slug}-end.jpg`;
   const startFull = `${base}exercises/${exercise.slug}-start.png`;
   const endFull = `${base}exercises/${exercise.slug}-end.png`;
+  const demoVideoSrc = `${base}exercises/videos/${exercise.slug}.mp4`;
 
   // 0 = try compressed thumb, 1 = try full PNG, 2 = SVG fallback
   const [startStage, setStartStage] = useState<0 | 1 | 2>(exercise.hasGeneratedImages ? 0 : 2);
@@ -43,13 +44,21 @@ export const ExerciseVisual: React.FC<ExerciseVisualProps> = ({ exercise, compac
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [activeAnimPhase, setActiveAnimPhase] = useState<'start' | 'end'>('start');
+  const [showVideo, setShowVideo] = useState<boolean>(
+    Boolean(exercise.hasDemoVideo && !compact)
+  );
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  const videoAvailable = Boolean(exercise.hasDemoVideo && !videoFailed);
 
   useEffect(() => {
     setStartStage(exercise.hasGeneratedImages ? 0 : 2);
     setEndStage(exercise.hasGeneratedImages ? 0 : 2);
     setIsAnimating(false);
     setActiveAnimPhase('start');
-  }, [exercise.slug, exercise.hasGeneratedImages]);
+    setVideoFailed(false);
+    setShowVideo(Boolean(exercise.hasDemoVideo && !compact));
+  }, [exercise.slug, exercise.hasGeneratedImages, exercise.hasDemoVideo, compact]);
 
   useEffect(() => {
     if (!isAnimating) return;
@@ -119,7 +128,31 @@ export const ExerciseVisual: React.FC<ExerciseVisualProps> = ({ exercise, compac
   return (
     <>
       <div className="relative">
-        {isAnimating ? (
+        {showVideo && videoAvailable ? (
+          <div className="relative overflow-hidden rounded-xl border border-cyan-500/45 bg-black">
+            <div className={`relative w-full ${compact ? 'h-48 sm:h-56' : 'h-60 sm:h-72'}`}>
+              <video
+                src={demoVideoSrc}
+                poster={startStage < 2 ? (startStage === 0 ? startThumb : startFull) : undefined}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                onError={() => {
+                  setVideoFailed(true);
+                  setShowVideo(false);
+                }}
+                className="h-full w-full object-contain bg-black"
+              />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent px-2.5 pb-1.5 pt-5">
+                <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-200">
+                  <Film className="h-3 w-3" /> Form Demo Loop
+                </span>
+              </div>
+            </div>
+          </div>
+        ) : isAnimating ? (
           <div className="relative overflow-hidden rounded-xl border border-emerald-500/40 bg-slate-950">
             <div className={`relative w-full ${compact ? 'h-40 sm:h-48' : 'h-56 sm:h-64'}`}>
               {startStage < 2 && endStage < 2 ? (
@@ -176,19 +209,39 @@ export const ExerciseVisual: React.FC<ExerciseVisualProps> = ({ exercise, compac
         )}
 
         <div className="absolute right-1.5 top-1.5 flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setIsAnimating((v) => !v)}
-            className={`flex h-9 items-center gap-1 rounded-lg px-2 text-[11px] font-bold backdrop-blur transition ${
-              isAnimating
-                ? 'bg-emerald-500 text-slate-950'
-                : 'bg-slate-950/80 text-slate-200 hover:bg-slate-800'
-            }`}
-            aria-label={isAnimating ? 'Stop Start to Peak motion loop' : 'Animate Start to Peak motion'}
-          >
-            {isAnimating ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">{isAnimating ? 'Pause' : 'Motion'}</span>
-          </button>
+          {videoAvailable && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsAnimating(false);
+                setShowVideo((v) => !v);
+              }}
+              className={`flex h-9 items-center gap-1 rounded-lg px-2 text-[11px] font-bold backdrop-blur transition ${
+                showVideo
+                  ? 'bg-cyan-400 text-slate-950'
+                  : 'bg-slate-950/85 text-cyan-200 hover:bg-slate-800'
+              }`}
+              aria-label={showVideo ? 'Switch to Start and Peak photos' : 'Play AI demo video loop'}
+            >
+              <Film className="h-3.5 w-3.5" />
+              <span>{showVideo ? 'Photos' : 'Video'}</span>
+            </button>
+          )}
+          {!(showVideo && videoAvailable) && (
+            <button
+              type="button"
+              onClick={() => setIsAnimating((v) => !v)}
+              className={`flex h-9 items-center gap-1 rounded-lg px-2 text-[11px] font-bold backdrop-blur transition ${
+                isAnimating
+                  ? 'bg-emerald-500 text-slate-950'
+                  : 'bg-slate-950/80 text-slate-200 hover:bg-slate-800'
+              }`}
+              aria-label={isAnimating ? 'Stop Start to Peak motion loop' : 'Animate Start to Peak motion'}
+            >
+              {isAnimating ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              <span className="hidden sm:inline">{isAnimating ? 'Pause' : 'Motion'}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setLightboxOpen(true)}

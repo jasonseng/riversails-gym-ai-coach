@@ -41,6 +41,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '3-1-1-0',
     startingWeightKg: 45,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'incline-press',
     setup: {
       benchAngle: '30° Incline (2nd notch on silver/brown or black bench)',
@@ -122,6 +123,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-1-1-1',
     startingWeightKg: 41,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'seated-machine-press',
     setup: {
       seatHeight: 'Adjust seat pin so horizontal handles align with mid-chest / nipple line',
@@ -204,6 +206,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 14,
     isPerHand: true,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'overhead-press',
     setup: {
       benchAngle: '75–80° High Incline (one notch below vertical 90° for healthier shoulder mechanics)',
@@ -285,6 +288,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 10,
     isPerHand: true,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'cable-fly',
     setup: {
       pulleyLevel: 'BH Dual Columns set evenly to Mid Level 08 (shoulder/chest height)',
@@ -364,6 +368,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-0-1-1',
     startingWeightKg: 15,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'triceps-pushdown',
     setup: {
       pulleyLevel: 'BH Single Column set to High Level 01 (top notch)',
@@ -444,6 +449,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 7,
     isPerHand: true,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'lateral-raise',
     setup: {
       attachment: 'Aspire 1–10 kg Tower (1 kg micro-jumps!) or Gymost 12 kg pair',
@@ -1331,6 +1337,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-1-1-1',
     startingWeightKg: 47.5,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'lat-pulldown',
     setup: {
       seatHeight: 'Adjust thigh hold-down roller snugly over top of quads',
@@ -1394,6 +1401,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-1-1-1',
     startingWeightKg: 47.5,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'seated-row',
     setup: {
       seatHeight: 'Sit back on bench with slight knee bend and feet braced firmly on front plates',
@@ -1458,6 +1466,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'seated-row',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       benchAngle: '30° Incline Adjustable Bench (chest lying prone against backrest)',
       attachment: 'Matched Gymost Dumbbells (12–25 kg, logged per hand)',
