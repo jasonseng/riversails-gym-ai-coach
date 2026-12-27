@@ -1893,6 +1893,7 @@ export const EXERCISES: Exercise[] = [
     isBodyweight: true,
     posture: 'seated-row',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       pulleyLevel: 'Lock BH Smith Bar firmly at hip/waist height (check hook lock!)',
       notes: 'Bend knees to make easier, extend legs straight or elevate heels on bench to make harder.',
@@ -3116,6 +3117,7 @@ export const EXERCISES: Exercise[] = [
     isBodyweight: true,
     posture: 'leg-curl',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       attachment: 'Stability Ball + Floor Yoga Mat (IMG_6024 & IMG_9876)',
     },
@@ -4717,6 +4719,7 @@ export const EXERCISES: Exercise[] = [
     "isPerHand": true,
     "posture": "seated-row",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "benchAngle": "30° Low Incline Bench (chest-supported prone stance)",
       "attachment": "Heavy Gymost Dumbbells (16–30 kg per hand)"
@@ -4796,6 +4799,7 @@ export const EXERCISES: Exercise[] = [
     "isPerHand": true,
     "posture": "lateral-raise",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "benchAngle": "75°–80° High Incline Bench (back anchored against pad to prevent body swing)",
       "attachment": "Aspire 4–8 kg Dumbbells (logged weight = per hand)"
