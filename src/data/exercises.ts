@@ -1220,6 +1220,7 @@ export const EXERCISES: Exercise[] = [
     isBodyweight: true,
     posture: 'flat-press',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       pulleyLevel: 'Lock BH Dip Bar Attachments at chest height on rack uprights (IMG_9876)',
       attachment: 'Pair of Rack-Mounted Dip Handles (log 0 kg for bodyweight or added DB kg)',
@@ -1277,6 +1278,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 15,
     posture: 'overhead-press',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       attachment: 'BH Rack Landmine Pivot + Olympic Plates (logged weight = plates added)',
       notes: 'Kneel on a yoga mat (IMG_9876) on the same knee as your pressing arm.',
@@ -3035,6 +3037,7 @@ export const EXERCISES: Exercise[] = [
     isBodyweight: true,
     posture: 'core-cable',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       attachment: '65 cm Purple or 75 cm Bronze Stability Ball (by pool window pillar, IMG_6024)',
     },
@@ -3151,6 +3154,7 @@ export const EXERCISES: Exercise[] = [
     isCardio: true,
     posture: 'cardio-stride',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       notes: 'Any of the 5x Gymost Commercial Treadmills facing the pool (IMG_6023). Log Incline % in kg field & Minutes in reps.',
     },
@@ -3206,6 +3210,7 @@ export const EXERCISES: Exercise[] = [
     isCardio: true,
     posture: 'cardio-stride',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       notes: 'Gymost LED Stair Climber beside the Upright Bike (IMG_6026). Log Level in kg field & Minutes in reps.',
     },
@@ -3261,6 +3266,7 @@ export const EXERCISES: Exercise[] = [
     isCardio: true,
     posture: 'seated-row',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       notes: 'Unfold the silver HSR Ultra Rower from vertical storage lock (IMG_6027 / IMG_9963). Strap feet snugly.',
     },
@@ -3316,6 +3322,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 25,
     posture: 'seated-row',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       attachment: 'BH Rack Landmine Pivot + T-Bar V-Handle (stored behind rack in IMG_9876) + 10 kg plates for max ROM',
       notes: 'Use 10 kg plates instead of 20 kg plates so the bar reaches higher toward your chest.',
@@ -3564,6 +3571,7 @@ export const EXERCISES: Exercise[] = [
     "isBodyweight": true,
     "posture": "core-cable",
     "hasGeneratedImages": true,
+    "hasDemoVideo": true,
     "setup": {
       "attachment": "Condo Gym Abdominal Wheel (Ab Roller) + Thick Floor Mat under knees",
       "notes": "If full floor rollouts feel heavy on lower back, face a wall 60–80 cm away as a physical range limiter."
