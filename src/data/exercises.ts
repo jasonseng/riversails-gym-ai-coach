@@ -999,6 +999,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'lateral-raise',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       pulleyLevel: 'BH Single Column Level 13–14 (wrist/mid-thigh height for peak stretch tension)',
       attachment: 'Single D-Handle (or ankle cuff around wrist)',
@@ -1055,6 +1056,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 17.5,
     posture: 'triceps-pushdown',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       pulleyLevel: 'BH High Pulley Level 01',
       attachment: 'Angled Chrome V-Bar (verified hanging on BH rear panel in IMG_9876 & IMG_9915)',
@@ -1112,6 +1114,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 12.5,
     posture: 'triceps-overhead',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       pulleyLevel: 'BH Column set to Mid-Low Level 11 (hip height)',
       attachment: 'Double-Ended Triceps Rope',
@@ -1170,6 +1173,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'triceps-overhead',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       benchAngle: '0° Flat Bench',
       attachment: 'Aspire 6–10 kg or Gymost 12 kg Dumbbells (per hand)',
@@ -1536,6 +1540,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'seated-row',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       benchAngle: '0° Flat Bench (hand & knee supported, or tripod stance with hand on incline bench)',
       attachment: 'Gymost Heavy Dumbbell (16–30 kg)',
@@ -1651,6 +1656,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 15,
     posture: 'lat-pulldown',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       pulleyLevel: 'BH High Pulley Level 01',
       attachment: 'Short Straight Bar or Triceps Rope',
@@ -1709,6 +1715,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'lat-pulldown',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       pulleyLevel: 'BH Dual Columns Level 01 (highest)',
       attachment: 'Pair of Single D-Handles (or Wide Lat Bar clipped to high pulley)',
@@ -1768,6 +1775,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'seated-row',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       pulleyLevel: 'BH Single Column Level 09–10 (lower-chest / rib height)',
       attachment: 'Single D-Handle',
