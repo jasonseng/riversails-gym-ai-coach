@@ -1950,6 +1950,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'lateral-raise',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       benchAngle: '30° Incline Bench (lying chest-down)',
       attachment: 'Aspire Light Dumbbells (3–8 kg per hand)',
@@ -2065,6 +2066,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 12.5,
     posture: 'biceps-curl',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       pulleyLevel: 'BH Single Column Level 16 (lowest notch)',
       attachment: 'Double-Ended Triceps Rope (thumbs up neutral grip)',
@@ -2181,6 +2183,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'biceps-curl',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       attachment: 'Aspire 7–10 kg or Gymost 12–16 kg Dumbbells (per hand)',
     },
@@ -2364,6 +2367,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 35,
     posture: 'split-squat',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       benchAngle: '0° Flat Adjustable Bench positioned ~75 cm behind Smith bar rail',
       pulleyLevel: 'Orange safety stops set 1 notch below bottom lunge depth',
@@ -2715,6 +2719,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'split-squat',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       attachment: 'Matched Dumbbells (10–20 kg per hand)',
       notes: 'Use stationary alternating reverse lunges in front of the mirror if condo gym floor is busy.',
@@ -2882,6 +2887,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 10,
     posture: 'hinge-rdl',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       pulleyLevel: 'BH Single Column Level 16 (lowest notch)',
       attachment: 'Black Ankle Strap (verified hanging on far-right hook of BH rear rack, IMG_9876)',
@@ -3397,6 +3403,7 @@ export const EXERCISES: Exercise[] = [
     isCardio: true,
     posture: 'cardio-stride',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       notes: '2x Gymost Elliptical Cross-Trainers beside the Recumbent Bike (IMG_6029, IMG_6035). Log Resistance Level in kg & Minutes in reps.',
     },
@@ -3452,6 +3459,7 @@ export const EXERCISES: Exercise[] = [
     isCardio: true,
     posture: 'cardio-stride',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       seatHeight: 'Set seat so knee retains a slight 15° soft bend at the bottom of the pedal stroke',
       notes: 'Upright Bike (IMG_6025) or Recumbent Bike with red lever backrest (IMG_6028, IMG_6498).',
