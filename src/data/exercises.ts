@@ -1583,6 +1583,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-1-1-1',
     startingWeightKg: 10,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'face-pull',
     setup: {
       pulleyLevel: 'BH Column set to Upper-Chest / Forehead Height (Level 03–04)',
@@ -1985,6 +1986,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '3-0-1-1',
     startingWeightKg: 15,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'biceps-curl',
     setup: {
       pulleyLevel: 'BH Single Column Level 16 (lowest notch)',
@@ -2100,6 +2102,7 @@ export const EXERCISES: Exercise[] = [
     startingWeightKg: 9,
     isPerHand: true,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'biceps-curl',
     setup: {
       benchAngle: '45° Incline Adjustable Bench',
@@ -2216,6 +2219,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '3-1-1-0',
     startingWeightKg: 55,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'squat',
     setup: {
       pulleyLevel: 'Bar resting at upper-chest height; orange safety catches set just below parallel squat depth',
@@ -2279,6 +2283,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '3-1-1-0',
     startingWeightKg: 55,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'hinge-rdl',
     setup: {
       pulleyLevel: 'Start bar at mid-thigh hook height; orange safety stops at mid-shin level',
@@ -2396,6 +2401,7 @@ export const EXERCISES: Exercise[] = [
     tempo: '2-1-1-1',
     startingWeightKg: 41,
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     posture: 'leg-extension',
     setup: {
       seatHeight: 'Adjust backrest pin so knees sit flush against seat edge aligned with silver pivot axle',
@@ -2628,6 +2634,7 @@ export const EXERCISES: Exercise[] = [
     isPerHand: true,
     posture: 'split-squat',
     hasGeneratedImages: true,
+    hasDemoVideo: true,
     setup: {
       benchAngle: '0° Flat Adjustable Bench behind you (top of rear foot resting on pad)',
       attachment: 'Matched Dumbbells (8–20 kg per hand) or single contralateral DB',
